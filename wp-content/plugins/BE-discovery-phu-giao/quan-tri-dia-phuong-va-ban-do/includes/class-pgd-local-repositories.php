@@ -1,0 +1,579 @@
+<?php
+/**
+ * Repositories for Group 2: Quản trị địa phương và bản đồ (UC 1 - UC 7).
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/* ── UC 1: Quản lý thông tin xã ── */
+class PGD_Commune_Info_Repo {
+
+	const OPTION_KEY = 'pgd_commune_info';
+
+	public static function defaults() {
+		return array(
+			'history'   => 'Xã Phú Giáo mang đậm dấu ấn lịch sử cách mạng hào hùng với mốc son Chiến thắng Phước Thành ngày 18/9/1961.',
+			'geography' => 'Nằm ở phía Bắc Thành phố Hồ Chí Minh, có diện tích tự nhiên 130,8 km² với dòng Sông Bé hiền hòa chảy qua, địa hình đồi gò thoai thoải.',
+			'economy'   => 'Phát triển mạnh nông nghiệp công nghệ cao (dưa lưới, bưởi da xanh, nấm linh chi, cây ăn trái), tiểu thủ công nghiệp và dịch vụ du lịch sinh thái.',
+			'society'   => 'Gồm 17 ấp/khu phố với 38.812 nhân khẩu và 13.290 hộ dân; hệ thống trường học, y tế, thiết chế văn hóa đạt chuẩn quốc gia.',
+		);
+	}
+
+	public static function get() {
+		$saved = get_option( self::OPTION_KEY, array() );
+		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+	}
+
+	public static function update( array $data ) {
+		$cur     = self::get();
+		$payload = array(
+			'history'   => wp_kses_post( $data['history'] ?? $cur['history'] ),
+			'geography' => wp_kses_post( $data['geography'] ?? $cur['geography'] ),
+			'economy'   => wp_kses_post( $data['economy'] ?? $cur['economy'] ),
+			'society'   => wp_kses_post( $data['society'] ?? $cur['society'] ),
+		);
+		update_option( self::OPTION_KEY, $payload );
+		return self::get();
+	}
+}
+
+/* ── UC 2: Quản lý ấp/thôn ── */
+class PGD_Hamlet_Repo {
+
+	public static function get_all( array $args = array() ) {
+		global $wpdb;
+		$table  = PGD_Local_DB::hamlets_table();
+		$where  = array( '1=1' );
+		$params = array();
+
+		if ( ! empty( $args['approval_status'] ) && 'all' !== $args['approval_status'] ) {
+			$where[]  = 'approval_status = %s';
+			$params[] = sanitize_key( $args['approval_status'] );
+		}
+		if ( ! empty( $args['only_approved'] ) ) {
+			$where[] = "approval_status = 'approved'";
+		}
+
+		$sql = "SELECT * FROM {$table} WHERE " . implode( ' AND ', $where ) . ' ORDER BY sort_order ASC, id ASC';
+		if ( ! empty( $params ) ) {
+			$sql = $wpdb->prepare( $sql, $params );
+		}
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+	}
+
+	public static function get_by_id( $id ) {
+		global $wpdb;
+		$table = PGD_Local_DB::hamlets_table();
+		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ), ARRAY_A );
+		return $row ? self::format_row( $row ) : null;
+	}
+
+	public static function create( array $data ) {
+		global $wpdb;
+		$table = PGD_Local_DB::hamlets_table();
+		$clean = self::sanitize( $data );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		if ( empty( $clean['sort_order'] ) ) {
+			$clean['sort_order'] = (int) $wpdb->get_var( "SELECT MAX(sort_order) FROM {$table}" ) + 1;
+		}
+		$wpdb->insert( $table, $clean );
+		return self::get_by_id( (int) $wpdb->insert_id );
+	}
+
+	public static function update( $id, array $data ) {
+		global $wpdb;
+		$id      = absint( $id );
+		$current = self::get_by_id( $id );
+		if ( ! $current ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy ấp/thôn.', array( 'status' => 404 ) );
+		}
+		if ( empty( $data['color'] ) ) {
+			$data['color'] = $current['color'];
+		}
+		$clean = self::sanitize( $data );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		$wpdb->update( PGD_Local_DB::hamlets_table(), $clean, array( 'id' => $id ) );
+		return self::get_by_id( $id );
+	}
+
+	public static function delete( $id ) {
+		global $wpdb;
+		$wpdb->delete( PGD_Local_DB::hamlets_table(), array( 'id' => absint( $id ) ), array( '%d' ) );
+		return true;
+	}
+
+	public static function moderate( $id, $status, $note = '' ) {
+		global $wpdb;
+		$id = absint( $id );
+		if ( ! self::get_by_id( $id ) ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy ấp/thôn.', array( 'status' => 404 ) );
+		}
+		$allowed = array( 'approved', 'pending', 'rejected' );
+		$status  = in_array( $status, $allowed, true ) ? $status : 'pending';
+		$wpdb->update(
+			PGD_Local_DB::hamlets_table(),
+			array(
+				'approval_status' => $status,
+				'review_note'     => sanitize_text_field( $note ),
+			),
+			array( 'id' => $id )
+		);
+		return self::get_by_id( $id );
+	}
+
+	private static function sanitize( array $data ) {
+		$name = sanitize_text_field( $data['name'] ?? '' );
+		if ( '' === $name ) {
+			return new WP_Error( 'pgd_invalid_hamlet', 'Tên ấp/thôn không được để trống.', array( 'status' => 400 ) );
+		}
+		$slug = sanitize_title( $data['slug'] ?? $name );
+
+		$polygon = $data['polygonCoords'] ?? array();
+		if ( is_string( $polygon ) ) {
+			$decoded = json_decode( $polygon, true );
+			$polygon = is_array( $decoded ) ? $decoded : array();
+		}
+
+		$approval = sanitize_key( $data['approvalStatus'] ?? 'approved' );
+		if ( ! in_array( $approval, array( 'approved', 'pending', 'rejected' ), true ) ) {
+			$approval = 'approved';
+		}
+
+		return array(
+			'slug'            => $slug,
+			'name'            => $name,
+			'hamlet_type'     => sanitize_text_field( $data['type'] ?? 'Ấp' ),
+			'population'      => absint( $data['population'] ?? 0 ),
+			'households'      => absint( $data['households'] ?? 0 ),
+			'area_km2'        => (float) ( $data['areaKm2'] ?? 0 ),
+			'color'           => sanitize_hex_color( $data['color'] ?? '#10b981' ) ?: '#10b981',
+			'status_label'    => sanitize_text_field( $data['status'] ?? '' ),
+			'description'     => sanitize_textarea_field( $data['description'] ?? '' ),
+			'center_lng'      => (float) ( $data['centerLng'] ?? $data['centerCoords'][0] ?? 106.793477 ),
+			'center_lat'      => (float) ( $data['centerLat'] ?? $data['centerCoords'][1] ?? 11.287678 ),
+			'polygon_json'    => wp_json_encode( $polygon ),
+			'officials_json'  => wp_json_encode( is_array( $data['officials'] ?? null ) ? $data['officials'] : array(), JSON_UNESCAPED_UNICODE ),
+			'facilities_json' => wp_json_encode( is_array( $data['facilities'] ?? null ) ? $data['facilities'] : array(), JSON_UNESCAPED_UNICODE ),
+			'approval_status' => $approval,
+			'sort_order'      => absint( $data['sortOrder'] ?? 0 ),
+		);
+	}
+
+	private static function format_row( array $row ) {
+		return array(
+			'id'             => (int) $row['id'],
+			'slug'           => $row['slug'],
+			'name'           => $row['name'],
+			'type'           => $row['hamlet_type'],
+			'population'     => (int) $row['population'],
+			'households'     => (int) $row['households'],
+			'areaKm2'        => (float) $row['area_km2'],
+			'color'          => $row['color'],
+			'status'         => $row['status_label'],
+			'description'    => (string) ( $row['description'] ?? '' ),
+			'centerCoords'   => array( (float) $row['center_lng'], (float) $row['center_lat'] ),
+			'polygonCoords'  => json_decode( (string) ( $row['polygon_json'] ?? '[]' ), true ) ?: array(),
+			'officials'      => json_decode( (string) ( $row['officials_json'] ?? '[]' ), true ) ?: array(),
+			'facilities'     => json_decode( (string) ( $row['facilities_json'] ?? '[]' ), true ) ?: array(),
+			'approvalStatus' => $row['approval_status'],
+			'reviewNote'     => $row['review_note'],
+			'sortOrder'      => (int) $row['sort_order'],
+		);
+	}
+
+	public static function seed_defaults_if_empty() {
+		global $wpdb;
+		if ( get_option( 'pgd_hamlets_seeded_v3' ) ) {
+			return;
+		}
+		$table        = PGD_Local_DB::hamlets_table();
+		$polygon_file = PGD_LOCAL_DIR . 'assets/data/phu-giao-hamlet-polygons.json';
+		$polygons     = file_exists( $polygon_file ) ? ( json_decode( (string) file_get_contents( $polygon_file ), true ) ?: array() ) : array();
+		$defaults = array(
+			array( 'slug' => 'ap-bau-tru', 'name' => 'Ấp Bàu Trứ', 'population' => 1450, 'households' => 540, 'areaKm2' => 4.8, 'color' => '#10b981', 'status' => 'Ấp nông thôn mới kiểu mẫu', 'centerLng' => 106.820585, 'centerLat' => 11.376578, 'description' => 'Ấp cửa ngõ phía Bắc xã Phú Giáo, nổi tiếng với các vườn cây ăn trái sinh thái, hồ tiêu hữu cơ và cảnh quan đồi gò ven suối trong lành.' ),
+			array( 'slug' => 'ap-cay-cam', 'name' => 'Ấp Cây Cam', 'population' => 2588, 'households' => 690, 'areaKm2' => 6.2, 'color' => '#3b82f6', 'status' => 'Ấp văn hóa tiêu biểu', 'centerLng' => 106.824029, 'centerLat' => 11.367749, 'description' => 'Địa danh lịch sử gắn bó lâu đời với người dân Phú Giáo, trung tâm giao thương nông sản và vùng chuyên canh cao su trù phú lâu đời.' ),
+			array( 'slug' => 'ap-binh-an', 'name' => 'Ấp Bình An', 'population' => 2282, 'households' => 780, 'areaKm2' => 5.5, 'color' => '#8b5cf6', 'status' => 'Ấp nông thôn mới nâng cao', 'centerLng' => 106.823554, 'centerLat' => 11.355042, 'description' => 'Vùng đất trù phú với các trang trại nông nghiệp ứng dụng công nghệ cao và hệ thống đường liên ấp được nhựa hóa 100%.' ),
+			array( 'slug' => 'ap-binh-tien', 'name' => 'Ấp Bình Tiến', 'population' => 1970, 'households' => 640, 'areaKm2' => 4.9, 'color' => '#f59e0b', 'status' => 'Ấp văn hóa an toàn', 'centerLng' => 106.81593, 'centerLat' => 11.343449, 'description' => 'Khu vực tập trung dân cư trật tự, phát triển mô hình kinh tế nông - lâm kết hợp và dịch vụ thương mại địa phương phát triển mạnh.' ),
+			array( 'slug' => 'ap-binh-thang', 'name' => 'Ấp Bình Thắng', 'population' => 2257, 'households' => 730, 'areaKm2' => 5.1, 'color' => '#ec4899', 'status' => 'Ấp văn hóa xuất sắc', 'centerLng' => 106.817861, 'centerLat' => 11.334534, 'description' => 'Nằm ở vị trí trung tâm kết nối các trục đường liên xã, có nhiều mô hình sản xuất nông nghiệp hữu cơ đạt chuẩn OCOP cấp tỉnh.' ),
+			array( 'slug' => 'ap-tan-thinh', 'name' => 'Ấp Tân Thịnh', 'population' => 2724, 'households' => 860, 'areaKm2' => 7.8, 'color' => '#06b6d4', 'status' => 'Ấp thương mại & dịch vụ', 'centerLng' => 106.823382, 'centerLat' => 11.323403, 'description' => 'Ấp có diện tích trải dài kết nối khu trung tâm với vùng chuyên canh cây ăn trái, hệ thống thương mại nhộn nhịp ven trục liên huyện.' ),
+			array( 'slug' => 'ap-dong-sen', 'name' => 'Ấp Đồng Sen', 'population' => 2273, 'households' => 790, 'areaKm2' => 8.5, 'color' => '#14b8a6', 'status' => 'Ấp sinh thái sông suối', 'centerLng' => 106.839831, 'centerLat' => 11.334107, 'description' => 'Vùng trũng sinh thái tự nhiên với cảnh quan hồ sen và suối nước uốn lượn, là điểm du lịch nông nghiệp trải nghiệm nổi tiếng.' ),
+			array( 'slug' => 'ap-nuoc-vang', 'name' => 'Ấp Nước Vàng', 'population' => 1742, 'households' => 760, 'areaKm2' => 6.4, 'color' => '#eab308', 'status' => 'Ấp văn hóa tâm linh', 'centerLng' => 106.831293, 'centerLat' => 11.302159, 'description' => 'Địa danh gắn với dòng suối Nước Vàng nước trong thấy cát óng ánh và Giáo xứ Nước Vàng có bề dày lịch sử hơn nửa thế kỷ.' ),
+			array( 'slug' => 'ap-4', 'name' => 'Ấp 4', 'population' => 2106, 'households' => 1050, 'areaKm2' => 9.1, 'color' => '#6366f1', 'status' => 'Ấp phát triển đô thị', 'centerLng' => 106.788, 'centerLat' => 11.3315, 'description' => 'Nằm ở cửa ngõ Tây Bắc tiếp giáp quốc lộ ĐT741, có mật độ giao thương sôi động và nhiều xưởng cơ khí công nghiệp phụ trợ.' ),
+			array( 'slug' => 'ap-6', 'name' => 'Ấp 6', 'population' => 2425, 'households' => 680, 'areaKm2' => 4.6, 'color' => '#a855f7', 'status' => 'Ấp văn hóa tiêu biểu', 'centerLng' => 106.810254, 'centerLat' => 11.31427, 'description' => 'Ấp có nếp sống văn minh đô thị gắn kết với cảnh quan miệt vườn, nổi bật với phong trào rèn luyện thể thao quần chúng.' ),
+			array( 'slug' => 'ap-5', 'name' => 'Ấp 5', 'population' => 2512, 'households' => 890, 'areaKm2' => 5.3, 'color' => '#0ea5e9', 'status' => 'Ấp trung tâm Phước Vĩnh', 'centerLng' => 106.798888, 'centerLat' => 11.304895, 'description' => 'Khu vực dân cư đông đúc thuộc đô thị Phước Vĩnh truyền thống, hạ tầng xã hội và tiện ích dân sinh hoàn chỉnh.' ),
+			array( 'slug' => 'ap-1', 'name' => 'Ấp 1', 'population' => 2525, 'households' => 590, 'areaKm2' => 3.2, 'color' => '#84cc16', 'status' => 'Ấp nông thôn xanh ven sông', 'centerLng' => 106.78598, 'centerLat' => 11.293926, 'description' => 'Địa phận phía Tây giáp bờ sông Bé hữu tình, bờ kè sinh thái và đời sống cư dân đầm ấm thuận hòa.' ),
+			array( 'slug' => 'ap-2', 'name' => 'Ấp 2', 'population' => 2280, 'households' => 570, 'areaKm2' => 2.8, 'color' => '#f97316', 'status' => 'Ấp văn hóa kiểu mẫu', 'centerLng' => 106.792181, 'centerLat' => 11.292839, 'description' => 'Vùng đệm kết nối vùng ven sông với lõi thị tứ, nổi bật với truyền thống hiếu học và phong trào xây dựng ngõ xóm văn minh.' ),
+			array( 'slug' => 'ap-9', 'name' => 'Ấp 9', 'population' => 2646, 'households' => 710, 'areaKm2' => 3.9, 'color' => '#d946ef', 'status' => 'Ấp tiểu thủ công nghiệp', 'centerLng' => 106.805419, 'centerLat' => 11.295723, 'description' => 'Tập trung các cơ sở sản xuất đồ gỗ thủ công mỹ nghệ, sơ chế hạt điều và các dịch vụ cơ giới nông nghiệp hiện đại.' ),
+			array( 'slug' => 'ap-3', 'name' => 'Ấp 3', 'population' => 2474, 'households' => 770, 'areaKm2' => 4.5, 'color' => '#10b981', 'status' => 'Ấp văn minh đô thị', 'centerLng' => 106.80242, 'centerLat' => 11.278457, 'description' => 'Nằm ở phía Tây Nam thị trấn, trục lộ thông thoáng nối liền các khu công nghiệp vệ tinh và đường liên vùng.' ),
+			array( 'slug' => 'ap-8', 'name' => 'Ấp 8', 'population' => 1576, 'households' => 820, 'areaKm2' => 5.7, 'color' => '#3b82f6', 'status' => 'Ấp nông thôn VietGAP', 'centerLng' => 106.819152, 'centerLat' => 11.275837, 'description' => 'Vùng chuyên canh cây ăn trái có múi (bưởi da xanh, cam, quýt đường) chất lượng cao đạt chứng nhận chuẩn VietGAP.' ),
+			array( 'slug' => 'ap-tam-lap', 'name' => 'Ấp Tam Lập', 'population' => 2982, 'households' => 1420, 'areaKm2' => 42.5, 'color' => '#10b981', 'status' => 'Vùng sinh thái lâm nghiệp & Lịch sử', 'centerLng' => 106.879, 'centerLat' => 11.288, 'description' => 'Toàn bộ thềm đất phía Đông xã Phú Giáo rộng lớn giáp sông Mã Đà, bạt ngàn rừng cao su và di tích lịch sử Chiến khu D vang danh.' ),
+		);
+
+		foreach ( $defaults as $idx => $item ) {
+			$poly                  = $polygons[ $item['slug'] ] ?? array();
+			$item['polygonCoords'] = $poly;
+			$existing              = $wpdb->get_row( $wpdb->prepare( "SELECT id, polygon_json FROM {$table} WHERE slug = %s", $item['slug'] ), ARRAY_A );
+			if ( ! $existing ) {
+				$item['sortOrder'] = $idx + 1;
+				self::create( $item );
+			} elseif ( ! empty( $poly ) && ( empty( $existing['polygon_json'] ) || '[]' === trim( $existing['polygon_json'] ) ) ) {
+				$wpdb->update(
+					$table,
+					array( 'polygon_json' => wp_json_encode( $poly ) ),
+					array( 'id' => (int) $existing['id'] )
+				);
+			}
+		}
+		update_option( 'pgd_hamlets_seeded_v3', 1 );
+	}
+}
+
+/* ── UC 5: Quản lý lớp bản đồ ── */
+class PGD_Map_Layer_Repo {
+
+	const OPTION_KEY = 'pgd_map_layers';
+
+	public static function defaults() {
+		return array(
+			array( 'key' => 'admin', 'label' => 'Hành chính', 'color' => '#2563eb', 'isVisible' => true, 'sortOrder' => 1 ),
+			array( 'key' => 'school', 'label' => 'Trường học', 'color' => '#0284c7', 'isVisible' => true, 'sortOrder' => 2 ),
+			array( 'key' => 'medical', 'label' => 'Y tế', 'color' => '#dc2626', 'isVisible' => true, 'sortOrder' => 3 ),
+			array( 'key' => 'culture', 'label' => 'Văn hóa & Di tích', 'color' => '#b45309', 'isVisible' => true, 'sortOrder' => 4 ),
+			array( 'key' => 'nature', 'label' => 'Du lịch sinh thái', 'color' => '#059669', 'isVisible' => true, 'sortOrder' => 5 ),
+			array( 'key' => 'business', 'label' => 'Doanh nghiệp & KCN', 'color' => '#475569', 'isVisible' => true, 'sortOrder' => 6 ),
+			array( 'key' => 'market', 'label' => 'Chợ & Thương mại', 'color' => '#d97706', 'isVisible' => true, 'sortOrder' => 7 ),
+			array( 'key' => 'ocop', 'label' => 'Nông sản & OCOP', 'color' => '#16a34a', 'isVisible' => true, 'sortOrder' => 8 ),
+			array( 'key' => 'food', 'label' => 'Ẩm thực', 'color' => '#ea580c', 'isVisible' => true, 'sortOrder' => 9 ),
+			array( 'key' => 'stay', 'label' => 'Lưu trú', 'color' => '#7c3aed', 'isVisible' => true, 'sortOrder' => 10 ),
+		);
+	}
+
+	public static function get() {
+		$saved = get_option( self::OPTION_KEY, null );
+		if ( ! is_array( $saved ) || empty( $saved ) ) {
+			return self::defaults();
+		}
+		usort(
+			$saved,
+			function ( $a, $b ) {
+				return (int) ( $a['sortOrder'] ?? 0 ) <=> (int) ( $b['sortOrder'] ?? 0 );
+			}
+		);
+		return array_values( $saved );
+	}
+
+	public static function update( array $layers ) {
+		$defaults_by_key = array();
+		foreach ( self::defaults() as $def ) {
+			$defaults_by_key[ $def['key'] ] = $def;
+		}
+		$clean = array();
+		$order = 1;
+		foreach ( $layers as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			$key = sanitize_key( $item['key'] ?? '' );
+			if ( ! isset( $defaults_by_key[ $key ] ) ) {
+				continue;
+			}
+			$clean[] = array(
+				'key'       => $key,
+				'label'     => sanitize_text_field( $item['label'] ?? $defaults_by_key[ $key ]['label'] ),
+				'color'     => sanitize_hex_color( $item['color'] ?? $defaults_by_key[ $key ]['color'] ) ?: $defaults_by_key[ $key ]['color'],
+				'isVisible' => filter_var( $item['isVisible'] ?? true, FILTER_VALIDATE_BOOLEAN ),
+				'sortOrder' => $order++,
+			);
+		}
+		update_option( self::OPTION_KEY, $clean ?: self::defaults() );
+		return self::get();
+	}
+
+	public static function visible_keys() {
+		$keys = array();
+		foreach ( self::get() as $layer ) {
+			if ( ! empty( $layer['isVisible'] ) ) {
+				$keys[] = $layer['key'];
+			}
+		}
+		return $keys;
+	}
+}
+
+/* ── UC 3, 4, 6, 7: Quản lý địa điểm, tọa độ, nhập dữ liệu & kiểm duyệt ── */
+class PGD_Place_Repo {
+
+	const CATEGORY_LABELS = array(
+		'admin'    => 'Hành chính',
+		'school'   => 'Trường học',
+		'medical'  => 'Y tế',
+		'culture'  => 'Văn hóa & Di tích',
+		'nature'   => 'Du lịch sinh thái',
+		'business' => 'Doanh nghiệp & KCN',
+		'market'   => 'Chợ & Thương mại',
+		'ocop'     => 'Nông sản & OCOP',
+		'food'     => 'Ẩm thực',
+		'stay'     => 'Lưu trú',
+	);
+
+	public static function get_all( array $args = array() ) {
+		global $wpdb;
+		$table  = PGD_Local_DB::places_table();
+		$where  = array( '1=1' );
+		$params = array();
+
+		if ( ! empty( $args['category'] ) && 'all' !== $args['category'] ) {
+			$where[]  = 'category = %s';
+			$params[] = sanitize_key( $args['category'] );
+		}
+		if ( ! empty( $args['approval_status'] ) && 'all' !== $args['approval_status'] ) {
+			$where[]  = 'approval_status = %s';
+			$params[] = sanitize_key( $args['approval_status'] );
+		}
+		if ( ! empty( $args['only_public'] ) ) {
+			$where[]      = "approval_status = 'approved'";
+			$visible_cats = PGD_Map_Layer_Repo::visible_keys();
+			if ( empty( $visible_cats ) ) {
+				return array();
+			}
+			$placeholders = implode( ',', array_fill( 0, count( $visible_cats ), '%s' ) );
+			$where[]      = "category IN ({$placeholders})";
+			$params       = array_merge( $params, $visible_cats );
+		}
+		if ( ! empty( $args['search'] ) ) {
+			$like     = '%' . $wpdb->esc_like( sanitize_text_field( $args['search'] ) ) . '%';
+			$where[]  = '(title LIKE %s OR address LIKE %s OR hamlet_name LIKE %s)';
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+		}
+
+		$sql = "SELECT * FROM {$table} WHERE " . implode( ' AND ', $where ) . ' ORDER BY is_featured DESC, id DESC';
+		if ( ! empty( $params ) ) {
+			$sql = $wpdb->prepare( $sql, $params );
+		}
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+	}
+
+	public static function get_by_id( $id ) {
+		global $wpdb;
+		$table = PGD_Local_DB::places_table();
+		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ), ARRAY_A );
+		return $row ? self::format_row( $row ) : null;
+	}
+
+	public static function create( array $data ) {
+		global $wpdb;
+		$clean = self::sanitize( $data );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		$table = PGD_Local_DB::places_table();
+		$slug  = $clean['slug'];
+		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $slug ) ) ) {
+			$clean['slug'] = $slug . '-' . wp_rand( 100, 999 );
+		}
+		$wpdb->insert( $table, $clean );
+		return self::get_by_id( (int) $wpdb->insert_id );
+	}
+
+	public static function update( $id, array $data ) {
+		global $wpdb;
+		$id = absint( $id );
+		if ( ! self::get_by_id( $id ) ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy địa điểm.', array( 'status' => 404 ) );
+		}
+		$clean = self::sanitize( $data );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		unset( $clean['slug'] );
+		$wpdb->update( PGD_Local_DB::places_table(), $clean, array( 'id' => $id ) );
+		return self::get_by_id( $id );
+	}
+
+	public static function update_coords( $id, $lng, $lat ) {
+		global $wpdb;
+		$id = absint( $id );
+		if ( ! self::get_by_id( $id ) ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy địa điểm.', array( 'status' => 404 ) );
+		}
+		$wpdb->update(
+			PGD_Local_DB::places_table(),
+			array(
+				'lng' => (float) $lng,
+				'lat' => (float) $lat,
+			),
+			array( 'id' => $id )
+		);
+		return self::get_by_id( $id );
+	}
+
+	public static function moderate( $id, $status, $note = '' ) {
+		global $wpdb;
+		$id = absint( $id );
+		if ( ! self::get_by_id( $id ) ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy địa điểm.', array( 'status' => 404 ) );
+		}
+		$allowed = array( 'approved', 'pending', 'rejected' );
+		$status  = in_array( $status, $allowed, true ) ? $status : 'pending';
+		$wpdb->update(
+			PGD_Local_DB::places_table(),
+			array(
+				'approval_status' => $status,
+				'review_note'     => sanitize_text_field( $note ),
+			),
+			array( 'id' => $id )
+		);
+		return self::get_by_id( $id );
+	}
+
+	public static function delete( $id ) {
+		global $wpdb;
+		$wpdb->delete( PGD_Local_DB::places_table(), array( 'id' => absint( $id ) ), array( '%d' ) );
+		return true;
+	}
+
+	/**
+	 * UC 6: Bulk import from normalized GeoJSON or CSV items (defaults to pending moderation).
+	 */
+	public static function import_items( array $items, $default_approval = 'pending' ) {
+		$imported = 0;
+		$errors   = array();
+		foreach ( $items as $idx => $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			$item['approvalStatus'] = $item['approvalStatus'] ?? $default_approval;
+			$res                    = self::create( $item );
+			if ( is_wp_error( $res ) ) {
+				$errors[] = sprintf( 'Dòng %d: %s', $idx + 1, $res->get_error_message() );
+			} else {
+				$imported++;
+			}
+		}
+		return array(
+			'imported' => $imported,
+			'errors'   => $errors,
+		);
+	}
+
+	private static function sanitize( array $data ) {
+		$title = sanitize_text_field( $data['title'] ?? '' );
+		if ( '' === $title ) {
+			return new WP_Error( 'pgd_invalid_place', 'Tên địa điểm không được để trống.', array( 'status' => 400 ) );
+		}
+		$cat = sanitize_key( $data['category'] ?? 'culture' );
+		if ( ! isset( self::CATEGORY_LABELS[ $cat ] ) ) {
+			$cat = 'culture';
+		}
+		$approval = sanitize_key( $data['approvalStatus'] ?? 'approved' );
+		if ( ! in_array( $approval, array( 'approved', 'pending', 'rejected' ), true ) ) {
+			$approval = 'pending';
+		}
+
+		$lng = (float) ( $data['lng'] ?? $data['coords'][0] ?? 106.793477 );
+		$lat = (float) ( $data['lat'] ?? $data['coords'][1] ?? 11.287678 );
+
+		return array(
+			'slug'            => sanitize_title( $data['slug'] ?? $title ),
+			'title'           => $title,
+			'category'        => $cat,
+			'category_label'  => sanitize_text_field( $data['categoryLabel'] ?? self::CATEGORY_LABELS[ $cat ] ),
+			'badge_text'      => sanitize_text_field( $data['badgeText'] ?? '' ),
+			'address'         => sanitize_text_field( $data['address'] ?? '' ),
+			'hamlet_slug'     => sanitize_title( $data['hamletId'] ?? $data['hamletSlug'] ?? '' ),
+			'hamlet_name'     => sanitize_text_field( $data['hamletName'] ?? '' ),
+			'lng'             => $lng,
+			'lat'             => $lat,
+			'hero_image'      => esc_url_raw( $data['heroImage'] ?? '' ),
+			'gallery_json'    => wp_json_encode( is_array( $data['galleryImages'] ?? null ) ? $data['galleryImages'] : array() ),
+			'rating'          => (float) ( $data['rating'] ?? 4.8 ),
+			'reviews_count'   => absint( $data['reviewsCount'] ?? 0 ),
+			'open_hours'      => sanitize_text_field( $data['openHours'] ?? '' ),
+			'phone'           => sanitize_text_field( $data['phone'] ?? '' ),
+			'description'     => sanitize_textarea_field( $data['description'] ?? '' ),
+			'highlights_json' => wp_json_encode( is_array( $data['highlights'] ?? null ) ? $data['highlights'] : array(), JSON_UNESCAPED_UNICODE ),
+			'is_featured'     => filter_var( $data['isFeatured'] ?? false, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
+			'approval_status' => $approval,
+		);
+	}
+
+	private static function format_row( array $row ) {
+		return array(
+			'id'             => (int) $row['id'],
+			'slug'           => $row['slug'],
+			'title'          => $row['title'],
+			'category'       => $row['category'],
+			'categoryLabel'  => $row['category_label'],
+			'badgeText'      => $row['badge_text'],
+			'address'        => $row['address'],
+			'hamletId'       => $row['hamlet_slug'],
+			'hamletName'     => $row['hamlet_name'],
+			'coords'         => array( (float) $row['lng'], (float) $row['lat'] ),
+			'lng'            => (float) $row['lng'],
+			'lat'            => (float) $row['lat'],
+			'heroImage'      => $row['hero_image'],
+			'galleryImages'  => json_decode( (string) ( $row['gallery_json'] ?? '[]' ), true ) ?: array(),
+			'rating'         => (float) $row['rating'],
+			'reviewsCount'   => (int) $row['reviews_count'],
+			'openHours'      => $row['open_hours'],
+			'phone'          => $row['phone'],
+			'description'    => (string) ( $row['description'] ?? '' ),
+			'highlights'     => json_decode( (string) ( $row['highlights_json'] ?? '[]' ), true ) ?: array(),
+			'isFeatured'     => (bool) $row['is_featured'],
+			'approvalStatus' => $row['approval_status'],
+			'reviewNote'     => $row['review_note'],
+		);
+	}
+
+	public static function seed_defaults_if_empty() {
+		global $wpdb;
+		if ( get_option( 'pgd_places_seeded_v3' ) ) {
+			return;
+		}
+		$table     = PGD_Local_DB::places_table();
+		$json_file = PGD_LOCAL_DIR . 'assets/data/phu-giao-places.json';
+		if ( file_exists( $json_file ) ) {
+			$items = json_decode( (string) file_get_contents( $json_file ), true );
+			if ( is_array( $items ) && ! empty( $items ) ) {
+				$existing_slugs = $wpdb->get_col( "SELECT slug FROM {$table}" );
+				$existing_map   = is_array( $existing_slugs ) ? array_flip( $existing_slugs ) : array();
+				foreach ( $items as $item ) {
+					$slug = sanitize_title( $item['slug'] ?? ( $item['title'] ?? '' ) );
+					if ( '' === $slug || isset( $existing_map[ $slug ] ) ) {
+						continue;
+					}
+					self::create( $item );
+					$existing_map[ $slug ] = true;
+				}
+				update_option( 'pgd_places_seeded_v3', 1 );
+				update_option( 'pgd_places_seeded', 1 );
+				return;
+			}
+		}
+
+		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0 ) {
+			update_option( 'pgd_places_seeded_v3', 1 );
+			return;
+		}
+		$defaults = array(
+			array( 'slug' => 'thpt-phuoc-vinh', 'title' => 'Trường THPT Phước Vĩnh', 'category' => 'school', 'badgeText' => 'Chuẩn Quốc Gia Mức Độ II', 'address' => 'Đường Trần Quang Diệu, Ấp 5, Xã Phú Giáo', 'hamletId' => 'ap-5', 'hamletName' => 'Ấp 5', 'lng' => 106.793477, 'lat' => 11.287678, 'heroImage' => '/images/schools/cong-truong.jpg', 'openHours' => '07:00 - 17:30', 'phone' => '0274 367 2235', 'isFeatured' => true ),
+			array( 'slug' => 'ubnd-xa-phu-giao', 'title' => 'UBND Xã Phú Giáo', 'category' => 'admin', 'badgeText' => 'Cơ quan hành chính', 'address' => 'Trung tâm hành chính, Ấp 5, Xã Phú Giáo', 'hamletId' => 'ap-5', 'hamletName' => 'Ấp 5', 'lng' => 106.794756, 'lat' => 11.296818, 'heroImage' => '/images/destinations/dinh-tinh-truong-phuoc-thanh.jpg', 'openHours' => '07:30 - 17:00', 'isFeatured' => true ),
+			array( 'slug' => 'trung-tam-y-te-phu-giao', 'title' => 'Trung tâm Y tế Phú Giáo', 'category' => 'medical', 'badgeText' => 'Cơ sở y tế tuyến khu vực', 'address' => 'Ấp 5, Xã Phú Giáo', 'hamletId' => 'ap-5', 'hamletName' => 'Ấp 5', 'lng' => 106.798120, 'lat' => 11.291450, 'heroImage' => '/images/hero-phu-giao-nature.jpg', 'openHours' => '24/7', 'isFeatured' => true ),
+			array( 'slug' => 'thien-vien-truc-lam-thanh-nguyen', 'title' => 'Thiền viện Trúc Lâm Thanh Nguyên', 'category' => 'culture', 'badgeText' => 'Danh thắng Phật giáo', 'address' => 'Ấp Tam Lập, Xã Phú Giáo', 'hamletId' => 'ap-tam-lap', 'hamletName' => 'Ấp Tam Lập', 'lng' => 106.835000, 'lat' => 11.315000, 'heroImage' => '/images/destinations/thien-vien-truc-lam-thanh-nguyen.jpg', 'openHours' => '05:30 - 19:30', 'isFeatured' => true ),
+			array( 'slug' => 'kdl-suoi-rac', 'title' => 'KDL Sinh thái Suối Rạc (Tà Lách)', 'category' => 'nature', 'badgeText' => 'Du lịch sinh thái tự nhiên', 'address' => 'Ấp Tân Thịnh, Xã Phú Giáo', 'hamletId' => 'ap-tan-thinh', 'hamletName' => 'Ấp Tân Thịnh', 'lng' => 106.842000, 'lat' => 11.328000, 'heroImage' => '/images/destinations/suoi-rat-phu-giao.jpg', 'openHours' => 'Mở cửa cả ngày', 'isFeatured' => true ),
+		);
+		foreach ( $defaults as $item ) {
+			self::create( $item );
+		}
+		update_option( 'pgd_places_seeded_v2', 1 );
+		update_option( 'pgd_places_seeded', 1 );
+	}
+}

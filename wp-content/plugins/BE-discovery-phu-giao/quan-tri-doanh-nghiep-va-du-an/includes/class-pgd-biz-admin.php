@@ -1,0 +1,338 @@
+<?php
+/**
+ * Native WP Admin UI (with popup modals) for Group 3: Quản trị doanh nghiệp và dự án.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class PGD_Biz_Admin {
+
+	public function init() {
+		add_action( 'admin_menu', array( $this, 'register_menus' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+	}
+
+	public function register_menus() {
+		$parent = 'pgd-businesses';
+
+		add_menu_page(
+			'Quản trị doanh nghiệp và dự án',
+			'Quản trị doanh nghiệp và dự án',
+			'manage_options',
+			$parent,
+			array( $this, 'render_businesses_page' ),
+			'dashicons-building',
+			28
+		);
+
+		$submenus = array(
+			array( $parent, 'Quản lý doanh nghiệp', 'render_businesses_page' ),
+			array( 'pgd-industries', 'Quản lý ngành nghề', 'render_industries_page' ),
+			array( 'pgd-business-locations', 'Vị trí doanh nghiệp', 'render_business_locations_page' ),
+			array( 'pgd-projects', 'Quản lý công trình, dự án', 'render_projects_page' ),
+			array( 'pgd-project-progress', 'Cập nhật tiến độ', 'render_project_progress_page' ),
+		);
+
+		foreach ( $submenus as $sub ) {
+			add_submenu_page( $parent, $sub[1], $sub[1], 'manage_options', $sub[0], array( $this, $sub[2] ) );
+		}
+	}
+
+	public function enqueue_assets( $hook ) {
+		$slugs = array( 'pgd-businesses', 'pgd-industries', 'pgd-business-locations', 'pgd-projects', 'pgd-project-progress' );
+		$match = false;
+		foreach ( $slugs as $slug ) {
+			if ( false !== strpos( $hook, $slug ) ) {
+				$match = true;
+				break;
+			}
+		}
+		if ( ! $match ) {
+			return;
+		}
+
+		wp_enqueue_style( 'pgd-admin-biz', PGD_BIZ_URL . 'assets/css/admin-biz.css', array(), PGD_BIZ_VERSION );
+
+		if ( false !== strpos( $hook, 'pgd-businesses' ) || false !== strpos( $hook, 'pgd-project-progress' ) ) {
+			wp_enqueue_media();
+		}
+
+		wp_enqueue_script( 'pgd-admin-biz', PGD_BIZ_URL . 'assets/js/admin-biz.js', array( 'jquery' ), PGD_BIZ_VERSION, true );
+		wp_localize_script(
+			'pgd-admin-biz',
+			'pgdBizConfig',
+			array(
+				'restBase' => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
+				'nonce'    => wp_create_nonce( 'wp_rest' ),
+			)
+		);
+	}
+
+	/* ── UC 1: Quản lý doanh nghiệp ── */
+	public function render_businesses_page() {
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline">Quản lý doanh nghiệp</h1>
+			<a href="#" class="page-title-action" id="pgd-add-biz-btn">Thêm doanh nghiệp</a>
+			<hr class="wp-header-end">
+			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th class="manage-column column-primary">Tên doanh nghiệp</th>
+						<th class="manage-column" style="width:180px;">Ngành nghề</th>
+						<th class="manage-column" style="width:150px;">Đại diện / SĐT</th>
+						<th class="manage-column" style="width:130px;">Ấp/Thôn</th>
+						<th class="manage-column" style="width:110px;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-biz-tbody"></tbody>
+			</table>
+
+			<div id="pgd-biz-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-biz-modal-title">Hồ sơ doanh nghiệp</h2>
+						<button type="button" class="pgd-modal-close pgd-biz-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-biz-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-bz-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr><th><label for="pgd-bz-name">Tên doanh nghiệp *</label></th><td><input type="text" id="pgd-bz-name" class="regular-text" required /></td></tr>
+								<tr>
+									<th><label for="pgd-bz-industry">Ngành nghề</label></th>
+									<td>
+										<select id="pgd-bz-industry"></select>
+										<select id="pgd-bz-status" style="margin-left:8px;">
+											<option value="active">Hoạt động</option>
+											<option value="inactive">Tạm ngưng</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-bz-owner">Người đại diện / MST</label></th>
+									<td><div class="pgd-flex-row"><input type="text" id="pgd-bz-owner" placeholder="Người đại diện" /><input type="text" id="pgd-bz-tax" placeholder="Mã số thuế" /></div></td>
+								</tr>
+								<tr>
+									<th><label for="pgd-bz-phone">Điện thoại / Email</label></th>
+									<td><div class="pgd-flex-row"><input type="text" id="pgd-bz-phone" placeholder="Số điện thoại" /><input type="email" id="pgd-bz-email" placeholder="Email" /></div></td>
+								</tr>
+								<tr><th><label for="pgd-bz-website">Website</label></th><td><input type="text" id="pgd-bz-website" class="regular-text" placeholder="https://..." /></td></tr>
+								<tr><th><label for="pgd-bz-address">Địa chỉ / Ấp</label></th><td><div class="pgd-flex-row"><input type="text" id="pgd-bz-address" class="regular-text" placeholder="Địa chỉ" /><input type="text" id="pgd-bz-hamlet" placeholder="Ấp/Thôn" /></div></td></tr>
+								<tr>
+									<th><label for="pgd-bz-image">Ảnh đại diện</label></th>
+									<td><input type="text" id="pgd-bz-image" class="regular-text" /> <button type="button" class="button" id="pgd-bz-upload">Chọn ảnh</button></td>
+								</tr>
+								<tr><th><label for="pgd-bz-desc">Giới thiệu</label></th><td><textarea id="pgd-bz-desc" class="large-text" rows="3"></textarea></td></tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-biz-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu doanh nghiệp</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/* ── UC 2: Quản lý ngành nghề ── */
+	public function render_industries_page() {
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline">Quản lý ngành nghề</h1>
+			<a href="#" class="page-title-action" id="pgd-add-ind-btn">Thêm ngành nghề</a>
+			<hr class="wp-header-end">
+			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th class="manage-column column-primary">Tên ngành nghề</th>
+						<th class="manage-column">Mô tả lĩnh vực</th>
+						<th class="manage-column" style="width:100px;">Màu sắc</th>
+						<th class="manage-column" style="width:110px;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-ind-tbody"></tbody>
+			</table>
+
+			<div id="pgd-ind-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-ind-modal-title">Ngành nghề kinh doanh</h2>
+						<button type="button" class="pgd-modal-close pgd-ind-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-ind-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-in-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr><th><label for="pgd-in-name">Tên ngành nghề *</label></th><td><input type="text" id="pgd-in-name" class="regular-text" required /></td></tr>
+								<tr><th><label for="pgd-in-desc">Mô tả</label></th><td><input type="text" id="pgd-in-desc" class="large-text" /></td></tr>
+								<tr><th><label for="pgd-in-color">Màu hiển thị</label></th><td><input type="color" id="pgd-in-color" value="#059669" /></td></tr>
+								<tr><th>Trạng thái</th><td><label><input type="checkbox" id="pgd-in-active" checked /> Kích hoạt</label></td></tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-ind-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu ngành nghề</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/* ── UC 3: Vị trí doanh nghiệp ── */
+	public function render_business_locations_page() {
+		?>
+		<div class="wrap">
+			<h1>Vị trí doanh nghiệp trên bản đồ</h1>
+			<hr class="wp-header-end">
+			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th class="manage-column column-primary">Doanh nghiệp</th>
+						<th class="manage-column">Địa chỉ</th>
+						<th class="manage-column" style="width:140px;">Kinh độ (Lng)</th>
+						<th class="manage-column" style="width:140px;">Vĩ độ (Lat)</th>
+						<th class="manage-column" style="width:180px;">Thao tác</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-biz-loc-tbody"></tbody>
+			</table>
+		</div>
+		<?php
+	}
+
+	/* ── UC 4: Quản lý công trình, dự án ── */
+	public function render_projects_page() {
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline">Quản lý công trình, dự án</h1>
+			<a href="#" class="page-title-action" id="pgd-add-proj-btn">Thêm dự án</a>
+			<hr class="wp-header-end">
+			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th class="manage-column column-primary">Tên công trình / dự án</th>
+						<th class="manage-column" style="width:160px;">Đơn vị thực hiện</th>
+						<th class="manage-column" style="width:160px;">Vị trí</th>
+						<th class="manage-column" style="width:110px;">Tiến độ</th>
+						<th class="manage-column" style="width:140px;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-proj-tbody"></tbody>
+			</table>
+
+			<div id="pgd-proj-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-proj-modal-title">Hồ sơ công trình, dự án</h2>
+						<button type="button" class="pgd-modal-close pgd-proj-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-proj-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-pj-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr><th><label for="pgd-pj-name">Tên công trình / dự án *</label></th><td><input type="text" id="pgd-pj-name" class="regular-text" required /></td></tr>
+								<tr><th><label for="pgd-pj-type">Loại dự án / Tổng mức</label></th><td><div class="pgd-flex-row"><input type="text" id="pgd-pj-type" placeholder="Hạ tầng giao thông" /><input type="text" id="pgd-pj-budget" placeholder="Tổng vốn đầu tư" /></div></td></tr>
+								<tr><th><label for="pgd-pj-investor">Chủ đầu tư / Đơn vị thực hiện</label></th><td><div class="pgd-flex-row"><input type="text" id="pgd-pj-investor" placeholder="Chủ đầu tư" /><input type="text" id="pgd-pj-contractor" placeholder="Đơn vị thực hiện" /></div></td></tr>
+								<tr><th><label for="pgd-pj-location">Vị trí / Tọa độ</label></th><td><div class="pgd-flex-row"><input type="text" id="pgd-pj-location" class="regular-text" placeholder="Địa điểm thực hiện" /><input type="text" id="pgd-pj-lng" placeholder="Lng" style="width:110px;" /><input type="text" id="pgd-pj-lat" placeholder="Lat" style="width:110px;" /></div></td></tr>
+								<tr><th><label for="pgd-pj-start">Thời gian (Bắt đầu - Dự kiến HT)</label></th><td><div class="pgd-flex-row"><input type="date" id="pgd-pj-start" /><input type="date" id="pgd-pj-end" /></div></td></tr>
+								<tr><th><label for="pgd-pj-desc">Mô tả hồ sơ</label></th><td><textarea id="pgd-pj-desc" class="large-text" rows="3"></textarea></td></tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-proj-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu dự án</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/* ── UC 5: Cập nhật tiến độ ── */
+	public function render_project_progress_page() {
+		?>
+		<div class="wrap">
+			<h1>Cập nhật tiến độ công trình, dự án</h1>
+			<hr class="wp-header-end">
+			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th class="manage-column column-primary">Công trình / Dự án</th>
+						<th class="manage-column" style="width:130px;">Tiến độ (%)</th>
+						<th class="manage-column" style="width:150px;">Trạng thái</th>
+						<th class="manage-column" style="width:120px;">Số mốc / Ảnh</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-prog-tbody"></tbody>
+			</table>
+
+			<div id="pgd-prog-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-prog-modal-title">Cập nhật tiến độ</h2>
+						<button type="button" class="pgd-modal-close pgd-prog-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-prog-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-pr-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr>
+									<th><label for="pgd-pr-status">Trạng thái &amp; Tiến độ (%)</label></th>
+									<td>
+										<div class="pgd-flex-row">
+											<select id="pgd-pr-status">
+												<option value="planning">Chuẩn bị đầu tư</option>
+												<option value="in_progress">Đang thi công</option>
+												<option value="completed">Hoàn thành</option>
+												<option value="paused">Tạm dừng</option>
+											</select>
+											<input type="number" id="pgd-pr-percent" min="0" max="100" style="width:100px;" /> %
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th>Các mốc tiến độ</th>
+									<td>
+										<div id="pgd-pr-milestones" class="pgd-repeater-list"></div>
+										<button type="button" class="button button-small" id="pgd-pr-add-ms" style="margin-top:6px;">+ Thêm mốc</button>
+									</td>
+								</tr>
+								<tr>
+									<th>Hình ảnh tiến độ</th>
+									<td>
+										<div id="pgd-pr-images" class="pgd-repeater-list"></div>
+										<button type="button" class="button button-small" id="pgd-pr-add-img" style="margin-top:6px;">+ Chọn ảnh từ Media</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-prog-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu tiến độ</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+}

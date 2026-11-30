@@ -1,0 +1,214 @@
+(function ($) {
+	'use strict';
+
+	const { restBase, nonce } = window.pgdUiConfig || {};
+	if (!restBase) return;
+
+	function showNotice(msg, type = 'success') {
+		const $n = $('#pgd-ui-notice');
+		$n.removeClass('notice-success notice-error')
+			.addClass(type === 'error' ? 'notice-error' : 'notice-success')
+			.find('p')
+			.text(msg);
+		$n.fadeIn(150);
+		setTimeout(() => $n.fadeOut(300), 3200);
+	}
+
+	function api(path, method = 'GET', data = null) {
+		return $.ajax({
+			url: restBase + path,
+			method,
+			contentType: 'application/json',
+			data: data ? JSON.stringify(data) : undefined,
+			beforeSend: (xhr) => xhr.setRequestHeader('X-WP-Nonce', nonce),
+		});
+	}
+
+	function esc(s) {
+		return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+	}
+
+	/* ── UC 3: Overview ── */
+	function addIndicatorRow(label = '', value = '', $target = $('#pgd-ov-indicators')) {
+		$target.append(`
+			<div class="pgd-repeater-row pgd-ov-row">
+				<input type="text" class="pgd-ov-ind-label" placeholder="Tên chỉ tiêu" value="${esc(label)}" />
+				<input type="text" class="pgd-ov-ind-val" placeholder="Giá trị" value="${esc(value)}" />
+				<button type="button" class="button button-small pgd-remove-row">&times;</button>
+			</div>
+		`);
+	}
+
+	function renderDestStatsBlock(dest) {
+		const $box = $(`
+			<div class="pgd-dest-stat-box" data-id="${dest.id}" style="border:1px solid #c3c4c7; padding:10px 12px; margin-bottom:10px; background:#fff;">
+				<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+					<strong>${esc(dest.name)}</strong>
+					<button type="button" class="button button-small pgd-dest-add-stat">+ Thêm chỉ số</button>
+				</div>
+				<div class="pgd-repeater-list pgd-dest-rows"></div>
+			</div>
+		`);
+		const $rows = $box.find('.pgd-dest-rows');
+		(dest.stats || []).forEach((s) => addIndicatorRow(s.label, s.value, $rows));
+		return $box;
+	}
+
+	if ($('#pgd-overview-form').length) {
+		api('/overview').done((res) => {
+			const d = res.data || {};
+			$('#pgd-ov-population').val(d.population || '');
+			$('#pgd-ov-households').val(d.households || '');
+			$('#pgd-ov-hamlets').val(d.hamletsCount || '');
+			$('#pgd-ov-area').val(d.area || '');
+			$('#pgd-ov-indicators').empty();
+			(d.indicators || []).forEach((i) => addIndicatorRow(i.label, i.value));
+
+			const $destContainer = $('#pgd-ov-dest-stats').empty();
+			const destList = d.destinationStats || [];
+			if (!destList.length) {
+				$destContainer.html('<p class="description">Chưa có banner điểm đến nào.</p>');
+			} else {
+				destList.forEach((dest) => $destContainer.append(renderDestStatsBlock(dest)));
+			}
+		});
+		$('#pgd-ov-add-ind').on('click', () => addIndicatorRow());
+		$(document).on('click', '.pgd-dest-add-stat', function () {
+			const $rows = $(this).closest('.pgd-dest-stat-box').find('.pgd-dest-rows');
+			addIndicatorRow('', '', $rows);
+		});
+		$(document).on('click', '.pgd-remove-row', function () {
+			$(this).closest('.pgd-repeater-row').remove();
+		});
+		$('#pgd-overview-form').on('submit', function (e) {
+			e.preventDefault();
+			const indicators = $('#pgd-ov-indicators .pgd-ov-row').map((_, el) => ({
+				label: $(el).find('.pgd-ov-ind-label').val().trim(),
+				value: $(el).find('.pgd-ov-ind-val').val().trim(),
+			})).get().filter((x) => x.label || x.value);
+
+			const destinationStats = $('.pgd-dest-stat-box').map((_, box) => ({
+				id: Number($(box).data('id')),
+				stats: $(box).find('.pgd-ov-row').map((__, el) => ({
+					label: $(el).find('.pgd-ov-ind-label').val().trim(),
+					value: $(el).find('.pgd-ov-ind-val').val().trim(),
+				})).get().filter((x) => x.label || x.value),
+			})).get();
+
+			api('/overview', 'POST', {
+				population: $('#pgd-ov-population').val().trim(),
+				households: $('#pgd-ov-households').val().trim(),
+				hamletsCount: $('#pgd-ov-hamlets').val().trim(),
+				area: $('#pgd-ov-area').val().trim(),
+				indicators,
+				destinationStats,
+			})
+				.done(() => showNotice('Đã lưu thông tin tổng quan & chỉ số các điểm đến.'))
+				.fail(() => showNotice('Lỗi khi lưu thông tin tổng quan.', 'error'));
+		});
+	}
+
+	/* ── UC 4: Home Sections ── */
+	if ($('#pgd-home-sections-tbody').length) {
+		api('/home-sections').done((res) => {
+			const rows = (res.data || []).map((s, idx) => `
+				<tr data-key="${esc(s.key)}" data-label="${esc(s.label)}">
+					<td><span class="pgd-drag-handle"><span class="dashicons dashicons-menu"></span> <strong>${idx + 1}</strong></span></td>
+					<td class="title column-title column-primary"><strong>${esc(s.label)}</strong></td>
+					<td><code>${esc(s.key)}</code></td>
+					<td><label><input type="checkbox" class="pgd-sec-vis" ${s.isVisible ? 'checked' : ''} /> Hiển thị</label></td>
+				</tr>
+			`).join('');
+			$('#pgd-home-sections-tbody').html(rows).sortable({ handle: '.pgd-drag-handle', axis: 'y' });
+		});
+
+		$('#pgd-save-sections-btn').on('click', function (e) {
+			e.preventDefault();
+			const sections = $('#pgd-home-sections-tbody tr').map((_, tr) => ({
+				key: $(tr).data('key'),
+				label: $(tr).data('label'),
+				isVisible: $(tr).find('.pgd-sec-vis').is(':checked'),
+			})).get();
+			api('/home-sections', 'POST', { sections })
+				.done(() => showNotice('Đã lưu thứ tự và trạng thái khối trang chủ.'))
+				.fail(() => showNotice('Không thể lưu khối trang chủ.', 'error'));
+		});
+	}
+
+	/* ── UC 6: Links ── */
+	let linksCache = [];
+	function loadLinks() {
+		api('/links?include_inactive=1').done((res) => {
+			linksCache = res.data || [];
+			const rows = linksCache.map((l, idx) => `
+				<tr data-id="${l.id}">
+					<td><span class="pgd-drag-handle"><span class="dashicons dashicons-menu"></span> ${idx + 1}</span></td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong><a href="#" class="row-title pgd-link-edit" data-id="${l.id}">${esc(l.title)}</a></strong>
+						<div class="row-actions">
+							<span class="edit"><a href="#" class="pgd-link-edit" data-id="${l.id}">Sửa</a> | </span>
+							<span class="trash"><a href="#" class="submitdelete pgd-link-del" data-id="${l.id}">Xóa</a></span>
+						</div>
+					</td>
+					<td><a href="${esc(l.url)}" target="_blank">${esc(l.url)}</a></td>
+					<td>${esc(l.group)}</td>
+					<td>${l.isActive ? 'Hiển thị' : 'Đã ẩn'}</td>
+				</tr>
+			`).join('');
+			$('#pgd-links-tbody').html(rows).sortable({
+				handle: '.pgd-drag-handle',
+				axis: 'y',
+				update: () => {
+					const ids = $('#pgd-links-tbody tr').map((_, tr) => Number($(tr).data('id'))).get();
+					api('/links/reorder', 'POST', { ids }).done(() => { showNotice('Đã lưu thứ tự liên kết.'); loadLinks(); });
+				},
+			});
+		});
+	}
+	if ($('#pgd-links-tbody').length) {
+		loadLinks();
+		$('#pgd-add-link-btn').on('click', (e) => {
+			e.preventDefault();
+			$('#pgd-link-form')[0].reset();
+			$('#pgd-link-id').val('');
+			$('#pgd-link-form-title').text('Thêm Liên kết mới');
+			$('#pgd-link-active').prop('checked', true);
+			$('#pgd-link-modal').fadeIn(120);
+		});
+		$(document).on('click', '.pgd-link-close, #pgd-link-modal .pgd-modal-backdrop', () => $('#pgd-link-modal').fadeOut(120));
+		$(document).on('click', '.pgd-link-edit', function (e) {
+			e.preventDefault();
+			const l = linksCache.find((x) => x.id === Number($(this).data('id')));
+			if (!l) return;
+			$('#pgd-link-id').val(l.id);
+			$('#pgd-link-form-title').text(`Chỉnh sửa Liên kết #${l.id}`);
+			$('#pgd-link-title').val(l.title);
+			$('#pgd-link-group').val(l.group);
+			$('#pgd-link-url').val(l.url);
+			$('#pgd-link-icon').val(l.icon || 'landmark');
+			$('#pgd-link-desc').val(l.description || '');
+			$('#pgd-link-active').prop('checked', l.isActive);
+			$('#pgd-link-modal').fadeIn(120);
+		});
+		$(document).on('click', '.pgd-link-del', function (e) {
+			e.preventDefault();
+			if (!confirm('Xóa liên kết này?')) return;
+			api(`/links/${$(this).data('id')}`, 'DELETE').done(() => { showNotice('Đã xóa liên kết.'); loadLinks(); });
+		});
+		$('#pgd-link-form').on('submit', function (e) {
+			e.preventDefault();
+			const id = $('#pgd-link-id').val();
+			const payload = {
+				title: $('#pgd-link-title').val().trim(),
+				group: $('#pgd-link-group').val(),
+				url: $('#pgd-link-url').val().trim(),
+				icon: $('#pgd-link-icon').val(),
+				description: $('#pgd-link-desc').val().trim(),
+				isActive: $('#pgd-link-active').is(':checked'),
+			};
+			api(id ? `/links/${id}` : '/links', id ? 'PUT' : 'POST', payload)
+				.done(() => { $('#pgd-link-modal').fadeOut(120); showNotice('Đã lưu liên kết.'); loadLinks(); })
+				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu liên kết.', 'error'));
+		});
+	}
+})(jQuery);

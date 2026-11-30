@@ -1,0 +1,93 @@
+<?php
+/**
+ * Database schema & migrations for BE Discovery Phú Giáo.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class PGD_DB {
+
+	/**
+	 * Return full table name for banners.
+	 */
+	public static function banners_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_banners';
+	}
+
+	/**
+	 * Return full table name for links.
+	 */
+	public static function links_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_links';
+	}
+
+	/**
+	 * Create or update database tables using dbDelta.
+	 */
+	public static function install() {
+		global $wpdb;
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$charset_collate = $wpdb->get_charset_collate();
+		$banners_table   = self::banners_table();
+
+		$sql_banners = "CREATE TABLE {$banners_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			position varchar(50) NOT NULL DEFAULT 'hero_home',
+			slide_type varchar(30) NOT NULL DEFAULT 'overview',
+			name varchar(255) NOT NULL,
+			timeline_label varchar(120) NOT NULL DEFAULT '',
+			sub_name varchar(255) NOT NULL DEFAULT '',
+			slogan varchar(500) NOT NULL DEFAULT '',
+			badge_text varchar(255) NOT NULL DEFAULT '',
+			description text NULL,
+			media_type varchar(20) NOT NULL DEFAULT 'image',
+			image_url varchar(1000) NOT NULL DEFAULT '',
+			video_url varchar(1000) NOT NULL DEFAULT '',
+			cta_text varchar(120) NOT NULL DEFAULT '',
+			cta_link varchar(500) NOT NULL DEFAULT '',
+			stats_json longtext NULL,
+			highlights_json longtext NULL,
+			sort_order int(11) NOT NULL DEFAULT 0,
+			start_at datetime NULL DEFAULT NULL,
+			end_at datetime NULL DEFAULT NULL,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY idx_position_active_order (position, is_active, sort_order),
+			KEY idx_schedule (start_at, end_at)
+		) {$charset_collate};";
+
+		$links_table = self::links_table();
+		$sql_links   = "CREATE TABLE {$links_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			group_key varchar(40) NOT NULL DEFAULT 'portal',
+			title varchar(255) NOT NULL,
+			url varchar(1000) NOT NULL,
+			icon varchar(60) NOT NULL DEFAULT 'landmark',
+			description varchar(500) NOT NULL DEFAULT '',
+			sort_order int(11) NOT NULL DEFAULT 0,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			PRIMARY KEY  (id),
+			KEY idx_group_order (group_key, is_active, sort_order)
+		) {$charset_collate};";
+
+		dbDelta( $sql_banners );
+		dbDelta( $sql_links );
+		update_option( 'pgd_banner_db_version', PGD_BANNER_DB_VERSION );
+	}
+
+	/**
+	 * Run install if DB version changed.
+	 */
+	public static function maybe_upgrade() {
+		$installed = get_option( 'pgd_banner_db_version', '' );
+		if ( $installed !== PGD_BANNER_DB_VERSION ) {
+			self::install();
+		}
+	}
+}

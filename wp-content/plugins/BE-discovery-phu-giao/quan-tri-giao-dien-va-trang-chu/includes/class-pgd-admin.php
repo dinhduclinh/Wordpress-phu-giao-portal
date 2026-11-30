@@ -1,0 +1,549 @@
+<?php
+/**
+ * WordPress Admin UI (Native WP List Table & Form Table) for Quản trị giao diện và trang chủ.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class PGD_Admin {
+
+	/**
+	 * Register top-level menu "Quản trị giao diện và trang chủ" and submenus.
+	 */
+	public function init() {
+		add_action( 'admin_menu', array( $this, 'register_menus' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+	}
+
+	public function register_menus() {
+		add_menu_page(
+			__( 'Quản trị giao diện và trang chủ', 'be-discovery-phu-giao' ),
+			__( 'Quản trị giao diện và trang chủ', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-banners',
+			array( $this, 'render_banners_page' ),
+			'dashicons-admin-appearance',
+			26
+		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Quản lý Banner', 'be-discovery-phu-giao' ),
+			__( 'Quản lý Banner', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-banners',
+			array( $this, 'render_banners_page' )
+		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Quản lý Slogan', 'be-discovery-phu-giao' ),
+			__( 'Quản lý Slogan', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-slogan',
+			array( $this, 'render_slogan_page' )
+		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Thông tin tổng quan', 'be-discovery-phu-giao' ),
+			__( 'Thông tin tổng quan', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-overview',
+			array( $this, 'render_overview_page' )
+		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Khối nội dung trang chủ', 'be-discovery-phu-giao' ),
+			__( 'Khối nội dung trang chủ', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-home-sections',
+			array( $this, 'render_home_sections_page' )
+		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Quản lý Liên kết', 'be-discovery-phu-giao' ),
+			__( 'Quản lý Liên kết', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-links',
+			array( $this, 'render_links_page' )
+		);
+	}
+
+	public function enqueue_assets( $hook ) {
+		$is_banners       = false !== strpos( $hook, 'pgd-banners' );
+		$is_slogan        = false !== strpos( $hook, 'pgd-slogan' );
+		$is_overview      = false !== strpos( $hook, 'pgd-overview' );
+		$is_home_sections = false !== strpos( $hook, 'pgd-home-sections' );
+		$is_links         = false !== strpos( $hook, 'pgd-links' );
+		$is_ui_module     = $is_overview || $is_home_sections || $is_links;
+
+		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'pgd-admin-banner',
+			PGD_BANNER_URL . 'assets/css/admin-banner.css',
+			array(),
+			PGD_BANNER_VERSION
+		);
+
+		if ( $is_banners ) {
+			wp_enqueue_media();
+			wp_enqueue_script( 'jquery-ui-sortable' );
+
+			wp_enqueue_script(
+				'pgd-admin-banner',
+				PGD_BANNER_URL . 'assets/js/admin-banner.js',
+				array( 'jquery', 'jquery-ui-sortable' ),
+				PGD_BANNER_VERSION,
+				true
+			);
+
+			wp_localize_script(
+				'pgd-admin-banner',
+				'pgdBannerConfig',
+				array(
+					'restUrl' => esc_url_raw( rest_url( PGD_REST_NAMESPACE . '/banners' ) ),
+					'nonce'   => wp_create_nonce( 'wp_rest' ),
+				)
+			);
+		}
+
+		if ( $is_slogan ) {
+			wp_enqueue_script(
+				'pgd-admin-slogan',
+				PGD_BANNER_URL . 'assets/js/admin-slogan.js',
+				array( 'jquery' ),
+				PGD_BANNER_VERSION,
+				true
+			);
+
+			wp_localize_script(
+				'pgd-admin-slogan',
+				'pgdSloganConfig',
+				array(
+					'restUrl' => esc_url_raw( rest_url( PGD_REST_NAMESPACE . '/slogan' ) ),
+					'nonce'   => wp_create_nonce( 'wp_rest' ),
+				)
+			);
+		}
+
+		if ( $is_ui_module ) {
+			if ( $is_home_sections || $is_links ) {
+				wp_enqueue_script( 'jquery-ui-sortable' );
+			}
+
+			wp_enqueue_script(
+				'pgd-admin-ui-modules',
+				PGD_BANNER_URL . 'assets/js/admin-ui-modules.js',
+				array( 'jquery' ),
+				PGD_BANNER_VERSION,
+				true
+			);
+
+			wp_localize_script(
+				'pgd-admin-ui-modules',
+				'pgdUiConfig',
+				array(
+					'restBase' => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
+					'nonce'    => wp_create_nonce( 'wp_rest' ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * UC 1: Quản lý Banner (Native WP List Table UI).
+	 */
+	public function render_banners_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Quản lý Banner', 'be-discovery-phu-giao' ); ?></h1>
+			<a href="#" class="page-title-action" id="pgd-add-banner-btn"><?php esc_html_e( 'Thêm Banner mới', 'be-discovery-phu-giao' ); ?></a>
+			<hr class="wp-header-end">
+
+			<div id="pgd-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<ul class="subsubsub">
+				<li><a href="#" class="pgd-filter-btn current" data-position="all">Tất cả</a> |</li>
+				<li><a href="#" class="pgd-filter-btn" data-position="hero_home">Hero Trang chủ</a> |</li>
+				<li><a href="#" class="pgd-filter-btn" data-position="market">Banner Sản phẩm</a></li>
+			</ul>
+
+			<div class="tablenav top">
+				<div class="alignleft actions">
+					<span class="description"><?php esc_html_e( 'Kéo thả cột Thứ tự để sắp xếp vị trí hiển thị (tự động lưu).', 'be-discovery-phu-giao' ); ?></span>
+				</div>
+				<br class="clear">
+			</div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table">
+				<thead>
+					<tr>
+						<th scope="col" class="manage-column" style="width:70px;">Thứ tự</th>
+						<th scope="col" class="manage-column" style="width:120px;">Media</th>
+						<th scope="col" class="manage-column column-primary">Tiêu đề &amp; Nhãn</th>
+						<th scope="col" class="manage-column" style="width:140px;">Vị trí</th>
+						<th scope="col" class="manage-column" style="width:200px;">Thời gian hiển thị</th>
+						<th scope="col" class="manage-column" style="width:120px;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-banner-tbody">
+					<tr><td colspan="6">Đang tải danh sách banner...</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Modal Thêm / Sửa Banner -->
+		<div id="pgd-banner-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+			<div class="pgd-modal-backdrop"></div>
+			<div class="pgd-modal-dialog">
+				<div class="pgd-modal-header">
+					<h2 id="pgd-modal-title">Thêm Banner mới</h2>
+					<button type="button" class="pgd-modal-close" aria-label="Đóng">&times;</button>
+				</div>
+				<form id="pgd-banner-form" class="pgd-modal-body">
+					<input type="hidden" id="pgd-field-id" value="" />
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr>
+								<th scope="row"><label for="pgd-field-position">Vị trí hiển thị</label></th>
+								<td>
+									<select id="pgd-field-position">
+										<option value="hero_home">Hero Trang chủ</option>
+										<option value="market">Banner Sản phẩm</option>
+									</select>
+									<select id="pgd-field-type" style="margin-left:8px;">
+										<option value="overview">Tổng quan</option>
+										<option value="destination">Điểm đến</option>
+									</select>
+									<label style="margin-left:12px;">
+										<input type="checkbox" id="pgd-field-active" checked /> Kích hoạt hiển thị
+									</label>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-name">Tiêu đề chính <span class="required">*</span></label></th>
+								<td><input type="text" id="pgd-field-name" class="regular-text" required placeholder="VD: XÃ PHÚ GIÁO" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-timeline-label">Nhãn thanh Timeline</label></th>
+								<td><input type="text" id="pgd-field-timeline-label" class="regular-text" placeholder="VD: TỔNG QUAN XÃ" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-sub-name">Tiêu đề phụ</label></th>
+								<td><input type="text" id="pgd-field-sub-name" class="regular-text" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-badge-text">Nhãn Badge</label></th>
+								<td><input type="text" id="pgd-field-badge-text" class="regular-text" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-slogan">Khẩu hiệu</label></th>
+								<td><input type="text" id="pgd-field-slogan" class="large-text" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-description">Mô tả ngắn</label></th>
+								<td><textarea id="pgd-field-description" class="large-text" rows="3"></textarea></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-media-type">Media</label></th>
+								<td>
+									<select id="pgd-field-media-type" style="margin-bottom:8px;">
+										<option value="image">Ảnh</option>
+										<option value="video">Video</option>
+									</select>
+									<div class="pgd-media-input">
+										<input type="text" id="pgd-field-image" class="regular-text" placeholder="URL Ảnh / Poster" />
+										<button type="button" class="button pgd-upload-btn" data-target="pgd-field-image" data-type="image">Chọn ảnh</button>
+									</div>
+									<div id="pgd-video-row" class="pgd-media-input" style="display:none; margin-top:8px;">
+										<input type="text" id="pgd-field-video" class="regular-text" placeholder="URL Video" />
+										<button type="button" class="button pgd-upload-btn" data-target="pgd-field-video" data-type="video">Chọn video</button>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-start-at">Thời gian hiển thị</label></th>
+								<td>
+									<input type="datetime-local" id="pgd-field-start-at" />
+									<span> &rarr; </span>
+									<input type="datetime-local" id="pgd-field-end-at" />
+									<p class="description">Để trống nếu muốn hiển thị liên tục.</p>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-field-cta-text">Nút &amp; Liên kết CTA</label></th>
+								<td>
+									<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+										<input type="text" id="pgd-field-cta-text" placeholder="Tên nút CTA" />
+										<input type="text" id="pgd-field-cta-link" class="regular-text" placeholder="/diem-den-du-lich" />
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row">Điểm nhấn</th>
+								<td>
+									<div id="pgd-highlights-list" class="pgd-repeater-list"></div>
+									<button type="button" class="button button-small" id="pgd-add-highlight" style="margin-top:6px;">+ Thêm điểm nhấn</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<div class="pgd-modal-footer">
+						<button type="button" class="button pgd-modal-cancel">Hủy</button>
+						<button type="submit" class="button button-primary" id="pgd-save-banner-btn">Lưu Banner</button>
+					</div>
+				</form>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * UC 2: Quản lý Slogan (Native WP Form Table UI).
+	 */
+	public function render_slogan_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Quản lý Slogan', 'be-discovery-phu-giao' ); ?></h1>
+			<hr class="wp-header-end">
+			<div id="pgd-slogan-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<form id="pgd-slogan-form">
+				<table class="form-table" role="presentation">
+					<tbody>
+						<tr>
+							<th scope="row"><label for="pgd-slogan-commune-name">Tên xã / địa bàn <span class="required">*</span></label></th>
+							<td><input type="text" id="pgd-slogan-commune-name" class="regular-text" required placeholder="VD: Xã Phú Giáo" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-slogan-brand-title">Tên thương hiệu</label></th>
+							<td>
+								<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+									<input type="text" id="pgd-slogan-brand-title" class="regular-text" placeholder="VD: Phú Giáo" />
+									<input type="text" id="pgd-slogan-brand-accent" placeholder="Chữ nhấn (VD: Discovery)" />
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-slogan-text">Khẩu hiệu chính <span class="required">*</span></label></th>
+							<td><input type="text" id="pgd-slogan-text" class="large-text" required placeholder="VD: Khám phá vùng đất xanh" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-slogan-hero">Khẩu hiệu phụ / Giới thiệu ngắn</label></th>
+							<td><input type="text" id="pgd-slogan-hero" class="large-text" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-slogan-intro">Lời giới thiệu</label></th>
+							<td><textarea id="pgd-slogan-intro" class="large-text" rows="5"></textarea></td>
+						</tr>
+					</tbody>
+				</table>
+				<p class="submit">
+					<button type="submit" class="button button-primary" id="pgd-save-slogan-btn">Lưu cấu hình</button>
+				</p>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * UC 3: Thông tin tổng quan (Native WP Form Table UI).
+	 */
+	public function render_overview_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Thông tin tổng quan', 'be-discovery-phu-giao' ); ?></h1>
+			<hr class="wp-header-end">
+			<div id="pgd-ui-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<form id="pgd-overview-form">
+				<table class="form-table" role="presentation">
+					<tbody>
+						<tr>
+							<th scope="row"><label for="pgd-ov-population">Dân số</label></th>
+							<td><input type="text" id="pgd-ov-population" class="regular-text" placeholder="VD: 38.812 người" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ov-households">Số hộ dân</label></th>
+							<td><input type="text" id="pgd-ov-households" class="regular-text" placeholder="VD: 13.290 hộ" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ov-hamlets">Số ấp / khu phố</label></th>
+							<td><input type="text" id="pgd-ov-hamlets" class="regular-text" placeholder="VD: 17 ấp" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ov-area">Diện tích</label></th>
+							<td><input type="text" id="pgd-ov-area" class="regular-text" placeholder="VD: 130,8 km²" /></td>
+						</tr>
+						<tr>
+							<th scope="row">Các chỉ tiêu bổ sung</th>
+							<td>
+								<div id="pgd-ov-indicators" class="pgd-repeater-list" style="max-width:560px;"></div>
+								<button type="button" class="button button-small" id="pgd-ov-add-ind" style="margin-top:6px;">+ Thêm chỉ tiêu</button>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row">Chỉ số theo Banner Điểm đến</th>
+							<td>
+								<div id="pgd-ov-dest-stats" style="max-width:680px;"></div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<p class="submit">
+					<button type="submit" class="button button-primary">Lưu thông tin tổng quan</button>
+				</p>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * UC 4: Khối nội dung trang chủ (Native WP List Table UI).
+	 */
+	public function render_home_sections_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Khối nội dung trang chủ', 'be-discovery-phu-giao' ); ?></h1>
+			<a href="#" class="page-title-action" id="pgd-save-sections-btn"><?php esc_html_e( 'Lưu cấu hình trang chủ', 'be-discovery-phu-giao' ); ?></a>
+			<hr class="wp-header-end">
+
+			<div id="pgd-ui-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<div class="tablenav top">
+				<div class="alignleft actions">
+					<span class="description"><?php esc_html_e( 'Bật/tắt và kéo thả các dòng để sắp xếp thứ tự hiển thị trên trang chủ.', 'be-discovery-phu-giao' ); ?></span>
+				</div>
+				<br class="clear">
+			</div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table">
+				<thead>
+					<tr>
+						<th scope="col" class="manage-column" style="width:70px;">Thứ tự</th>
+						<th scope="col" class="manage-column column-primary">Tên khối nội dung</th>
+						<th scope="col" class="manage-column" style="width:180px;">Mã định danh</th>
+						<th scope="col" class="manage-column" style="width:120px;">Hiển thị</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-home-sections-tbody"></tbody>
+			</table>
+		</div>
+		<?php
+	}
+
+	/**
+	 * UC 6: Quản lý Liên kết (Native WP List Table UI).
+	 */
+	public function render_links_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Quản lý Liên kết', 'be-discovery-phu-giao' ); ?></h1>
+			<a href="#" class="page-title-action" id="pgd-add-link-btn"><?php esc_html_e( 'Thêm Liên kết', 'be-discovery-phu-giao' ); ?></a>
+			<hr class="wp-header-end">
+
+			<div id="pgd-ui-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th scope="col" class="manage-column" style="width:70px;">Thứ tự</th>
+						<th scope="col" class="manage-column column-primary">Tiêu đề</th>
+						<th scope="col" class="manage-column">URL</th>
+						<th scope="col" class="manage-column" style="width:130px;">Nhóm</th>
+						<th scope="col" class="manage-column" style="width:100px;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-links-tbody"></tbody>
+			</table>
+
+			<div id="pgd-link-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-link-form-title">Thêm / Sửa Liên kết</h2>
+						<button type="button" class="pgd-modal-close pgd-link-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-link-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-link-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr>
+									<th scope="row"><label for="pgd-link-title">Tên website / cổng <span class="required">*</span></label></th>
+									<td><input type="text" id="pgd-link-title" class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-link-group">Nhóm</label></th>
+									<td>
+										<select id="pgd-link-group">
+											<option value="portal">Cổng thông tin</option>
+											<option value="website">Website liên kết</option>
+											<option value="social">Mạng xã hội</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-link-url">URL <span class="required">*</span></label></th>
+									<td><input type="text" id="pgd-link-url" class="regular-text" required placeholder="https://..." /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-link-icon">Biểu tượng</label></th>
+									<td>
+										<select id="pgd-link-icon">
+											<option value="landmark">Dịch vụ công</option>
+											<option value="message">Phản ánh kiến nghị</option>
+											<option value="folder">Giải quyết TTHC</option>
+											<option value="globe">Website</option>
+											<option value="facebook">Facebook</option>
+											<option value="instagram">Instagram</option>
+											<option value="youtube">YouTube</option>
+											<option value="tiktok">TikTok</option>
+											<option value="zalo">Zalo</option>
+											<option value="twitter">X / Twitter</option>
+											<option value="linkedin">LinkedIn</option>
+											<option value="telegram">Telegram</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-link-desc">Mô tả</label></th>
+									<td><input type="text" id="pgd-link-desc" class="large-text" /></td>
+								</tr>
+								<tr>
+									<th scope="row">Trạng thái</th>
+									<td><label><input type="checkbox" id="pgd-link-active" checked /> Kích hoạt</label></td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-link-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu Liên kết</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+}
