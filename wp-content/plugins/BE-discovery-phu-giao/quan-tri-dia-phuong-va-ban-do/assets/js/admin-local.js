@@ -25,6 +25,41 @@
 		return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	}
 
+	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 20) {
+		const $tbody = $(tbodySel);
+		const $table = $tbody.closest('table');
+		const total = items.length;
+		const totalPages = Math.max(1, Math.ceil(total / perPage));
+		state.page = Math.min(Math.max(1, state.page || 1), totalPages);
+		const start = (state.page - 1) * perPage;
+		const slice = items.slice(start, start + perPage);
+		$tbody.html(slice.length ? slice.map(renderRow).join('') : emptyHtml);
+
+		let $nav = $table.next('.pgd-tablenav-pag');
+		if (!$nav.length) {
+			$nav = $('<div class="tablenav bottom pgd-tablenav-pag"><div class="tablenav-pages"></div><br class="clear"></div>');
+			$table.after($nav);
+		}
+		const prevDis = state.page <= 1 ? 'disabled' : '';
+		const nextDis = state.page >= totalPages ? 'disabled' : '';
+		$nav.find('.tablenav-pages').html(`
+			<span class="displaying-num">${total} mục</span>
+			<span class="pagination-links">
+				<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="1" ${prevDis}>&laquo;</button>
+				<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="${state.page - 1}" ${prevDis}>&lsaquo;</button>
+				<span class="paging-input"><span class="tablenav-paging-text">Trang ${state.page} / <span class="total-pages">${totalPages}</span></span></span>
+				<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="${state.page + 1}" ${nextDis}>&rsaquo;</button>
+				<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="${totalPages}" ${nextDis}>&raquo;</button>
+			</span>
+		`);
+		$nav.off('click', '.pgd-pg-btn').on('click', '.pgd-pg-btn', function () {
+			const next = Number($(this).data('p'));
+			if (!next || next === state.page) return;
+			state.page = next;
+			paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage);
+		});
+	}
+
 	/* ── UC 1: Commune Info ── */
 	if ($('#pgd-commune-form').length) {
 		api('/commune-info').done((res) => {
@@ -47,10 +82,11 @@
 
 	/* ── UC 2: Hamlets ── */
 	let hamletsCache = [];
+	const hamletsPageState = { page: 1 };
 	function loadHamlets() {
 		api('/hamlets?include_all=1').done((res) => {
 			hamletsCache = res.data || [];
-			const rows = hamletsCache.map((h) => `
+			paginateTable('#pgd-hamlets-tbody', hamletsCache, (h) => `
 				<tr>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-hm-edit" data-id="${h.id}">${esc(h.name)}</a></strong>
@@ -65,8 +101,7 @@
 					<td><code>${h.centerCoords[0]}, ${h.centerCoords[1]}</code></td>
 					<td>${esc(h.approvalStatus)}</td>
 				</tr>
-			`).join('');
-			$('#pgd-hamlets-tbody').html(rows || '<tr><td colspan="6">Chưa có ấp/thôn nào.</td></tr>');
+			`, '<tr><td colspan="6">Chưa có ấp/thôn nào.</td></tr>', hamletsPageState, 20);
 		});
 	}
 	if ($('#pgd-hamlets-tbody').length) {
@@ -142,10 +177,11 @@
 	/* ── UC 3: Places ── */
 	let placesCache = [];
 	let placeCat = 'all';
+	const placesPageState = { page: 1 };
 	function loadPlaces() {
 		api(`/places?include_all=1&category=${encodeURIComponent(placeCat)}`).done((res) => {
 			placesCache = res.data || [];
-			const rows = placesCache.map((p) => `
+			paginateTable('#pgd-places-tbody', placesCache, (p) => `
 				<tr>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-pl-edit" data-id="${p.id}">${esc(p.title)}</a></strong>
@@ -159,8 +195,7 @@
 					<td><code>${p.lng}, ${p.lat}</code></td>
 					<td>${esc(p.approvalStatus)}</td>
 				</tr>
-			`).join('');
-			$('#pgd-places-tbody').html(rows || '<tr><td colspan="5">Chưa có địa điểm nào.</td></tr>');
+			`, '<tr><td colspan="5">Chưa có địa điểm nào.</td></tr>', placesPageState, 20);
 		});
 	}
 	if ($('#pgd-places-tbody').length) {
@@ -170,6 +205,7 @@
 			$('.pgd-place-cat').removeClass('current');
 			$(this).addClass('current');
 			placeCat = $(this).data('cat');
+			placesPageState.page = 1;
 			loadPlaces();
 		});
 		$('#pgd-add-place-btn').on('click', (e) => { e.preventDefault(); $('#pgd-place-form')[0].reset(); $('#pgd-pl-id').val(''); $('#pgd-pl-modal-title').text('Thêm địa điểm mới'); $('#pgd-place-modal').fadeIn(120); });
@@ -225,8 +261,9 @@
 
 	/* ── UC 4: Coordinates ── */
 	if ($('#pgd-coords-tbody').length) {
+		const coordsPageState = { page: 1 };
 		api('/places?include_all=1').done((res) => {
-			const rows = (res.data || []).map((p) => `
+			paginateTable('#pgd-coords-tbody', res.data || [], (p) => `
 				<tr data-id="${p.id}">
 					<td class="title column-title column-primary"><strong>${esc(p.title)}</strong><div class="description">${esc(p.address)}</div></td>
 					<td><input type="text" class="pgd-coord-lng" value="${p.lng}" style="width:140px;" /></td>
@@ -236,8 +273,7 @@
 						<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" class="button button-small">Xem bản đồ</a>
 					</td>
 				</tr>
-			`).join('');
-			$('#pgd-coords-tbody').html(rows);
+			`, '<tr><td colspan="4">Chưa có địa điểm nào.</td></tr>', coordsPageState, 20);
 		});
 		$(document).on('click', '.pgd-save-coord', function () {
 			const $tr = $(this).closest('tr');
@@ -339,10 +375,10 @@
 
 	/* ── UC 7: Moderation ── */
 	let modStatus = 'pending';
+	const modPageState = { page: 1 };
 	function loadModeration() {
 		api(`/places?include_all=1&approval_status=${encodeURIComponent(modStatus)}`).done((res) => {
-			const items = res.data || [];
-			const rows = items.length ? items.map((p) => `
+			paginateTable('#pgd-mod-tbody', res.data || [], (p) => `
 				<tr>
 					<td class="title column-title has-row-actions column-primary">
 						<strong>${esc(p.title)}</strong>
@@ -356,8 +392,7 @@
 					<td><code>${p.lng}, ${p.lat}</code></td>
 					<td>${esc(p.approvalStatus)}</td>
 				</tr>
-			`).join('') : '<tr><td colspan="4">Không có dữ liệu trong mục này.</td></tr>';
-			$('#pgd-mod-tbody').html(rows);
+			`, '<tr><td colspan="4">Không có dữ liệu trong mục này.</td></tr>', modPageState, 20);
 		});
 	}
 	if ($('#pgd-mod-tbody').length) {
@@ -367,6 +402,7 @@
 			$('.pgd-mod-filter').removeClass('current');
 			$(this).addClass('current');
 			modStatus = $(this).data('status');
+			modPageState.page = 1;
 			loadModeration();
 		});
 		$(document).on('click', '.pgd-mod-act', function (e) {
