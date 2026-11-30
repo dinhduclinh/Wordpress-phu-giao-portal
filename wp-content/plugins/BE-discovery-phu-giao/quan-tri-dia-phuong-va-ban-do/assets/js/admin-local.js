@@ -380,19 +380,23 @@
 		api(`/places?include_all=1&approval_status=${encodeURIComponent(modStatus)}`).done((res) => {
 			paginateTable('#pgd-mod-tbody', res.data || [], (p) => `
 				<tr>
-					<td class="title column-title has-row-actions column-primary">
+					<td class="title column-title column-primary">
 						<strong>${esc(p.title)}</strong>
 						<div class="description">${esc(p.address)}</div>
-						<div class="row-actions">
-							<span class="approve"><a href="#" class="pgd-mod-act" data-id="${p.id}" data-status="approved">Duyệt công khai</a> | </span>
-							<span class="trash"><a href="#" class="submitdelete pgd-mod-act" data-id="${p.id}" data-status="rejected">Từ chối</a></span>
-						</div>
 					</td>
 					<td>${esc(p.categoryLabel)}</td>
 					<td><code>${p.lng}, ${p.lat}</code></td>
 					<td>${esc(p.approvalStatus)}</td>
+					<td>
+						${p.approvalStatus === 'pending' ? `
+							<div style="display:flex; gap:6px; flex-wrap:wrap;">
+								<button type="button" class="button button-primary button-small pgd-mod-act" data-id="${p.id}" data-status="approved">Duyệt công khai</button>
+								<button type="button" class="button button-small pgd-mod-act" data-id="${p.id}" data-status="rejected" style="color:#b32d2e;border-color:#b32d2e;">Từ chối</button>
+							</div>
+						` : `<span style="color:#646970;">${p.approvalStatus === 'approved' ? 'Đã duyệt' : 'Đã từ chối'}</span>`}
+					</td>
 				</tr>
-			`, '<tr><td colspan="4">Không có dữ liệu trong mục này.</td></tr>', modPageState, 20);
+			`, '<tr><td colspan="5">Không có dữ liệu trong mục này.</td></tr>', modPageState, 20);
 		});
 	}
 	if ($('#pgd-mod-tbody').length) {

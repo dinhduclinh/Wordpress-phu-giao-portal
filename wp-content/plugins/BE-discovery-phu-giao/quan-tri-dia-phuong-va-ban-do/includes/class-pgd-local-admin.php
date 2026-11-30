@@ -375,7 +375,8 @@ class PGD_Local_Admin {
 						<th class="manage-column column-primary">Địa điểm</th>
 						<th class="manage-column" style="width:140px;">Nhóm</th>
 						<th class="manage-column" style="width:180px;">Tọa độ (Lng, Lat)</th>
-						<th class="manage-column" style="width:120px;">Trạng thái</th>
+						<th class="manage-column" style="width:100px;">Trạng thái</th>
+						<th class="manage-column" style="width:200px;">Thao tác</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-mod-tbody"></tbody>
