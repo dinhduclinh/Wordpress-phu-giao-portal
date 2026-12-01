@@ -61,15 +61,15 @@ class PGD_Content_Admin {
 	public function render_articles_page() {
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline">Biên tập tin bài &amp; văn bản</h1>
-			<a href="#" class="page-title-action" id="pgd-add-art-btn">Soạn tin bài / văn bản mới</a>
+			<h1 class="wp-heading-inline">Biên tập tin tức &amp; sự kiện</h1>
+			<a href="#" class="page-title-action" id="pgd-add-art-btn">Soạn tin tức / sự kiện mới</a>
 			<hr class="wp-header-end">
 			<div id="pgd-content-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 
 			<ul class="subsubsub">
 				<li><a href="#" class="pgd-art-filter current" data-type="all">Tất cả</a> |</li>
-				<li><a href="#" class="pgd-art-filter" data-type="article">Tin bài</a> |</li>
-				<li><a href="#" class="pgd-art-filter" data-type="document">Văn bản</a></li>
+				<li><a href="#" class="pgd-art-filter" data-type="article">Tin tức</a> |</li>
+				<li><a href="#" class="pgd-art-filter" data-type="event">Sự kiện</a></li>
 			</ul>
 
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
@@ -110,8 +110,8 @@ class PGD_Content_Admin {
 								<label>Loại / Chuyên mục / Số hiệu</label>
 								<div class="pgd-flex-row">
 									<select id="pgd-ar-type" style="width:auto;">
-										<option value="article">Tin bài</option>
-										<option value="document">Văn bản</option>
+										<option value="article">Tin tức</option>
+										<option value="event">Sự kiện</option>
 									</select>
 									<select id="pgd-ar-category" style="flex:1;">
 										<option value="digital">Chuyển đổi số &amp; Tuyến đường 4.0</option>
@@ -147,6 +147,20 @@ class PGD_Content_Admin {
 								<label for="pgd-ar-summary">Tóm tắt ngắn</label>
 								<input type="text" id="pgd-ar-summary" placeholder="Tóm tắt nội dung hiển thị ở danh sách..." />
 							</div>
+							<div class="pgd-meta-field pgd-meta-full pgd-event-fields" style="display:none;background:#f6f7f7;padding:8px 10px;border:1px solid #dcdcde;border-radius:4px;">
+								<label>Thông tin sự kiện (Ngày / Giờ / Địa điểm / Trạng thái)</label>
+								<div class="pgd-flex-row">
+									<input type="text" id="pgd-ar-ev-start" placeholder="Ngày bắt đầu (VD: 18/09/2026)" style="width:180px;" />
+									<input type="text" id="pgd-ar-ev-end" placeholder="Ngày kết thúc (tùy chọn)" style="width:170px;" />
+									<input type="text" id="pgd-ar-ev-time" placeholder="Giờ (VD: 07:30 - 21:30)" style="width:170px;" />
+									<input type="text" id="pgd-ar-ev-loc" placeholder="Địa điểm tổ chức" style="flex:1;" />
+									<select id="pgd-ar-ev-status" style="width:auto;">
+										<option value="upcoming">Sắp diễn ra</option>
+										<option value="ongoing">Đang diễn ra</option>
+										<option value="ended">Đã diễn ra</option>
+									</select>
+								</div>
+							</div>
 						</div>
 						<div class="pgd-editor-block">
 							<label for="pgd-ar-content">Nội dung chi tiết bài đăng</label>
@@ -163,6 +177,7 @@ class PGD_Content_Admin {
 									'teeny'         => false,
 									'tinymce'       => array(
 										'wordpress_adv_hidden' => false,
+										'content_style'        => "body, p, li, td, th, div { font-family: 'Times New Roman', Times, serif; font-size: 16px; }",
 										'toolbar1'             => 'formatselect,fontselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
 										'toolbar2'             => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,styleselect,blockquote,link,unlink,pgd_media,hr,removeformat,undo,redo',
 										'font_formats'         => 'Times New Roman=times new roman,times,serif;Arial=arial,helvetica,sans-serif;Tahoma=tahoma,arial,helvetica,sans-serif;Verdana=verdana,geneva,sans-serif;Georgia=georgia,palatino,serif;Roboto=Roboto,sans-serif;Inter=Inter,sans-serif;Courier New=courier new,courier,monospace;',
@@ -261,6 +276,7 @@ class PGD_Content_Admin {
 									'teeny'         => false,
 									'tinymce'       => array(
 										'wordpress_adv_hidden' => false,
+										'content_style'        => "body, p, li, td, th, div { font-family: 'Times New Roman', Times, serif; font-size: 16px; }",
 										'toolbar1'             => 'formatselect,fontselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
 										'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,styleselect,blockquote,link,unlink,pgd_media,hr,removeformat,undo,redo',
 										'font_formats'     => 'Times New Roman=times new roman,times,serif;Arial=arial,helvetica,sans-serif;Tahoma=tahoma,arial,helvetica,sans-serif;Verdana=verdana,geneva,sans-serif;Georgia=georgia,palatino,serif;Roboto=Roboto,sans-serif;Inter=Inter,sans-serif;Courier New=courier new,courier,monospace;',

@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_CONTENT_VERSION', '1.1.0' );
-define( 'PGD_CONTENT_DB_VERSION', '1.1.0' );
+define( 'PGD_CONTENT_VERSION', '1.2.0' );
+define( 'PGD_CONTENT_DB_VERSION', '1.2.0' );
 define( 'PGD_CONTENT_FILE', __FILE__ );
 define( 'PGD_CONTENT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGD_CONTENT_URL', plugin_dir_url( __FILE__ ) );

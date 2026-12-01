@@ -23,6 +23,12 @@ class PGD_Article_Repo {
 		'rejected'  => 'Từ chối',
 	);
 
+	const EVENT_STATUS_LABELS = array(
+		'ongoing'  => 'Đang diễn ra',
+		'upcoming' => 'Sắp diễn ra',
+		'ended'    => 'Đã diễn ra',
+	);
+
 	public static function get_all( array $args = array() ) {
 		global $wpdb;
 		$table  = PGD_Content_DB::articles_table();
@@ -272,7 +278,7 @@ class PGD_Article_Repo {
 			return new WP_Error( 'pgd_invalid_article', 'Tiêu đề không được để trống.', array( 'status' => 400 ) );
 		}
 		$type = sanitize_key( $data['contentType'] ?? 'article' );
-		if ( ! in_array( $type, array( 'article', 'notice', 'document' ), true ) ) {
+		if ( ! in_array( $type, array( 'article', 'event', 'notice', 'document' ), true ) ) {
 			$type = 'article';
 		}
 		$priority = sanitize_key( $data['priority'] ?? 'normal' );
@@ -307,6 +313,11 @@ class PGD_Article_Repo {
 			$tags         = is_array( $decoded_tags ) ? $decoded_tags : array_filter( array_map( 'trim', explode( ',', $tags ) ) );
 		}
 
+		$ev_status = sanitize_key( $data['eventStatus'] ?? 'upcoming' );
+		if ( ! isset( self::EVENT_STATUS_LABELS[ $ev_status ] ) ) {
+			$ev_status = 'upcoming';
+		}
+
 		return array(
 			'slug'               => sanitize_title( $data['slug'] ?? $title ),
 			'title'              => $title,
@@ -323,6 +334,12 @@ class PGD_Article_Repo {
 			'read_time'          => sanitize_text_field( $data['readTime'] ?? '' ),
 			'source_name'        => sanitize_text_field( $data['source'] ?? '' ),
 			'published_at_label' => sanitize_text_field( $data['publishedAtLabel'] ?? '' ),
+			'event_start_date'   => sanitize_text_field( $data['eventStartDate'] ?? '' ),
+			'event_end_date'     => sanitize_text_field( $data['eventEndDate'] ?? '' ),
+			'event_time'         => sanitize_text_field( $data['eventTime'] ?? '' ),
+			'event_location'     => sanitize_text_field( $data['eventLocation'] ?? '' ),
+			'event_status'       => $ev_status,
+			'event_status_label' => sanitize_text_field( $data['eventStatusLabel'] ?? self::EVENT_STATUS_LABELS[ $ev_status ] ),
 			'author_name'        => sanitize_text_field( $data['author'] ?? 'Cổng Thông Tin Điện Tử Xã Phú Giáo' ),
 			'views'            => absint( $data['views'] ?? 0 ),
 			'is_featured'      => ! empty( $data['isFeatured'] ) ? 1 : 0,
@@ -348,9 +365,15 @@ class PGD_Article_Repo {
 			'image'          => $row['hero_image'],
 			'attachments'    => json_decode( (string) ( $row['attachments_json'] ?? '[]' ), true ) ?: array(),
 			'tags'           => json_decode( (string) ( $row['tags_json'] ?? '[]' ), true ) ?: array(),
-			'readTime'       => (string) ( $row['read_time'] ?? '' ),
-			'source'         => (string) ( $row['source_name'] ?? '' ),
-			'author'         => $row['author_name'],
+			'readTime'         => (string) ( $row['read_time'] ?? '' ),
+			'source'           => (string) ( $row['source_name'] ?? '' ),
+			'eventStartDate'   => (string) ( $row['event_start_date'] ?? '' ),
+			'eventEndDate'     => (string) ( $row['event_end_date'] ?? '' ),
+			'eventTime'        => (string) ( $row['event_time'] ?? '' ),
+			'eventLocation'    => (string) ( $row['event_location'] ?? '' ),
+			'eventStatus'      => (string) ( $row['event_status'] ?? 'upcoming' ),
+			'eventStatusLabel' => (string) ( $row['event_status_label'] ?: ( self::EVENT_STATUS_LABELS[ $row['event_status'] ?? 'upcoming' ] ?? 'Sắp diễn ra' ) ),
+			'author'           => $row['author_name'],
 			'views'          => (int) $row['views'],
 			'isFeatured'     => (bool) $row['is_featured'],
 			'workflowStatus' => $row['workflow_status'],
@@ -430,53 +453,87 @@ class PGD_Article_Repo {
 
 	public static function seed_defaults_if_empty() {
 		global $wpdb;
-		if ( get_option( 'pgd_articles_seeded_v3' ) ) {
+		if ( get_option( 'pgd_articles_seeded_v5' ) ) {
 			return;
 		}
 		$table     = PGD_Content_DB::articles_table();
 		$rev_table = PGD_Content_DB::revisions_table();
 		$img_map   = self::upload_seed_images_to_media();
 
-		$json_file = PGD_CONTENT_DIR . 'assets/data/phu-giao-articles.json';
-		if ( file_exists( $json_file ) ) {
-			$items = json_decode( (string) file_get_contents( $json_file ), true );
-			if ( is_array( $items ) && ! empty( $items ) ) {
-				$valid_slugs = array();
-				foreach ( $items as $it ) {
-					$s = sanitize_title( $it['slug'] ?? ( $it['title'] ?? '' ) );
-					if ( '' !== $s ) {
-						$valid_slugs[] = $s;
-					}
-				}
-				if ( ! empty( $valid_slugs ) ) {
-					$placeholders = implode( ',', array_fill( 0, count( $valid_slugs ), '%s' ) );
-					$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE slug NOT IN ({$placeholders})", $valid_slugs ) );
-					$wpdb->query( "DELETE FROM {$rev_table} WHERE article_id NOT IN (SELECT id FROM {$table})" );
-				}
-
-				foreach ( $items as $item ) {
-					$slug = sanitize_title( $item['slug'] ?? ( $item['title'] ?? '' ) );
-					if ( ! empty( $item['image'] ) && isset( $img_map[ $item['image'] ] ) ) {
-						$item['image'] = $img_map[ $item['image'] ];
-					}
-					if ( ! empty( $item['content'] ) && ! empty( $img_map ) ) {
-						$item['content'] = str_replace( array_keys( $img_map ), array_values( $img_map ), $item['content'] );
-					}
-					$existing_id            = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $slug ) );
-					$item['workflowStatus'] = 'published';
-					if ( $existing_id ) {
-						$clean = self::sanitize( $item );
-						if ( ! is_wp_error( $clean ) ) {
-							unset( $clean['slug'] );
-							$wpdb->update( $table, $clean, array( 'id' => (int) $existing_id ) );
-						}
-					} else {
-						self::create( $item, true );
-					}
+		$seed_files = array(
+			PGD_CONTENT_DIR . 'assets/data/phu-giao-articles.json',
+			PGD_CONTENT_DIR . 'assets/data/phu-giao-events.json',
+		);
+		$all_items = array();
+		foreach ( $seed_files as $f ) {
+			if ( file_exists( $f ) ) {
+				$decoded = json_decode( (string) file_get_contents( $f ), true );
+				if ( is_array( $decoded ) ) {
+					$all_items = array_merge( $all_items, $decoded );
 				}
 			}
 		}
 
+		if ( ! empty( $all_items ) ) {
+			$valid_slugs = array();
+			foreach ( $all_items as $it ) {
+				$s = sanitize_title( $it['slug'] ?? ( $it['title'] ?? '' ) );
+				if ( '' !== $s ) {
+					$valid_slugs[] = $s;
+				}
+			}
+			$sample_notice_slug = 'thong-bao-lich-tiep-cong-dan-ubnd-xa-phu-giao';
+			$valid_slugs[]      = $sample_notice_slug;
+			if ( ! empty( $valid_slugs ) ) {
+				$placeholders = implode( ',', array_fill( 0, count( $valid_slugs ), '%s' ) );
+				$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE slug NOT IN ({$placeholders})", $valid_slugs ) );
+				$wpdb->query( "DELETE FROM {$rev_table} WHERE article_id NOT IN (SELECT id FROM {$table})" );
+			}
+
+			foreach ( $all_items as $item ) {
+				$slug = sanitize_title( $item['slug'] ?? ( $item['title'] ?? '' ) );
+				if ( ! empty( $item['image'] ) && isset( $img_map[ $item['image'] ] ) ) {
+					$item['image'] = $img_map[ $item['image'] ];
+				}
+				if ( ! empty( $item['content'] ) && ! empty( $img_map ) ) {
+					$item['content'] = str_replace( array_keys( $img_map ), array_values( $img_map ), $item['content'] );
+				}
+				$existing_id            = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $slug ) );
+				$item['workflowStatus'] = 'published';
+				if ( $existing_id ) {
+					$clean = self::sanitize( $item );
+					if ( ! is_wp_error( $clean ) ) {
+						unset( $clean['slug'] );
+						$wpdb->update( $table, $clean, array( 'id' => (int) $existing_id ) );
+					}
+				} else {
+					self::create( $item, true );
+				}
+			}
+
+			if ( ! $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $sample_notice_slug ) ) ) {
+				self::create(
+					array(
+						'slug'           => $sample_notice_slug,
+						'title'          => 'Thông báo lịch tiếp công dân định kỳ của UBND Xã Phú Giáo',
+						'contentType'    => 'notice',
+						'priority'       => 'urgent',
+						'docNumber'      => '124/TB-UBND',
+						'category'       => 'admin',
+						'categoryLabel'  => 'Thông báo hành chính',
+						'summary'        => 'UBND Xã Phú Giáo thông báo lịch tiếp công dân định kỳ vào Thứ 3 và Thứ 5 hàng tuần tại Bộ phận Một cửa.',
+						'content'        => '<p>UBND Xã Phú Giáo trân trọng thông báo lịch tiếp công dân định kỳ hàng tuần (Thứ 3 và Thứ 5: Sáng 07h30 - 11h30, Chiều 13h30 - 17h00) tại Bộ phận Tiếp nhận và Trả kết quả, Trung tâm Hành chính Xã Phú Giáo.</p>',
+						'author'         => 'Văn phòng UBND Xã Phú Giáo',
+						'workflowStatus' => 'published',
+						'isFeatured'     => true,
+					),
+					true
+				);
+			}
+		}
+
+		update_option( 'pgd_articles_seeded_v5', 1 );
+		update_option( 'pgd_articles_seeded_v4', 1 );
 		update_option( 'pgd_articles_seeded_v3', 1 );
 		update_option( 'pgd_articles_seeded_v2', 1 );
 		update_option( 'pgd_articles_seeded_v1', 1 );

@@ -109,6 +109,15 @@
 	let articlesCache = [];
 	let artTypeFilter = 'all';
 	const artPageState = { page: 1 };
+	function toggleEventFields() {
+		const isEvent = $('#pgd-ar-type').val() === 'event';
+		$('.pgd-event-fields').toggle(isEvent);
+	}
+	function typeLabel(t) {
+		if (t === 'event') return 'Sự kiện';
+		if (t === 'notice') return 'Thông báo';
+		return 'Tin tức';
+	}
 	function loadArticles() {
 		api(`/articles?include_all=1&content_type=${encodeURIComponent(artTypeFilter)}`).done((res) => {
 			articlesCache = (res.data || []).filter((x) => x.contentType !== 'notice');
@@ -117,17 +126,18 @@
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-ar-edit" data-id="${a.id}">${esc(a.title)}</a></strong>
 						${a.docNumber ? `<div class="description">Số hiệu: ${esc(a.docNumber)}</div>` : ''}
+						${a.contentType === 'event' && a.eventStartDate ? `<div class="description">${esc(a.eventStartDate)} · ${esc(a.eventLocation)}</div>` : ''}
 						<div class="row-actions">
 							<span class="edit"><a href="#" class="pgd-ar-edit" data-id="${a.id}">Sửa</a> | </span>
 							<span class="trash"><a href="#" class="submitdelete pgd-ar-del" data-id="${a.id}">Xóa</a></span>
 						</div>
 					</td>
-					<td>${esc(a.contentType === 'document' ? 'Văn bản' : 'Tin bài')} · ${esc(a.categoryLabel)}</td>
+					<td>${esc(typeLabel(a.contentType))} · ${esc(a.contentType === 'event' ? a.eventStatusLabel : a.categoryLabel)}</td>
 					<td>${esc(a.author)}</td>
 					<td>${esc(a.statusLabel)}</td>
 					<td>v${a.versionNumber}</td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có tin bài hoặc văn bản nào.</td></tr>', artPageState, 20);
+			`, '<tr><td colspan="5">Chưa có tin bài hoặc sự kiện nào.</td></tr>', artPageState, 20);
 		});
 	}
 	if ($('#pgd-articles-tbody').length) {
@@ -147,14 +157,16 @@
 				$('#pgd-ar-slug').val(toSlug($(this).val()));
 			}
 		});
+		$('#pgd-ar-type').on('change', toggleEventFields);
 		$('#pgd-add-art-btn').on('click', (e) => {
 			e.preventDefault();
 			$('#pgd-article-form')[0].reset();
 			$('#pgd-ar-id').val('');
 			$('#pgd-ar-slug').val('');
 			arSlugManual = false;
+			toggleEventFields();
 			setEditorContent('pgd-ar-content', '');
-			$('#pgd-art-modal-title').text('Soạn tin bài / văn bản mới');
+			$('#pgd-art-modal-title').text('Soạn tin tức / sự kiện mới');
 			$('#pgd-article-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-art-close, #pgd-article-modal .pgd-modal-backdrop', () => $('#pgd-article-modal').fadeOut(120));
@@ -180,6 +192,12 @@
 			$('#pgd-ar-featured').prop('checked', a.isFeatured);
 			$('#pgd-ar-image').val(a.image || '');
 			$('#pgd-ar-summary').val(a.summary || '');
+			$('#pgd-ar-ev-start').val(a.eventStartDate || '');
+			$('#pgd-ar-ev-end').val(a.eventEndDate || '');
+			$('#pgd-ar-ev-time').val(a.eventTime || '');
+			$('#pgd-ar-ev-loc').val(a.eventLocation || '');
+			$('#pgd-ar-ev-status').val(a.eventStatus || 'upcoming');
+			toggleEventFields();
 			setEditorContent('pgd-ar-content', a.content || '');
 			$('#pgd-article-modal').fadeIn(120);
 		});
@@ -202,6 +220,11 @@
 				isFeatured: $('#pgd-ar-featured').is(':checked'),
 				image: $('#pgd-ar-image').val().trim(),
 				summary: $('#pgd-ar-summary').val().trim(),
+				eventStartDate: $('#pgd-ar-ev-start').val().trim(),
+				eventEndDate: $('#pgd-ar-ev-end').val().trim(),
+				eventTime: $('#pgd-ar-ev-time').val().trim(),
+				eventLocation: $('#pgd-ar-ev-loc').val().trim(),
+				eventStatus: $('#pgd-ar-ev-status').val(),
 				content: getEditorContent('pgd-ar-content'),
 			}).done(() => { $('#pgd-article-modal').fadeOut(120); showNotice('Đã lưu tin bài.'); loadArticles(); })
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu tin bài.', 'error'));
@@ -304,7 +327,7 @@
 			paginateTable('#pgd-wf-tbody', res.data || [], (a) => `
 				<tr>
 					<td class="title column-title column-primary"><strong>${esc(a.title)}</strong><div class="description">${esc(a.author)}</div></td>
-					<td>${a.contentType === 'notice' ? 'Thông báo' : (a.contentType === 'document' ? 'Văn bản' : 'Tin bài')}</td>
+					<td>${esc(typeLabel(a.contentType))}</td>
 					<td><strong>${esc(a.statusLabel)}</strong></td>
 					<td>${wfActions(a)}</td>
 				</tr>
