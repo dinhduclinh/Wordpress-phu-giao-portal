@@ -22,21 +22,22 @@ class PGD_Content_Admin {
 	}
 
 	public function register_menu() {
-		$cap = 'manage_options';
+		$edit_cap    = 'edit_posts';
+		$approve_cap = 'edit_others_posts';
 		add_menu_page(
 			'Quản trị tin bài & văn bản',
 			'Quản trị tin bài & văn bản',
-			$cap,
+			$edit_cap,
 			'pgd-articles',
 			array( $this, 'render_articles_page' ),
 			'dashicons-media-document',
 			33
 		);
-		add_submenu_page( 'pgd-articles', 'Biên tập tin bài & văn bản', 'Biên tập tin bài', $cap, 'pgd-articles', array( $this, 'render_articles_page' ) );
-		add_submenu_page( 'pgd-articles', 'Quản lý thông báo', 'Quản lý thông báo', $cap, 'pgd-notices', array( $this, 'render_notices_page' ) );
-		add_submenu_page( 'pgd-articles', 'Quy trình kiểm duyệt', 'Quy trình kiểm duyệt', $cap, 'pgd-article-workflow', array( $this, 'render_workflow_page' ) );
-		add_submenu_page( 'pgd-articles', 'Lập lịch xuất bản', 'Lập lịch xuất bản', $cap, 'pgd-article-schedule', array( $this, 'render_schedule_page' ) );
-		add_submenu_page( 'pgd-articles', 'Lịch sử chỉnh sửa', 'Lịch sử chỉnh sửa', $cap, 'pgd-article-revisions', array( $this, 'render_revisions_page' ) );
+		add_submenu_page( 'pgd-articles', 'Biên tập tin bài & văn bản', 'Biên tập tin bài', $edit_cap, 'pgd-articles', array( $this, 'render_articles_page' ) );
+		add_submenu_page( 'pgd-articles', 'Quản lý thông báo', 'Quản lý thông báo', $edit_cap, 'pgd-notices', array( $this, 'render_notices_page' ) );
+		add_submenu_page( 'pgd-articles', 'Quy trình kiểm duyệt', 'Quy trình kiểm duyệt', $edit_cap, 'pgd-article-workflow', array( $this, 'render_workflow_page' ) );
+		add_submenu_page( 'pgd-articles', 'Lập lịch xuất bản', 'Lập lịch xuất bản', $approve_cap, 'pgd-article-schedule', array( $this, 'render_schedule_page' ) );
+		add_submenu_page( 'pgd-articles', 'Lịch sử chỉnh sửa', 'Lịch sử chỉnh sửa', $approve_cap, 'pgd-article-revisions', array( $this, 'render_revisions_page' ) );
 	}
 
 	public function enqueue_assets( $hook ) {
@@ -51,8 +52,10 @@ class PGD_Content_Admin {
 			'pgd-content-admin',
 			'pgdContentConfig',
 			array(
-				'restBase' => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
+				'restBase'   => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
+				'nonce'      => wp_create_nonce( 'wp_rest' ),
+				'canEdit'    => current_user_can( 'edit_posts' ),
+				'canApprove' => current_user_can( 'edit_others_posts' ),
 			)
 		);
 	}
@@ -130,16 +133,18 @@ class PGD_Content_Admin {
 									<select id="pgd-ar-status" style="width:auto;">
 										<option value="draft">Soạn thảo</option>
 										<option value="pending">Gửi duyệt</option>
-										<option value="approved">Đã phê duyệt</option>
-										<option value="published">Xuất bản ngay</option>
+										<?php if ( current_user_can( 'edit_others_posts' ) ) : ?>
+											<option value="approved">Đã phê duyệt</option>
+											<option value="published">Xuất bản ngay</option>
+										<?php endif; ?>
 									</select>
 									<label style="display:inline-flex;align-items:center;gap:4px;margin:0;white-space:nowrap;"><input type="checkbox" id="pgd-ar-featured" /> Nổi bật</label>
 								</div>
 							</div>
 							<div class="pgd-meta-field">
-								<label for="pgd-ar-image">Ảnh đại diện</label>
+								<label for="pgd-ar-image">Ảnh đại diện *</label>
 								<div class="pgd-flex-row">
-									<input type="text" id="pgd-ar-image" style="flex:1;" />
+									<input type="text" id="pgd-ar-image" style="flex:1;" required placeholder="Chọn hoặc dán URL ảnh đại diện..." />
 									<button type="button" class="button" id="pgd-ar-upload">Chọn ảnh</button>
 								</div>
 							</div>
@@ -176,8 +181,10 @@ class PGD_Content_Admin {
 									'quicktags'     => false,
 									'teeny'         => false,
 									'tinymce'       => array(
-										'wordpress_adv_hidden' => false,
-										'content_style'        => "body, p, li, td, th, div { font-family: 'Times New Roman', Times, serif; font-size: 16px; }",
+										'wordpress_adv_hidden'         => false,
+										'paste_webkit_styles'          => 'none',
+										'paste_remove_styles_if_webkit' => true,
+										'content_style'                => "body, p, li, td, th, div { font-family: 'Times New Roman', Times, serif; font-size: 16px; }",
 										'toolbar1'             => 'formatselect,fontselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
 										'toolbar2'             => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,styleselect,blockquote,link,unlink,pgd_media,hr,removeformat,undo,redo',
 										'font_formats'         => 'Times New Roman=times new roman,times,serif;Arial=arial,helvetica,sans-serif;Tahoma=tahoma,arial,helvetica,sans-serif;Verdana=verdana,geneva,sans-serif;Georgia=georgia,palatino,serif;Roboto=Roboto,sans-serif;Inter=Inter,sans-serif;Courier New=courier new,courier,monospace;',
@@ -253,7 +260,10 @@ class PGD_Content_Admin {
 											<select id="pgd-nt-status">
 												<option value="draft">Soạn thảo</option>
 												<option value="pending">Gửi duyệt</option>
-												<option value="published">Xuất bản ngay</option>
+												<?php if ( current_user_can( 'edit_others_posts' ) ) : ?>
+													<option value="approved">Đã phê duyệt</option>
+													<option value="published">Xuất bản ngay</option>
+												<?php endif; ?>
 											</select>
 										</div>
 									</td>
@@ -275,8 +285,10 @@ class PGD_Content_Admin {
 									'quicktags'     => false,
 									'teeny'         => false,
 									'tinymce'       => array(
-										'wordpress_adv_hidden' => false,
-										'content_style'        => "body, p, li, td, th, div { font-family: 'Times New Roman', Times, serif; font-size: 16px; }",
+										'wordpress_adv_hidden'         => false,
+										'paste_webkit_styles'          => 'none',
+										'paste_remove_styles_if_webkit' => true,
+										'content_style'                => "body, p, li, td, th, div { font-family: 'Times New Roman', Times, serif; font-size: 16px; }",
 										'toolbar1'             => 'formatselect,fontselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
 										'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,styleselect,blockquote,link,unlink,pgd_media,hr,removeformat,undo,redo',
 										'font_formats'     => 'Times New Roman=times new roman,times,serif;Arial=arial,helvetica,sans-serif;Tahoma=tahoma,arial,helvetica,sans-serif;Verdana=verdana,geneva,sans-serif;Georgia=georgia,palatino,serif;Roboto=Roboto,sans-serif;Inter=Inter,sans-serif;Courier New=courier new,courier,monospace;',

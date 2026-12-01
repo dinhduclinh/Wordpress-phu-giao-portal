@@ -91,6 +91,9 @@ class PGD_Article_Repo {
 		if ( is_wp_error( $clean ) ) {
 			return $clean;
 		}
+		if ( ! current_user_can( 'edit_others_posts' ) && ! in_array( $clean['workflow_status'], array( 'draft', 'pending' ), true ) ) {
+			return new WP_Error( 'pgd_forbidden', 'Bạn chỉ có quyền lưu nháp hoặc gửi duyệt.', array( 'status' => 403 ) );
+		}
 		$table = PGD_Content_DB::articles_table();
 		if ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $clean['slug'] ) ) ) {
 			$clean['slug'] .= '-' . wp_rand( 100, 999 );
@@ -115,6 +118,14 @@ class PGD_Article_Repo {
 		if ( is_wp_error( $clean ) ) {
 			return $clean;
 		}
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			if ( in_array( $current['workflowStatus'], array( 'approved', 'published' ), true ) ) {
+				return new WP_Error( 'pgd_forbidden', 'Bài viết đã duyệt hoặc đã xuất bản, bạn không có quyền chỉnh sửa.', array( 'status' => 403 ) );
+			}
+			if ( ! in_array( $clean['workflow_status'], array( 'draft', 'pending' ), true ) ) {
+				return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền tự phê duyệt hoặc xuất bản.', array( 'status' => 403 ) );
+			}
+		}
 		$table = PGD_Content_DB::articles_table();
 		if ( '' === $clean['slug'] ) {
 			unset( $clean['slug'] );
@@ -132,7 +143,14 @@ class PGD_Article_Repo {
 
 	public static function delete( $id ) {
 		global $wpdb;
-		$id = absint( $id );
+		$id      = absint( $id );
+		$current = self::get_by_id( $id );
+		if ( ! $current ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy tin bài / thông báo.', array( 'status' => 404 ) );
+		}
+		if ( ! current_user_can( 'edit_others_posts' ) && ! in_array( $current['workflowStatus'], array( 'draft', 'rejected' ), true ) ) {
+			return new WP_Error( 'pgd_forbidden', 'Bạn chỉ có quyền xóa bài nháp hoặc bài bị từ chối.', array( 'status' => 403 ) );
+		}
 		$wpdb->delete( PGD_Content_DB::articles_table(), array( 'id' => $id ), array( '%d' ) );
 		$wpdb->delete( PGD_Content_DB::revisions_table(), array( 'article_id' => $id ), array( '%d' ) );
 		return true;
@@ -146,13 +164,42 @@ class PGD_Article_Repo {
 			return new WP_Error( 'pgd_not_found', 'Không tìm thấy bài viết.', array( 'status' => 404 ) );
 		}
 		$allowed     = array_keys( self::STATUS_LABELS );
-		$next_status = in_array( $next_status, $allowed, true ) ? $next_status : 'pending';
-		$next_ver    = (int) $current['versionNumber'] + 1;
+		$next_status = in_array( $next_status, $allowed, true ) ? $next_status : '';
+		if ( '' === $next_status ) {
+			return new WP_Error( 'pgd_invalid_status', 'Trạng thái không hợp lệ.', array( 'status' => 400 ) );
+		}
+
+		$transitions = array(
+			'draft'     => array( 'pending' ),
+			'rejected'  => array( 'pending' ),
+			'pending'   => array( 'approved', 'rejected' ),
+			'approved'  => array( 'published', 'rejected' ),
+			'published' => array(),
+		);
+		$curr_status = $current['workflowStatus'];
+		if ( ! in_array( $next_status, $transitions[ $curr_status ] ?? array(), true ) ) {
+			return new WP_Error( 'pgd_invalid_transition', 'Không thể chuyển trạng thái theo bước này.', array( 'status' => 400 ) );
+		}
+
+		if ( 'pending' === $next_status ) {
+			if ( ! current_user_can( 'edit_posts' ) ) {
+				return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền gửi duyệt.', array( 'status' => 403 ) );
+			}
+		} elseif ( ! current_user_can( 'edit_others_posts' ) ) {
+			return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền phê duyệt, từ chối hoặc xuất bản.', array( 'status' => 403 ) );
+		}
+
+		$clean_note = sanitize_text_field( $note );
+		if ( 'rejected' === $next_status && '' === trim( $clean_note ) ) {
+			return new WP_Error( 'pgd_missing_note', 'Vui lòng nhập lý do từ chối.', array( 'status' => 400 ) );
+		}
+
+		$next_ver = (int) $current['versionNumber'] + 1;
 		$wpdb->update(
 			PGD_Content_DB::articles_table(),
 			array(
 				'workflow_status' => $next_status,
-				'review_note'     => sanitize_text_field( $note ),
+				'review_note'     => 'pending' === $next_status ? '' : $clean_note,
 				'version_number'  => $next_ver,
 			),
 			array( 'id' => $id )
@@ -280,6 +327,10 @@ class PGD_Article_Repo {
 		$type = sanitize_key( $data['contentType'] ?? 'article' );
 		if ( ! in_array( $type, array( 'article', 'event', 'notice', 'document' ), true ) ) {
 			$type = 'article';
+		}
+		$hero_image = esc_url_raw( $data['image'] ?? $data['heroImage'] ?? '' );
+		if ( in_array( $type, array( 'article', 'event' ), true ) && '' === $hero_image ) {
+			return new WP_Error( 'pgd_invalid_article', 'Ảnh đại diện không được để trống.', array( 'status' => 400 ) );
 		}
 		$priority = sanitize_key( $data['priority'] ?? 'normal' );
 		if ( ! in_array( $priority, array( 'normal', 'urgent' ), true ) ) {

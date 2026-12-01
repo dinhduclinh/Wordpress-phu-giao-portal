@@ -1,7 +1,7 @@
 (function ($) {
 	'use strict';
 
-	const { restBase, nonce } = window.pgdContentConfig || {};
+	const { restBase, nonce, canApprove } = window.pgdContentConfig || {};
 	if (!restBase) return;
 
 	function showNotice(msg, type = 'success') {
@@ -121,23 +121,27 @@
 	function loadArticles() {
 		api(`/articles?include_all=1&content_type=${encodeURIComponent(artTypeFilter)}`).done((res) => {
 			articlesCache = (res.data || []).filter((x) => x.contentType !== 'notice');
-			paginateTable('#pgd-articles-tbody', articlesCache, (a) => `
+			paginateTable('#pgd-articles-tbody', articlesCache, (a) => {
+				const locked = !canApprove && (a.workflowStatus === 'approved' || a.workflowStatus === 'published');
+				const canDel = canApprove || a.workflowStatus === 'draft' || a.workflowStatus === 'rejected';
+				return `
 				<tr>
 					<td class="title column-title has-row-actions column-primary">
-						<strong><a href="#" class="row-title pgd-ar-edit" data-id="${a.id}">${esc(a.title)}</a></strong>
+						<strong>${locked ? esc(a.title) : `<a href="#" class="row-title pgd-ar-edit" data-id="${a.id}">${esc(a.title)}</a>`}</strong>
 						${a.docNumber ? `<div class="description">Số hiệu: ${esc(a.docNumber)}</div>` : ''}
 						${a.contentType === 'event' && a.eventStartDate ? `<div class="description">${esc(a.eventStartDate)} · ${esc(a.eventLocation)}</div>` : ''}
+						${a.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(a.reviewNote)}</div>` : ''}
 						<div class="row-actions">
-							<span class="edit"><a href="#" class="pgd-ar-edit" data-id="${a.id}">Sửa</a> | </span>
-							<span class="trash"><a href="#" class="submitdelete pgd-ar-del" data-id="${a.id}">Xóa</a></span>
+							${locked ? '<span style="color:#646970;">Đã khóa chỉnh sửa</span>' : `<span class="edit"><a href="#" class="pgd-ar-edit" data-id="${a.id}">Sửa</a>${canDel ? ' | ' : ''}</span>`}
+							${canDel ? `<span class="trash"><a href="#" class="submitdelete pgd-ar-del" data-id="${a.id}">Xóa</a></span>` : ''}
 						</div>
 					</td>
 					<td>${esc(typeLabel(a.contentType))} · ${esc(a.contentType === 'event' ? a.eventStatusLabel : a.categoryLabel)}</td>
 					<td>${esc(a.author)}</td>
 					<td>${esc(a.statusLabel)}</td>
 					<td>v${a.versionNumber}</td>
-				</tr>
-			`, '<tr><td colspan="5">Chưa có tin bài hoặc sự kiện nào.</td></tr>', artPageState, 20);
+				</tr>`;
+			}, '<tr><td colspan="5">Chưa có tin bài hoặc sự kiện nào.</td></tr>', artPageState, 20);
 		});
 	}
 	if ($('#pgd-articles-tbody').length) {
@@ -209,6 +213,12 @@
 		$('#pgd-article-form').on('submit', function (e) {
 			e.preventDefault();
 			const id = $('#pgd-ar-id').val();
+			const image = $('#pgd-ar-image').val().trim();
+			if (!image) {
+				showNotice('Vui lòng chọn ảnh đại diện.', 'error');
+				$('#pgd-ar-image').focus();
+				return;
+			}
 			api(id ? `/articles/${id}` : '/articles', id ? 'PUT' : 'POST', {
 				title: $('#pgd-ar-title').val().trim(),
 				slug: $('#pgd-ar-slug').val().trim(),
@@ -218,7 +228,7 @@
 				author: $('#pgd-ar-author').val().trim(),
 				workflowStatus: $('#pgd-ar-status').val(),
 				isFeatured: $('#pgd-ar-featured').is(':checked'),
-				image: $('#pgd-ar-image').val().trim(),
+				image,
 				summary: $('#pgd-ar-summary').val().trim(),
 				eventStartDate: $('#pgd-ar-ev-start').val().trim(),
 				eventEndDate: $('#pgd-ar-ev-end').val().trim(),
@@ -237,21 +247,25 @@
 	function loadNotices() {
 		api('/articles?include_all=1&content_type=notice').done((res) => {
 			noticesCache = res.data || [];
-			paginateTable('#pgd-notices-tbody', noticesCache, (n) => `
+			paginateTable('#pgd-notices-tbody', noticesCache, (n) => {
+				const locked = !canApprove && (n.workflowStatus === 'approved' || n.workflowStatus === 'published');
+				const canDel = canApprove || n.workflowStatus === 'draft' || n.workflowStatus === 'rejected';
+				return `
 				<tr>
 					<td class="title column-title has-row-actions column-primary">
-						<strong><a href="#" class="row-title pgd-nt-edit" data-id="${n.id}">${esc(n.title)}</a></strong>
+						<strong>${locked ? esc(n.title) : `<a href="#" class="row-title pgd-nt-edit" data-id="${n.id}">${esc(n.title)}</a>`}</strong>
+						${n.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(n.reviewNote)}</div>` : ''}
 						<div class="row-actions">
-							<span class="edit"><a href="#" class="pgd-nt-edit" data-id="${n.id}">Sửa</a> | </span>
-							<span class="trash"><a href="#" class="submitdelete pgd-nt-del" data-id="${n.id}">Xóa</a></span>
+							${locked ? '<span style="color:#646970;">Đã khóa chỉnh sửa</span>' : `<span class="edit"><a href="#" class="pgd-nt-edit" data-id="${n.id}">Sửa</a>${canDel ? ' | ' : ''}</span>`}
+							${canDel ? `<span class="trash"><a href="#" class="submitdelete pgd-nt-del" data-id="${n.id}">Xóa</a></span>` : ''}
 						</div>
 					</td>
 					<td>${n.priority === 'urgent' ? '<span class="pgd-badge-urgent">Tin khẩn</span>' : '<span class="pgd-badge-normal">Hành chính</span>'}</td>
 					<td>${esc(n.docNumber || '-')}</td>
 					<td>${esc(n.author)}</td>
 					<td>${esc(n.statusLabel)}</td>
-				</tr>
-			`, '<tr><td colspan="5">Chưa có thông báo nào.</td></tr>', noticesPageState, 20);
+				</tr>`;
+			}, '<tr><td colspan="5">Chưa có thông báo nào.</td></tr>', noticesPageState, 20);
 		});
 	}
 	if ($('#pgd-notices-tbody').length) {
@@ -313,20 +327,27 @@
 		if (a.workflowStatus === 'draft' || a.workflowStatus === 'rejected') {
 			btns.push(`<button type="button" class="button button-small pgd-wf-btn" data-id="${a.id}" data-status="pending">Gửi duyệt</button>`);
 		}
-		if (a.workflowStatus === 'pending') {
+		if (canApprove && a.workflowStatus === 'pending') {
 			btns.push(`<button type="button" class="button button-primary button-small pgd-wf-btn" data-id="${a.id}" data-status="approved">Phê duyệt</button>`);
 			btns.push(`<button type="button" class="button button-small pgd-wf-btn" data-id="${a.id}" data-status="rejected" style="color:#b32d2e;border-color:#b32d2e;">Từ chối</button>`);
 		}
-		if (a.workflowStatus === 'approved') {
+		if (canApprove && a.workflowStatus === 'approved') {
 			btns.push(`<button type="button" class="button button-primary button-small pgd-wf-btn" data-id="${a.id}" data-status="published">Xuất bản</button>`);
 		}
-		return btns.length ? `<div class="pgd-flex-row">${btns.join('')}</div>` : '<span style="color:#646970;">Đã hoàn tất</span>';
+		if (btns.length) return `<div class="pgd-flex-row">${btns.join('')}</div>`;
+		return a.workflowStatus === 'published'
+			? '<span style="color:#646970;">Đã hoàn tất</span>'
+			: '<span style="color:#646970;">Chờ kiểm duyệt viên</span>';
 	}
 	function loadWorkflow() {
 		api(`/articles?include_all=1&workflow_status=${encodeURIComponent(wfStatus)}`).done((res) => {
 			paginateTable('#pgd-wf-tbody', res.data || [], (a) => `
 				<tr>
-					<td class="title column-title column-primary"><strong>${esc(a.title)}</strong><div class="description">${esc(a.author)}</div></td>
+					<td class="title column-title column-primary">
+						<strong>${esc(a.title)}</strong>
+						<div class="description">${esc(a.author)}</div>
+						${a.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(a.reviewNote)}</div>` : ''}
+					</td>
 					<td>${esc(typeLabel(a.contentType))}</td>
 					<td><strong>${esc(a.statusLabel)}</strong></td>
 					<td>${wfActions(a)}</td>
@@ -345,9 +366,20 @@
 			loadWorkflow();
 		});
 		$(document).on('click', '.pgd-wf-btn', function () {
-			api(`/articles/${$(this).data('id')}/workflow`, 'PATCH', { workflowStatus: $(this).data('status') })
+			const nextStatus = $(this).data('status');
+			const payload = { workflowStatus: nextStatus };
+			if (nextStatus === 'rejected') {
+				const note = window.prompt('Nhập lý do từ chối bài viết:');
+				if (note === null) return;
+				if (!note.trim()) {
+					showNotice('Vui lòng nhập lý do từ chối.', 'error');
+					return;
+				}
+				payload.reviewNote = note.trim();
+			}
+			api(`/articles/${$(this).data('id')}/workflow`, 'PATCH', payload)
 				.done(() => { showNotice('Đã chuyển bước quy trình.'); loadWorkflow(); })
-				.fail(() => showNotice('Lỗi chuyển trạng thái.', 'error'));
+				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi chuyển trạng thái.', 'error'));
 		});
 	}
 

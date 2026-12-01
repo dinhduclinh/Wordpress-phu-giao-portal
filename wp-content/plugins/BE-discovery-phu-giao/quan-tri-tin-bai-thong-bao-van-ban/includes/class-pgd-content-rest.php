@@ -7,6 +7,14 @@ defined( 'ABSPATH' ) || exit;
 
 class PGD_Content_REST {
 
+	public function editor_check() {
+		return current_user_can( 'edit_posts' );
+	}
+
+	public function approver_check() {
+		return current_user_can( 'edit_others_posts' );
+	}
+
 	public function admin_check() {
 		return current_user_can( 'manage_options' );
 	}
@@ -22,7 +30,7 @@ class PGD_Content_REST {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => function ( WP_REST_Request $r ) {
-						$include_all = (bool) $r->get_param( 'include_all' ) && $this->admin_check();
+						$include_all = (bool) $r->get_param( 'include_all' ) && $this->editor_check();
 						$items       = PGD_Article_Repo::get_all(
 							array(
 								'content_type'    => $r->get_param( 'content_type' ) ?: 'all',
@@ -45,7 +53,7 @@ class PGD_Content_REST {
 						}
 						return rest_ensure_response( array( 'data' => $res ) );
 					},
-					'permission_callback' => array( $this, 'admin_check' ),
+					'permission_callback' => array( $this, 'editor_check' ),
 				),
 			)
 		);
@@ -60,15 +68,15 @@ class PGD_Content_REST {
 						$res = PGD_Article_Repo::update( $r['id'], (array) $r->get_json_params() );
 						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
 					},
-					'permission_callback' => array( $this, 'admin_check' ),
+					'permission_callback' => array( $this, 'editor_check' ),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => function ( WP_REST_Request $r ) {
-						PGD_Article_Repo::delete( $r['id'] );
-						return rest_ensure_response( array( 'deleted' => true ) );
+						$res = PGD_Article_Repo::delete( $r['id'] );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'deleted' => true ) );
 					},
-					'permission_callback' => array( $this, 'admin_check' ),
+					'permission_callback' => array( $this, 'editor_check' ),
 				),
 			)
 		);
@@ -88,7 +96,7 @@ class PGD_Content_REST {
 					);
 					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
 				},
-				'permission_callback' => array( $this, 'admin_check' ),
+				'permission_callback' => array( $this, 'editor_check' ),
 			)
 		);
 
@@ -107,7 +115,7 @@ class PGD_Content_REST {
 					);
 					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
 				},
-				'permission_callback' => array( $this, 'admin_check' ),
+				'permission_callback' => array( $this, 'approver_check' ),
 			)
 		);
 
@@ -121,7 +129,7 @@ class PGD_Content_REST {
 					$article_id = absint( $r->get_param( 'article_id' ) ?: 0 );
 					return rest_ensure_response( array( 'data' => PGD_Article_Repo::get_revisions( $article_id ) ) );
 				},
-				'permission_callback' => array( $this, 'admin_check' ),
+				'permission_callback' => array( $this, 'approver_check' ),
 			)
 		);
 
@@ -134,7 +142,7 @@ class PGD_Content_REST {
 					$res = PGD_Article_Repo::restore_revision( $r['id'] );
 					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
 				},
-				'permission_callback' => array( $this, 'admin_check' ),
+				'permission_callback' => array( $this, 'approver_check' ),
 			)
 		);
 	}
