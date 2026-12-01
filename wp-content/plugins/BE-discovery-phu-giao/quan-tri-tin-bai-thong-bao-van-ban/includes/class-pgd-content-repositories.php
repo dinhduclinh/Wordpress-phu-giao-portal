@@ -109,9 +109,14 @@ class PGD_Article_Repo {
 		if ( is_wp_error( $clean ) ) {
 			return $clean;
 		}
-		unset( $clean['slug'] );
+		$table = PGD_Content_DB::articles_table();
+		if ( '' === $clean['slug'] ) {
+			unset( $clean['slug'] );
+		} elseif ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s AND id <> %d", $clean['slug'], $id ) ) ) {
+			$clean['slug'] .= '-' . wp_rand( 100, 999 );
+		}
 		$clean['version_number'] = (int) $current['versionNumber'] + 1;
-		$wpdb->update( PGD_Content_DB::articles_table(), $clean, array( 'id' => $id ) );
+		$wpdb->update( $table, $clean, array( 'id' => $id ) );
 		$updated = self::get_by_id( $id );
 		if ( $updated ) {
 			self::log_revision( $updated, 'Cập nhật nội dung' );
@@ -289,19 +294,36 @@ class PGD_Article_Repo {
 			$attachments = is_array( $decoded ) ? $decoded : array();
 		}
 
+		$allow_styles = function ( $styles ) {
+			return array_unique( array_merge( $styles, array( 'font-family', 'font-size', 'text-align', 'text-indent', 'line-height', 'color', 'background-color', 'margin-left', 'padding-left' ) ) );
+		};
+		add_filter( 'safe_style_css', $allow_styles );
+		$safe_content = wp_kses_post( $data['content'] ?? '' );
+		remove_filter( 'safe_style_css', $allow_styles );
+
+		$tags = $data['tags'] ?? array();
+		if ( is_string( $tags ) ) {
+			$decoded_tags = json_decode( $tags, true );
+			$tags         = is_array( $decoded_tags ) ? $decoded_tags : array_filter( array_map( 'trim', explode( ',', $tags ) ) );
+		}
+
 		return array(
-			'slug'             => sanitize_title( $data['slug'] ?? $title ),
-			'title'            => $title,
-			'content_type'     => $type,
-			'priority'         => $priority,
-			'doc_number'       => sanitize_text_field( $data['docNumber'] ?? '' ),
-			'category'         => $cat,
-			'category_label'   => sanitize_text_field( $data['categoryLabel'] ?? self::CATEGORY_LABELS[ $cat ] ),
-			'summary'          => sanitize_textarea_field( $data['summary'] ?? '' ),
-			'content'          => wp_kses_post( $data['content'] ?? '' ),
-			'hero_image'       => esc_url_raw( $data['image'] ?? $data['heroImage'] ?? '' ),
-			'attachments_json' => wp_json_encode( $attachments, JSON_UNESCAPED_UNICODE ),
-			'author_name'      => sanitize_text_field( $data['author'] ?? 'Cổng Thông Tin Điện Tử Xã Phú Giáo' ),
+			'slug'               => sanitize_title( $data['slug'] ?? $title ),
+			'title'              => $title,
+			'content_type'       => $type,
+			'priority'           => $priority,
+			'doc_number'         => sanitize_text_field( $data['docNumber'] ?? '' ),
+			'category'           => $cat,
+			'category_label'     => sanitize_text_field( $data['categoryLabel'] ?? self::CATEGORY_LABELS[ $cat ] ),
+			'summary'            => sanitize_textarea_field( $data['summary'] ?? '' ),
+			'content'            => $safe_content,
+			'hero_image'         => esc_url_raw( $data['image'] ?? $data['heroImage'] ?? '' ),
+			'attachments_json'   => wp_json_encode( $attachments, JSON_UNESCAPED_UNICODE ),
+			'tags_json'          => wp_json_encode( is_array( $tags ) ? array_values( $tags ) : array(), JSON_UNESCAPED_UNICODE ),
+			'read_time'          => sanitize_text_field( $data['readTime'] ?? '' ),
+			'source_name'        => sanitize_text_field( $data['source'] ?? '' ),
+			'published_at_label' => sanitize_text_field( $data['publishedAtLabel'] ?? '' ),
+			'author_name'        => sanitize_text_field( $data['author'] ?? 'Cổng Thông Tin Điện Tử Xã Phú Giáo' ),
 			'views'            => absint( $data['views'] ?? 0 ),
 			'is_featured'      => ! empty( $data['isFeatured'] ) ? 1 : 0,
 			'workflow_status'  => $status,
@@ -325,6 +347,9 @@ class PGD_Article_Repo {
 			'content'        => (string) ( $row['content'] ?? '' ),
 			'image'          => $row['hero_image'],
 			'attachments'    => json_decode( (string) ( $row['attachments_json'] ?? '[]' ), true ) ?: array(),
+			'tags'           => json_decode( (string) ( $row['tags_json'] ?? '[]' ), true ) ?: array(),
+			'readTime'       => (string) ( $row['read_time'] ?? '' ),
+			'source'         => (string) ( $row['source_name'] ?? '' ),
 			'author'         => $row['author_name'],
 			'views'          => (int) $row['views'],
 			'isFeatured'     => (bool) $row['is_featured'],
@@ -333,68 +358,127 @@ class PGD_Article_Repo {
 			'reviewNote'     => $row['review_note'],
 			'publishAt'      => $row['publish_at'],
 			'unpublishAt'    => $row['unpublish_at'],
-			'publishedAt'    => $row['publish_at'] ? gmdate( 'd/m/Y', strtotime( $row['publish_at'] ) ) : gmdate( 'd/m/Y', strtotime( $row['created_at'] ) ),
+			'publishedAt'    => ! empty( $row['published_at_label'] ) ? $row['published_at_label'] : ( $row['publish_at'] ? gmdate( 'd/m/Y', strtotime( $row['publish_at'] ) ) : gmdate( 'd/m/Y', strtotime( $row['created_at'] ) ) ),
 			'versionNumber'  => (int) $row['version_number'],
 			'createdAt'      => $row['created_at'],
 			'updatedAt'      => $row['updated_at'],
 		);
 	}
 
+	private static function upload_seed_images_to_media() {
+		$img_dir = PGD_CONTENT_DIR . 'assets/images/';
+		if ( ! is_dir( $img_dir ) ) {
+			return array();
+		}
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+
+		$map   = array();
+		$files = glob( $img_dir . '*' );
+		if ( ! is_array( $files ) ) {
+			return $map;
+		}
+		foreach ( $files as $file_path ) {
+			if ( ! is_file( $file_path ) ) {
+				continue;
+			}
+			$base     = basename( $file_path );
+			$rel_path = '/images/' . str_replace( '__', '/', $base );
+			$existing = get_posts(
+				array(
+					'post_type'      => 'attachment',
+					'post_status'    => 'inherit',
+					'meta_key'       => '_pgd_seed_source',
+					'meta_value'     => $rel_path,
+					'posts_per_page' => 1,
+					'fields'         => 'ids',
+				)
+			);
+			if ( ! empty( $existing ) ) {
+				$url = wp_get_attachment_url( $existing[0] );
+				if ( $url ) {
+					$map[ $rel_path ] = $url;
+					continue;
+				}
+			}
+
+			$upload = wp_upload_bits( $base, null, file_get_contents( $file_path ) );
+			if ( ! empty( $upload['error'] ) || empty( $upload['file'] ) ) {
+				continue;
+			}
+			$filetype   = wp_check_filetype( $base, null );
+			$attach_id  = wp_insert_attachment(
+				array(
+					'guid'           => $upload['url'],
+					'post_mime_type' => $filetype['type'] ?: 'image/jpeg',
+					'post_title'     => preg_replace( '/\.[^.]+$/', '', $base ),
+					'post_content'   => '',
+					'post_status'    => 'inherit',
+				),
+				$upload['file']
+			);
+			if ( ! is_wp_error( $attach_id ) && $attach_id ) {
+				$meta = wp_generate_attachment_metadata( $attach_id, $upload['file'] );
+				wp_update_attachment_metadata( $attach_id, $meta );
+				update_post_meta( $attach_id, '_pgd_seed_source', $rel_path );
+				$map[ $rel_path ] = $upload['url'];
+			}
+		}
+		return $map;
+	}
+
 	public static function seed_defaults_if_empty() {
 		global $wpdb;
-		if ( get_option( 'pgd_articles_seeded_v1' ) ) {
+		if ( get_option( 'pgd_articles_seeded_v3' ) ) {
 			return;
 		}
-		$table = PGD_Content_DB::articles_table();
-		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0 ) {
-			update_option( 'pgd_articles_seeded_v1', 1 );
-			return;
-		}
+		$table     = PGD_Content_DB::articles_table();
+		$rev_table = PGD_Content_DB::revisions_table();
+		$img_map   = self::upload_seed_images_to_media();
 
 		$json_file = PGD_CONTENT_DIR . 'assets/data/phu-giao-articles.json';
 		if ( file_exists( $json_file ) ) {
 			$items = json_decode( (string) file_get_contents( $json_file ), true );
-			if ( is_array( $items ) ) {
+			if ( is_array( $items ) && ! empty( $items ) ) {
+				$valid_slugs = array();
+				foreach ( $items as $it ) {
+					$s = sanitize_title( $it['slug'] ?? ( $it['title'] ?? '' ) );
+					if ( '' !== $s ) {
+						$valid_slugs[] = $s;
+					}
+				}
+				if ( ! empty( $valid_slugs ) ) {
+					$placeholders = implode( ',', array_fill( 0, count( $valid_slugs ), '%s' ) );
+					$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE slug NOT IN ({$placeholders})", $valid_slugs ) );
+					$wpdb->query( "DELETE FROM {$rev_table} WHERE article_id NOT IN (SELECT id FROM {$table})" );
+				}
+
 				foreach ( $items as $item ) {
+					$slug = sanitize_title( $item['slug'] ?? ( $item['title'] ?? '' ) );
+					if ( ! empty( $item['image'] ) && isset( $img_map[ $item['image'] ] ) ) {
+						$item['image'] = $img_map[ $item['image'] ];
+					}
+					if ( ! empty( $item['content'] ) && ! empty( $img_map ) ) {
+						$item['content'] = str_replace( array_keys( $img_map ), array_values( $img_map ), $item['content'] );
+					}
+					$existing_id            = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $slug ) );
 					$item['workflowStatus'] = 'published';
-					self::create( $item, true );
+					if ( $existing_id ) {
+						$clean = self::sanitize( $item );
+						if ( ! is_wp_error( $clean ) ) {
+							unset( $clean['slug'] );
+							$wpdb->update( $table, $clean, array( 'id' => (int) $existing_id ) );
+						}
+					} else {
+						self::create( $item, true );
+					}
 				}
 			}
 		}
 
-		$notices = array(
-			array(
-				'slug'           => 'thong-bao-lich-tiep-cong-dan-thang-12',
-				'title'          => 'Thông báo lịch tiếp công dân định kỳ của UBND Xã Phú Giáo',
-				'contentType'    => 'notice',
-				'priority'       => 'normal',
-				'docNumber'      => '124/TB-UBND',
-				'category'       => 'admin',
-				'categoryLabel'  => 'Thông báo hành chính',
-				'summary'        => 'UBND Xã Phú Giáo thông báo lịch tiếp công dân định kỳ vào thứ 3 và thứ 5 hàng tuần tại Bộ phận Một cửa.',
-				'content'        => '<p>UBND Xã Phú Giáo thông báo lịch tiếp công dân định kỳ vào thứ 3 và thứ 5 hàng tuần (Sáng: 07h30 - 11h30, Chiều: 13h30 - 17h00) tại Bộ phận Tiếp nhận và Trả kết quả.</p>',
-				'author'         => 'Văn phòng UBND Xã Phú Giáo',
-				'workflowStatus' => 'published',
-				'isFeatured'     => true,
-			),
-			array(
-				'slug'           => 'tin-khan-phong-chong-mua-bao-song-be',
-				'title'          => 'Tin khẩn: Chủ động phòng chống mưa lớn, dông lốc khu vực ven Sông Bé',
-				'contentType'    => 'notice',
-				'priority'       => 'urgent',
-				'docNumber'      => '09/CD-BCH',
-				'category'       => 'admin',
-				'categoryLabel'  => 'Thông báo hành chính',
-				'summary'        => 'Ban Chỉ huy PCTT&TKCN đề nghị các ấp ven Sông Bé kiểm tra, chằng chống nhà cửa và theo dõi mực nước.',
-				'content'        => '<p>Đề nghị Ban điều hành 17 ấp và người dân sinh sống khu vực ven Sông Bé chủ động khơi thông cống rãnh, gia cố mái tôn và cập nhật thông tin cảnh báo thời tiết thường xuyên.</p>',
-				'author'         => 'Ban Chỉ huy PCTT&TKCN Xã Phú Giáo',
-				'workflowStatus' => 'published',
-				'isFeatured'     => true,
-			),
-		);
-		foreach ( $notices as $n ) {
-			self::create( $n, true );
-		}
+		update_option( 'pgd_articles_seeded_v3', 1 );
+		update_option( 'pgd_articles_seeded_v2', 1 );
 		update_option( 'pgd_articles_seeded_v1', 1 );
 	}
 }

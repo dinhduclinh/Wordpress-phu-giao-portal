@@ -25,8 +25,27 @@
 		return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	}
 
+	function setEditorContent(id, html) {
+		const val = html || '';
+		$('#' + id).val(val);
+		if (window.tinymce && tinymce.get(id)) {
+			tinymce.get(id).setContent(val);
+		}
+	}
+
+	function getEditorContent(id) {
+		if (window.tinymce && tinymce.get(id)) {
+			return tinymce.get(id).getContent();
+		}
+		return $('#' + id).val() || '';
+	}
+
 	function normText(s) {
 		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+	}
+
+	function toSlug(s) {
+		return normText(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 	}
 
 	function matchItemQuery(item, qNorm) {
@@ -90,15 +109,6 @@
 	let articlesCache = [];
 	let artTypeFilter = 'all';
 	const artPageState = { page: 1 };
-	function addAttachmentRow(url = '', name = '') {
-		$('#pgd-ar-attachments').append(`
-			<div class="pgd-att-row">
-				<input type="text" class="pgd-att-name" placeholder="Tên tệp" value="${esc(name)}" style="max-width:200px;" />
-				<input type="text" class="pgd-att-url" placeholder="URL tệp đính kèm" value="${esc(url)}" />
-				<button type="button" class="button button-small pgd-att-del">&times;</button>
-			</div>
-		`);
-	}
 	function loadArticles() {
 		api(`/articles?include_all=1&content_type=${encodeURIComponent(artTypeFilter)}`).done((res) => {
 			articlesCache = (res.data || []).filter((x) => x.contentType !== 'notice');
@@ -130,45 +140,28 @@
 			artPageState.page = 1;
 			loadArticles();
 		});
+		let arSlugManual = false;
+		$('#pgd-ar-slug').on('input', function () { arSlugManual = $(this).val().trim() !== ''; });
+		$('#pgd-ar-title').on('input', function () {
+			if (!arSlugManual) {
+				$('#pgd-ar-slug').val(toSlug($(this).val()));
+			}
+		});
 		$('#pgd-add-art-btn').on('click', (e) => {
 			e.preventDefault();
 			$('#pgd-article-form')[0].reset();
 			$('#pgd-ar-id').val('');
-			$('#pgd-ar-attachments').empty();
+			$('#pgd-ar-slug').val('');
+			arSlugManual = false;
+			setEditorContent('pgd-ar-content', '');
 			$('#pgd-art-modal-title').text('Soạn tin bài / văn bản mới');
 			$('#pgd-article-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-art-close, #pgd-article-modal .pgd-modal-backdrop', () => $('#pgd-article-modal').fadeOut(120));
-		$(document).on('click', '.pgd-att-del', function () { $(this).closest('.pgd-att-row').remove(); });
 		$('#pgd-ar-upload').on('click', () => {
 			const frame = wp.media({ title: 'Chọn ảnh đại diện', library: { type: 'image' }, multiple: false });
 			frame.on('select', () => $('#pgd-ar-image').val(frame.state().get('selection').first().toJSON().url));
 			frame.open();
-		});
-		$('#pgd-ar-insert-media').on('click', () => {
-			const frame = wp.media({ title: 'Chèn ảnh/video vào nội dung', multiple: false });
-			frame.on('select', () => {
-				const att = frame.state().get('selection').first().toJSON();
-				const tag = att.type === 'video' ? `<video controls src="${att.url}" style="max-width:100%;"></video>` : `<img src="${att.url}" alt="${esc(att.title)}" />`;
-				$('#pgd-ar-content').val($('#pgd-ar-content').val() + '\n' + tag);
-			});
-			frame.open();
-		});
-		$('#pgd-ar-add-att').on('click', () => {
-			const frame = wp.media({ title: 'Chọn tệp đính kèm', multiple: false });
-			frame.on('select', () => {
-				const att = frame.state().get('selection').first().toJSON();
-				addAttachmentRow(att.url, att.title || att.filename);
-			});
-			frame.open();
-		});
-		$('.pgd-fmt-btn').on('click', function () {
-			const tag = $(this).data('tag');
-			const el = $('#pgd-ar-content')[0];
-			const start = el.selectionStart, end = el.selectionEnd;
-			const val = $(el).val();
-			const sel = val.slice(start, end) || 'Nội dung';
-			$(el).val(val.slice(0, start) + `<${tag}>${sel}</${tag}>` + val.slice(end));
 		});
 		$(document).on('click', '.pgd-ar-edit', function (e) {
 			e.preventDefault();
@@ -177,6 +170,8 @@
 			$('#pgd-ar-id').val(a.id);
 			$('#pgd-art-modal-title').text(`Chỉnh sửa: ${a.title}`);
 			$('#pgd-ar-title').val(a.title);
+			$('#pgd-ar-slug').val(a.slug || '');
+			arSlugManual = false;
 			$('#pgd-ar-type').val(a.contentType || 'article');
 			$('#pgd-ar-category').val(a.category || 'digital');
 			$('#pgd-ar-docnum').val(a.docNumber || '');
@@ -185,9 +180,7 @@
 			$('#pgd-ar-featured').prop('checked', a.isFeatured);
 			$('#pgd-ar-image').val(a.image || '');
 			$('#pgd-ar-summary').val(a.summary || '');
-			$('#pgd-ar-content').val(a.content || '');
-			$('#pgd-ar-attachments').empty();
-			(a.attachments || []).forEach((att) => addAttachmentRow(att.url, att.name));
+			setEditorContent('pgd-ar-content', a.content || '');
 			$('#pgd-article-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-ar-del', function (e) {
@@ -198,12 +191,9 @@
 		$('#pgd-article-form').on('submit', function (e) {
 			e.preventDefault();
 			const id = $('#pgd-ar-id').val();
-			const attachments = $('.pgd-att-row').map((_, r) => ({
-				name: $(r).find('.pgd-att-name').val().trim(),
-				url: $(r).find('.pgd-att-url').val().trim(),
-			})).get().filter((x) => x.url);
 			api(id ? `/articles/${id}` : '/articles', id ? 'PUT' : 'POST', {
 				title: $('#pgd-ar-title').val().trim(),
+				slug: $('#pgd-ar-slug').val().trim(),
 				contentType: $('#pgd-ar-type').val(),
 				category: $('#pgd-ar-category').val(),
 				docNumber: $('#pgd-ar-docnum').val().trim(),
@@ -212,8 +202,7 @@
 				isFeatured: $('#pgd-ar-featured').is(':checked'),
 				image: $('#pgd-ar-image').val().trim(),
 				summary: $('#pgd-ar-summary').val().trim(),
-				content: $('#pgd-ar-content').val(),
-				attachments,
+				content: getEditorContent('pgd-ar-content'),
 			}).done(() => { $('#pgd-article-modal').fadeOut(120); showNotice('Đã lưu tin bài.'); loadArticles(); })
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu tin bài.', 'error'));
 		});
@@ -244,7 +233,14 @@
 	}
 	if ($('#pgd-notices-tbody').length) {
 		loadNotices();
-		$('#pgd-add-notice-btn').on('click', (e) => { e.preventDefault(); $('#pgd-notice-form')[0].reset(); $('#pgd-nt-id').val(''); $('#pgd-notice-modal').fadeIn(120); });
+		let ntSlugManual = false;
+		$('#pgd-nt-slug').on('input', function () { ntSlugManual = $(this).val().trim() !== ''; });
+		$('#pgd-nt-title').on('input', function () {
+			if (!ntSlugManual) {
+				$('#pgd-nt-slug').val(toSlug($(this).val()));
+			}
+		});
+		$('#pgd-add-notice-btn').on('click', (e) => { e.preventDefault(); $('#pgd-notice-form')[0].reset(); $('#pgd-nt-id').val(''); $('#pgd-nt-slug').val(''); ntSlugManual = false; setEditorContent('pgd-nt-content', ''); $('#pgd-notice-modal').fadeIn(120); });
 		$(document).on('click', '.pgd-nt-close, #pgd-notice-modal .pgd-modal-backdrop', () => $('#pgd-notice-modal').fadeOut(120));
 		$(document).on('click', '.pgd-nt-edit', function (e) {
 			e.preventDefault();
@@ -252,12 +248,14 @@
 			if (!n) return;
 			$('#pgd-nt-id').val(n.id);
 			$('#pgd-nt-title').val(n.title);
+			$('#pgd-nt-slug').val(n.slug || '');
+			ntSlugManual = false;
 			$('#pgd-nt-priority').val(n.priority || 'normal');
 			$('#pgd-nt-docnum').val(n.docNumber || '');
 			$('#pgd-nt-status').val(n.workflowStatus || 'draft');
 			$('#pgd-nt-author').val(n.author || '');
 			$('#pgd-nt-summary').val(n.summary || '');
-			$('#pgd-nt-content').val(n.content || '');
+			setEditorContent('pgd-nt-content', n.content || '');
 			$('#pgd-notice-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-nt-del', function (e) {
@@ -270,6 +268,7 @@
 			const id = $('#pgd-nt-id').val();
 			api(id ? `/articles/${id}` : '/articles', id ? 'PUT' : 'POST', {
 				title: $('#pgd-nt-title').val().trim(),
+				slug: $('#pgd-nt-slug').val().trim(),
 				contentType: 'notice',
 				category: 'admin',
 				priority: $('#pgd-nt-priority').val(),
@@ -277,7 +276,7 @@
 				workflowStatus: $('#pgd-nt-status').val(),
 				author: $('#pgd-nt-author').val().trim(),
 				summary: $('#pgd-nt-summary').val().trim(),
-				content: $('#pgd-nt-content').val(),
+				content: getEditorContent('pgd-nt-content'),
 			}).done(() => { $('#pgd-notice-modal').fadeOut(120); showNotice('Đã lưu thông báo.'); loadNotices(); })
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu thông báo.', 'error'));
 		});

@@ -10,6 +10,15 @@ class PGD_Content_Admin {
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_filter( 'mce_external_plugins', array( $this, 'register_tinymce_plugin' ) );
+	}
+
+	public function register_tinymce_plugin( $plugins ) {
+		$page = sanitize_key( $_GET['page'] ?? '' );
+		if ( in_array( $page, array( 'pgd-articles', 'pgd-notices' ), true ) ) {
+			$plugins['pgd_media'] = PGD_CONTENT_URL . 'assets/js/tinymce-pgd-media.js';
+		}
+		return $plugins;
 	}
 
 	public function register_menu() {
@@ -35,6 +44,7 @@ class PGD_Content_Admin {
 			return;
 		}
 		wp_enqueue_media();
+		wp_enqueue_editor();
 		wp_enqueue_style( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/css/admin-content.css', array(), PGD_CONTENT_VERSION );
 		wp_enqueue_script( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/js/admin-content.js', array( 'jquery' ), PGD_CONTENT_VERSION, true );
 		wp_localize_script(
@@ -84,70 +94,92 @@ class PGD_Content_Admin {
 					</div>
 					<form id="pgd-article-form" class="pgd-modal-body">
 						<input type="hidden" id="pgd-ar-id" />
-						<table class="form-table" role="presentation">
-							<tbody>
-								<tr><th><label for="pgd-ar-title">Tiêu đề *</label></th><td><input type="text" id="pgd-ar-title" class="regular-text" style="width:100%;" required /></td></tr>
-								<tr>
-									<th><label for="pgd-ar-type">Loại / Chuyên mục</label></th>
-									<td>
-										<div class="pgd-flex-row">
-											<select id="pgd-ar-type">
-												<option value="article">Tin bài</option>
-												<option value="document">Văn bản</option>
-											</select>
-											<select id="pgd-ar-category">
-												<option value="digital">Chuyển đổi số &amp; Tuyến đường 4.0</option>
-												<option value="agriculture">Nông nghiệp CNC &amp; OCOP</option>
-												<option value="rural">Nông thôn mới &amp; Đời sống</option>
-												<option value="culture">Văn hóa &amp; Du lịch sinh thái</option>
-												<option value="admin">Văn bản / Hành chính</option>
-											</select>
-											<input type="text" id="pgd-ar-docnum" placeholder="Số hiệu văn bản (nếu có)" style="width:190px;" />
-										</div>
-									</td>
-								</tr>
-								<tr>
-									<th><label for="pgd-ar-author">Tác giả / Trạng thái</label></th>
-									<td>
-										<div class="pgd-flex-row">
-											<input type="text" id="pgd-ar-author" value="Cổng Thông Tin Điện Tử Xã Phú Giáo" style="width:260px;" />
-											<select id="pgd-ar-status">
-												<option value="draft">Soạn thảo (Bản nháp)</option>
-												<option value="pending">Gửi duyệt</option>
-												<option value="approved">Đã phê duyệt</option>
-												<option value="published">Xuất bản ngay</option>
-											</select>
-											<label><input type="checkbox" id="pgd-ar-featured" /> Tin nổi bật</label>
-										</div>
-									</td>
-								</tr>
-								<tr>
-									<th><label for="pgd-ar-image">Ảnh đại diện</label></th>
-									<td><input type="text" id="pgd-ar-image" class="regular-text" /> <button type="button" class="button" id="pgd-ar-upload">Chọn ảnh</button></td>
-								</tr>
-								<tr><th><label for="pgd-ar-summary">Tóm tắt</label></th><td><textarea id="pgd-ar-summary" class="large-text" rows="2"></textarea></td></tr>
-								<tr>
-									<th><label for="pgd-ar-content">Nội dung chi tiết (HTML)</label></th>
-									<td>
-										<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;">
-											<button type="button" class="button button-small pgd-fmt-btn" data-tag="h2">H2</button>
-											<button type="button" class="button button-small pgd-fmt-btn" data-tag="b">In đậm</button>
-											<button type="button" class="button button-small pgd-fmt-btn" data-tag="i">In nghiêng</button>
-											<button type="button" class="button button-small pgd-fmt-btn" data-tag="p">Đoạn văn</button>
-											<button type="button" class="button button-small" id="pgd-ar-insert-media">Chèn ảnh / video vào bài</button>
-										</div>
-										<textarea id="pgd-ar-content" class="large-text code" rows="7"></textarea>
-									</td>
-								</tr>
-								<tr>
-									<th>Đính kèm đa phương tiện</th>
-									<td>
-										<div id="pgd-ar-attachments"></div>
-										<button type="button" class="button button-small" id="pgd-ar-add-att">+ Chọn tệp đính kèm (PDF, Word, Ảnh, Video)</button>
-									</td>
-								</tr>
-							</tbody>
-						</table>
+						<div class="pgd-meta-grid">
+							<div class="pgd-meta-field pgd-meta-full">
+								<label for="pgd-ar-title">Tiêu đề *</label>
+								<input type="text" id="pgd-ar-title" required />
+							</div>
+							<div class="pgd-meta-field pgd-meta-full">
+								<label for="pgd-ar-slug">Đường dẫn</label>
+								<div class="pgd-flex-row">
+									<span style="color:#646970;font-size:12px;">/tin-tuc/</span>
+									<input type="text" id="pgd-ar-slug" placeholder="tu-dong-tao-tu-tieu-de" style="flex:1;" />
+								</div>
+							</div>
+							<div class="pgd-meta-field">
+								<label>Loại / Chuyên mục / Số hiệu</label>
+								<div class="pgd-flex-row">
+									<select id="pgd-ar-type" style="width:auto;">
+										<option value="article">Tin bài</option>
+										<option value="document">Văn bản</option>
+									</select>
+									<select id="pgd-ar-category" style="flex:1;">
+										<option value="digital">Chuyển đổi số &amp; Tuyến đường 4.0</option>
+										<option value="agriculture">Nông nghiệp CNC &amp; OCOP</option>
+										<option value="rural">Nông thôn mới &amp; Đời sống</option>
+										<option value="culture">Văn hóa &amp; Du lịch sinh thái</option>
+										<option value="admin">Văn bản / Hành chính</option>
+									</select>
+									<input type="text" id="pgd-ar-docnum" placeholder="Số hiệu VB" style="width:130px;" />
+								</div>
+							</div>
+							<div class="pgd-meta-field">
+								<label>Tác giả / Trạng thái</label>
+								<div class="pgd-flex-row">
+									<input type="text" id="pgd-ar-author" value="Cổng Thông Tin Điện Tử Xã Phú Giáo" style="flex:1;" />
+									<select id="pgd-ar-status" style="width:auto;">
+										<option value="draft">Soạn thảo</option>
+										<option value="pending">Gửi duyệt</option>
+										<option value="approved">Đã phê duyệt</option>
+										<option value="published">Xuất bản ngay</option>
+									</select>
+									<label style="display:inline-flex;align-items:center;gap:4px;margin:0;white-space:nowrap;"><input type="checkbox" id="pgd-ar-featured" /> Nổi bật</label>
+								</div>
+							</div>
+							<div class="pgd-meta-field">
+								<label for="pgd-ar-image">Ảnh đại diện</label>
+								<div class="pgd-flex-row">
+									<input type="text" id="pgd-ar-image" style="flex:1;" />
+									<button type="button" class="button" id="pgd-ar-upload">Chọn ảnh</button>
+								</div>
+							</div>
+							<div class="pgd-meta-field">
+								<label for="pgd-ar-summary">Tóm tắt ngắn</label>
+								<input type="text" id="pgd-ar-summary" placeholder="Tóm tắt nội dung hiển thị ở danh sách..." />
+							</div>
+						</div>
+						<div class="pgd-editor-block">
+							<label for="pgd-ar-content">Nội dung chi tiết bài đăng</label>
+							<?php
+							wp_editor(
+								'',
+								'pgd-ar-content',
+								array(
+									'textarea_name' => 'pgd-ar-content',
+									'textarea_rows' => 22,
+									'editor_height' => 440,
+									'media_buttons' => false,
+									'quicktags'     => false,
+									'teeny'         => false,
+									'tinymce'       => array(
+										'wordpress_adv_hidden' => false,
+										'toolbar1'             => 'formatselect,fontselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
+										'toolbar2'             => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,styleselect,blockquote,link,unlink,pgd_media,hr,removeformat,undo,redo',
+										'font_formats'         => 'Times New Roman=times new roman,times,serif;Arial=arial,helvetica,sans-serif;Tahoma=tahoma,arial,helvetica,sans-serif;Verdana=verdana,geneva,sans-serif;Georgia=georgia,palatino,serif;Roboto=Roboto,sans-serif;Inter=Inter,sans-serif;Courier New=courier new,courier,monospace;',
+										'fontsize_formats'     => '11px 12px 13px 14px 15px 16px 18px 20px 22px 24px 28px 32px 36px 48px',
+										'style_formats'        => json_encode(
+											array(
+												array( 'title' => 'Thụt đầu dòng đoạn (2em)', 'selector' => 'p', 'styles' => array( 'text-indent' => '2em' ) ),
+												array( 'title' => 'Bỏ thụt đầu dòng', 'selector' => 'p', 'styles' => array( 'text-indent' => '0' ) ),
+												array( 'title' => 'Giãn dòng 1.5', 'selector' => 'p,li', 'styles' => array( 'line-height' => '1.5' ) ),
+												array( 'title' => 'Giãn dòng 1.8', 'selector' => 'p,li', 'styles' => array( 'line-height' => '1.8' ) ),
+											)
+										),
+									),
+								)
+							);
+							?>
+						</div>
 						<div class="pgd-modal-footer">
 							<button type="button" class="button pgd-art-close">Hủy</button>
 							<button type="submit" class="button button-primary">Lưu tin bài</button>
@@ -183,7 +215,7 @@ class PGD_Content_Admin {
 
 			<div id="pgd-notice-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
 				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog">
+				<div class="pgd-modal-dialog pgd-modal-wide">
 					<div class="pgd-modal-header">
 						<h2 id="pgd-nt-modal-title">Thông báo hành chính / Tin khẩn</h2>
 						<button type="button" class="pgd-modal-close pgd-nt-close" aria-label="Đóng">&times;</button>
@@ -193,6 +225,7 @@ class PGD_Content_Admin {
 						<table class="form-table" role="presentation">
 							<tbody>
 								<tr><th><label for="pgd-nt-title">Tiêu đề *</label></th><td><input type="text" id="pgd-nt-title" class="regular-text" style="width:100%;" required /></td></tr>
+								<tr><th><label for="pgd-nt-slug">Đường dẫn</label></th><td><input type="text" id="pgd-nt-slug" class="regular-text" style="width:100%;" placeholder="tu-dong-tao-tu-tieu-de" /></td></tr>
 								<tr>
 									<th><label for="pgd-nt-priority">Mức độ / Số hiệu</label></th>
 									<td>
@@ -212,9 +245,39 @@ class PGD_Content_Admin {
 								</tr>
 								<tr><th><label for="pgd-nt-author">Đơn vị ban hành</label></th><td><input type="text" id="pgd-nt-author" class="regular-text" value="Văn phòng UBND Xã Phú Giáo" /></td></tr>
 								<tr><th><label for="pgd-nt-summary">Nội dung tóm tắt</label></th><td><textarea id="pgd-nt-summary" class="large-text" rows="2"></textarea></td></tr>
-								<tr><th><label for="pgd-nt-content">Nội dung chi tiết</label></th><td><textarea id="pgd-nt-content" class="large-text" rows="5"></textarea></td></tr>
 							</tbody>
 						</table>
+						<div class="pgd-editor-block">
+							<label for="pgd-nt-content">Nội dung chi tiết thông báo</label>
+							<?php
+							wp_editor(
+								'',
+								'pgd-nt-content',
+								array(
+									'textarea_name' => 'pgd-nt-content',
+									'textarea_rows' => 12,
+									'media_buttons' => false,
+									'quicktags'     => false,
+									'teeny'         => false,
+									'tinymce'       => array(
+										'wordpress_adv_hidden' => false,
+										'toolbar1'             => 'formatselect,fontselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
+										'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,styleselect,blockquote,link,unlink,pgd_media,hr,removeformat,undo,redo',
+										'font_formats'     => 'Times New Roman=times new roman,times,serif;Arial=arial,helvetica,sans-serif;Tahoma=tahoma,arial,helvetica,sans-serif;Verdana=verdana,geneva,sans-serif;Georgia=georgia,palatino,serif;Roboto=Roboto,sans-serif;Inter=Inter,sans-serif;Courier New=courier new,courier,monospace;',
+										'fontsize_formats' => '11px 12px 13px 14px 15px 16px 18px 20px 22px 24px 28px 32px 36px 48px',
+										'style_formats'    => json_encode(
+											array(
+												array( 'title' => 'Thụt đầu dòng đoạn (2em)', 'selector' => 'p', 'styles' => array( 'text-indent' => '2em' ) ),
+												array( 'title' => 'Bỏ thụt đầu dòng', 'selector' => 'p', 'styles' => array( 'text-indent' => '0' ) ),
+												array( 'title' => 'Giãn dòng 1.5', 'selector' => 'p,li', 'styles' => array( 'line-height' => '1.5' ) ),
+												array( 'title' => 'Giãn dòng 1.8', 'selector' => 'p,li', 'styles' => array( 'line-height' => '1.8' ) ),
+											)
+										),
+									),
+								)
+							);
+							?>
+						</div>
 						<div class="pgd-modal-footer">
 							<button type="button" class="button pgd-nt-close">Hủy</button>
 							<button type="submit" class="button button-primary">Lưu thông báo</button>
