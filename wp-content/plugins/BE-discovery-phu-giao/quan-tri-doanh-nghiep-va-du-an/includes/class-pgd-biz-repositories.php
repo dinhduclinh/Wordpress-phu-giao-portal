@@ -10,10 +10,30 @@ class PGD_Industry_Repo {
 
 	public static function get_all( $only_active = false ) {
 		global $wpdb;
-		$table = PGD_Biz_DB::industries_table();
-		$where = $only_active ? 'WHERE is_active = 1' : '';
-		$rows  = $wpdb->get_results( "SELECT * FROM {$table} {$where} ORDER BY sort_order ASC, id ASC", ARRAY_A );
-		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+		$table         = PGD_Biz_DB::industries_table();
+		$biz_ind_table = PGD_Biz_DB::business_industries_table();
+		$where         = $only_active ? 'WHERE is_active = 1' : '';
+		$rows          = $wpdb->get_results( "SELECT * FROM {$table} {$where} ORDER BY sort_order ASC, id ASC", ARRAY_A );
+		if ( ! is_array( $rows ) ) {
+			return array();
+		}
+		$counts = array();
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $biz_ind_table ) ) === $biz_ind_table ) {
+			$count_rows = $wpdb->get_results( "SELECT industry_id, COUNT(*) AS cnt FROM {$biz_ind_table} GROUP BY industry_id", ARRAY_A );
+			if ( is_array( $count_rows ) ) {
+				foreach ( $count_rows as $cr ) {
+					$counts[ (int) $cr['industry_id'] ] = (int) $cr['cnt'];
+				}
+			}
+		}
+		return array_map(
+			function ( $r ) use ( $counts ) {
+				$item                  = self::format_row( $r );
+				$item['businessCount'] = $counts[ $item['id'] ] ?? 0;
+				return $item;
+			},
+			$rows
+		);
 	}
 
 	public static function get_by_id( $id ) {
@@ -77,7 +97,9 @@ class PGD_Industry_Repo {
 
 	public static function delete( $id ) {
 		global $wpdb;
-		$wpdb->delete( PGD_Biz_DB::industries_table(), array( 'id' => absint( $id ) ), array( '%d' ) );
+		$id = absint( $id );
+		$wpdb->delete( PGD_Biz_DB::industries_table(), array( 'id' => $id ), array( '%d' ) );
+		$wpdb->delete( PGD_Biz_DB::business_industries_table(), array( 'industry_id' => $id ), array( '%d' ) );
 		return true;
 	}
 
@@ -123,38 +145,139 @@ class PGD_Business_Repo {
 
 	public static function get_all( array $args = array() ) {
 		global $wpdb;
-		$table  = PGD_Biz_DB::businesses_table();
-		$where  = array( '1=1' );
-		$params = array();
+		$table         = PGD_Biz_DB::businesses_table();
+		$biz_ind_table = PGD_Biz_DB::business_industries_table();
+		$where         = array( '1=1' );
+		$params        = array();
 
 		if ( ! empty( $args['industry_id'] ) ) {
-			$where[]  = 'industry_id = %d';
-			$params[] = absint( $args['industry_id'] );
+			$ind_id   = absint( $args['industry_id'] );
+			$where[]  = "(b.industry_id = %d OR EXISTS (SELECT 1 FROM {$biz_ind_table} bi WHERE bi.business_id = b.id AND bi.industry_id = %d))";
+			$params[] = $ind_id;
+			$params[] = $ind_id;
 		}
 		if ( ! empty( $args['only_active'] ) ) {
-			$where[] = "status = 'active'";
+			$where[] = "b.status = 'active'";
 		}
 		if ( ! empty( $args['search'] ) ) {
 			$like     = '%' . $wpdb->esc_like( sanitize_text_field( $args['search'] ) ) . '%';
-			$where[]  = '(name LIKE %s OR owner_name LIKE %s OR address LIKE %s)';
+			$where[]  = '(b.name LIKE %s OR b.owner_name LIKE %s OR b.address LIKE %s)';
 			$params[] = $like;
 			$params[] = $like;
 			$params[] = $like;
 		}
 
-		$sql = "SELECT * FROM {$table} WHERE " . implode( ' AND ', $where ) . ' ORDER BY id DESC';
+		$sql = "SELECT b.* FROM {$table} b WHERE " . implode( ' AND ', $where ) . ' ORDER BY b.id DESC';
 		if ( ! empty( $params ) ) {
 			$sql = $wpdb->prepare( $sql, $params );
 		}
 		$rows = $wpdb->get_results( $sql, ARRAY_A );
-		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+		return is_array( $rows ) ? self::format_rows_with_industries( $rows ) : array();
 	}
 
 	public static function get_by_id( $id ) {
 		global $wpdb;
 		$table = PGD_Biz_DB::businesses_table();
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ), ARRAY_A );
-		return $row ? self::format_row( $row ) : null;
+		if ( ! $row ) {
+			return null;
+		}
+		$list = self::format_rows_with_industries( array( $row ) );
+		return $list[0] ?? null;
+	}
+
+	private static function extract_industry_ids( array $data ) {
+		if ( isset( $data['industryIds'] ) && is_array( $data['industryIds'] ) ) {
+			return array_values( array_unique( array_filter( array_map( 'absint', $data['industryIds'] ) ) ) );
+		}
+		$single = absint( $data['industryId'] ?? 0 );
+		return $single > 0 ? array( $single ) : array();
+	}
+
+	private static function sync_business_industries( $business_id, array $industry_ids ) {
+		global $wpdb;
+		$business_id   = absint( $business_id );
+		$biz_ind_table = PGD_Biz_DB::business_industries_table();
+		$ind_table     = PGD_Biz_DB::industries_table();
+		$biz_table     = PGD_Biz_DB::businesses_table();
+
+		$wpdb->delete( $biz_ind_table, array( 'business_id' => $business_id ), array( '%d' ) );
+		foreach ( $industry_ids as $iid ) {
+			if ( $iid > 0 ) {
+				$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$biz_ind_table} (business_id, industry_id) VALUES (%d, %d)", $business_id, $iid ) );
+			}
+		}
+
+		if ( ! empty( $industry_ids ) ) {
+			$placeholders = implode( ',', array_fill( 0, count( $industry_ids ), '%d' ) );
+			$names        = $wpdb->get_col( $wpdb->prepare( "SELECT name FROM {$ind_table} WHERE id IN ({$placeholders}) ORDER BY sort_order ASC, id ASC", $industry_ids ) );
+			$wpdb->update(
+				$biz_table,
+				array(
+					'industry_id'   => (int) $industry_ids[0],
+					'industry_name' => is_array( $names ) ? implode( ', ', $names ) : '',
+				),
+				array( 'id' => $business_id )
+			);
+		}
+	}
+
+	private static function format_rows_with_industries( array $rows ) {
+		global $wpdb;
+		if ( empty( $rows ) ) {
+			return array();
+		}
+		$biz_ids       = array_map( function ( $r ) { return (int) $r['id']; }, $rows );
+		$biz_ind_table = PGD_Biz_DB::business_industries_table();
+		$ind_table     = PGD_Biz_DB::industries_table();
+		$by_biz        = array();
+
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $biz_ind_table ) ) === $biz_ind_table ) {
+			$placeholders = implode( ',', array_fill( 0, count( $biz_ids ), '%d' ) );
+			$links        = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT bi.business_id, i.id, i.slug, i.name, i.color
+					 FROM {$biz_ind_table} bi
+					 INNER JOIN {$ind_table} i ON i.id = bi.industry_id
+					 WHERE bi.business_id IN ({$placeholders})
+					 ORDER BY i.sort_order ASC, i.id ASC",
+					$biz_ids
+				),
+				ARRAY_A
+			);
+			if ( is_array( $links ) ) {
+				foreach ( $links as $l ) {
+					$bid = (int) $l['business_id'];
+					if ( ! isset( $by_biz[ $bid ] ) ) {
+						$by_biz[ $bid ] = array();
+					}
+					$by_biz[ $bid ][] = array(
+						'id'    => (int) $l['id'],
+						'slug'  => $l['slug'],
+						'name'  => $l['name'],
+						'color' => $l['color'],
+					);
+				}
+			}
+		}
+
+		return array_map(
+			function ( $row ) use ( $by_biz ) {
+				$item       = self::format_row( $row );
+				$industries = $by_biz[ $item['id'] ] ?? array();
+				if ( ! empty( $industries ) ) {
+					$item['industries']   = $industries;
+					$item['industryIds']  = array_map( function ( $x ) { return $x['id']; }, $industries );
+					$item['industryId']   = $item['industryIds'][0];
+					$item['industryName'] = implode( ', ', array_map( function ( $x ) { return $x['name']; }, $industries ) );
+				} else {
+					$item['industries']  = array();
+					$item['industryIds'] = $item['industryId'] > 0 ? array( $item['industryId'] ) : array();
+				}
+				return $item;
+			},
+			$rows
+		);
 	}
 
 	public static function create( array $data ) {
@@ -168,7 +291,16 @@ class PGD_Business_Repo {
 			$clean['slug'] .= '-' . wp_rand( 100, 999 );
 		}
 		$wpdb->insert( $table, $clean );
-		return self::get_by_id( (int) $wpdb->insert_id );
+		$new_id       = (int) $wpdb->insert_id;
+		$industry_ids = self::extract_industry_ids( $data );
+		if ( $new_id > 0 && ! empty( $industry_ids ) ) {
+			self::sync_business_industries( $new_id, $industry_ids );
+		}
+		$created = self::get_by_id( $new_id );
+		if ( $created ) {
+			self::sync_to_places( $created );
+		}
+		return $created;
 	}
 
 	public static function update( $id, array $data ) {
@@ -183,7 +315,14 @@ class PGD_Business_Repo {
 		}
 		unset( $clean['slug'] );
 		$wpdb->update( PGD_Biz_DB::businesses_table(), $clean, array( 'id' => $id ) );
-		return self::get_by_id( $id );
+		if ( isset( $data['industryIds'] ) || isset( $data['industryId'] ) ) {
+			self::sync_business_industries( $id, self::extract_industry_ids( $data ) );
+		}
+		$updated = self::get_by_id( $id );
+		if ( $updated ) {
+			self::sync_to_places( $updated );
+		}
+		return $updated;
 	}
 
 	public static function update_location( $id, $lng, $lat, $address = null ) {
@@ -200,13 +339,54 @@ class PGD_Business_Repo {
 			$update['address'] = sanitize_text_field( $address );
 		}
 		$wpdb->update( PGD_Biz_DB::businesses_table(), $update, array( 'id' => $id ) );
-		return self::get_by_id( $id );
+		$updated = self::get_by_id( $id );
+		if ( $updated ) {
+			self::sync_to_places( $updated );
+		}
+		return $updated;
 	}
 
 	public static function delete( $id ) {
 		global $wpdb;
-		$wpdb->delete( PGD_Biz_DB::businesses_table(), array( 'id' => absint( $id ) ), array( '%d' ) );
+		$id  = absint( $id );
+		$cur = self::get_by_id( $id );
+		$wpdb->delete( PGD_Biz_DB::businesses_table(), array( 'id' => $id ), array( '%d' ) );
+		$wpdb->delete( PGD_Biz_DB::business_industries_table(), array( 'business_id' => $id ), array( '%d' ) );
+		if ( $cur && ! empty( $cur['slug'] ) ) {
+			$places_table = $wpdb->prefix . 'pgd_places';
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $places_table ) ) === $places_table ) {
+				$wpdb->delete( $places_table, array( 'slug' => $cur['slug'], 'category' => 'business' ) );
+			}
+		}
 		return true;
+	}
+
+	private static function sync_to_places( array $biz ) {
+		global $wpdb;
+		$places_table = $wpdb->prefix . 'pgd_places';
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $places_table ) ) !== $places_table ) {
+			return;
+		}
+		$payload = array(
+			'slug'            => $biz['slug'],
+			'title'           => $biz['name'],
+			'category'        => 'business',
+			'category_label'  => $biz['industryName'] ?: 'Doanh nghiệp & KCN',
+			'address'         => $biz['address'] ?? '',
+			'hamlet_name'     => $biz['hamletName'] ?? '',
+			'lng'             => (float) $biz['lng'],
+			'lat'             => (float) $biz['lat'],
+			'hero_image'      => $biz['heroImage'] ?? '',
+			'phone'           => $biz['phone'] ?? '',
+			'description'     => $biz['description'] ?? '',
+			'approval_status' => ( 'active' === ( $biz['status'] ?? 'active' ) ) ? 'approved' : 'pending',
+		);
+		$existing_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$places_table} WHERE slug = %s", $biz['slug'] ) );
+		if ( $existing_id ) {
+			$wpdb->update( $places_table, $payload, array( 'id' => (int) $existing_id ) );
+		} else {
+			$wpdb->insert( $places_table, $payload );
+		}
 	}
 
 	private static function sanitize( array $data ) {
@@ -272,12 +452,45 @@ class PGD_Business_Repo {
 
 	public static function seed_defaults_if_empty() {
 		global $wpdb;
-		if ( get_option( 'pgd_businesses_seeded' ) ) {
+		if ( get_option( 'pgd_businesses_seeded_v4' ) ) {
 			return;
 		}
-		$table = PGD_Biz_DB::businesses_table();
+		$table     = PGD_Biz_DB::businesses_table();
+		$json_file = PGD_BIZ_DIR . 'assets/data/phu-giao-businesses.json';
+		if ( file_exists( $json_file ) ) {
+			$items = json_decode( (string) file_get_contents( $json_file ), true );
+			if ( is_array( $items ) && ! empty( $items ) ) {
+				$valid_slugs = array();
+				foreach ( $items as $item ) {
+					$s = sanitize_title( $item['slug'] ?? ( $item['name'] ?? '' ) );
+					if ( '' !== $s ) {
+						$valid_slugs[] = $s;
+					}
+				}
+				if ( ! empty( $valid_slugs ) ) {
+					$placeholders = implode( ',', array_fill( 0, count( $valid_slugs ), '%s' ) );
+					$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE slug NOT IN ({$placeholders})", $valid_slugs ) );
+				}
+				$existing_slugs = $wpdb->get_col( "SELECT slug FROM {$table}" );
+				$existing_map   = is_array( $existing_slugs ) ? array_flip( $existing_slugs ) : array();
+				foreach ( $items as $item ) {
+					$slug = sanitize_title( $item['slug'] ?? ( $item['name'] ?? '' ) );
+					if ( '' === $slug || isset( $existing_map[ $slug ] ) ) {
+						continue;
+					}
+					self::create( $item );
+					$existing_map[ $slug ] = true;
+				}
+				update_option( 'pgd_businesses_seeded_v4', 1 );
+				update_option( 'pgd_businesses_seeded_v3', 1 );
+				update_option( 'pgd_businesses_seeded_v2', 1 );
+				update_option( 'pgd_businesses_seeded', 1 );
+				return;
+			}
+		}
+
 		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0 ) {
-			update_option( 'pgd_businesses_seeded', 1 );
+			update_option( 'pgd_businesses_seeded_v4', 1 );
 			return;
 		}
 		$defaults = array(
@@ -288,6 +501,7 @@ class PGD_Business_Repo {
 		foreach ( $defaults as $item ) {
 			self::create( $item );
 		}
+		update_option( 'pgd_businesses_seeded_v2', 1 );
 		update_option( 'pgd_businesses_seeded', 1 );
 	}
 }

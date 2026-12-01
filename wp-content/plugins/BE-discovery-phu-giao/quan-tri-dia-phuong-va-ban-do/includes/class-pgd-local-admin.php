@@ -298,10 +298,11 @@ class PGD_Local_Admin {
 				<thead>
 					<tr>
 						<th class="manage-column" style="width:70px;">Thứ tự</th>
-						<th class="manage-column column-primary">Nhóm địa điểm</th>
-						<th class="manage-column" style="width:120px;">Mã lớp</th>
-						<th class="manage-column" style="width:100px;">Màu sắc</th>
-						<th class="manage-column" style="width:110px;">Hiển thị</th>
+						<th class="manage-column column-primary" style="width:240px;">Tên nhóm địa điểm</th>
+						<th class="manage-column">Mô tả ngắn</th>
+						<th class="manage-column" style="width:110px;">Mã lớp</th>
+						<th class="manage-column" style="width:90px;">Màu sắc</th>
+						<th class="manage-column" style="width:90px;">Hiển thị</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-layers-tbody"></tbody>
@@ -335,14 +336,14 @@ class PGD_Local_Admin {
 						</tr>
 						<tr>
 							<th scope="row"><label for="pgd-import-raw">Hoặc dán nội dung GeoJSON / CSV</label></th>
-							<td><textarea id="pgd-import-raw" class="large-text code" rows="8" placeholder="Dán GeoJSON FeatureCollection hoặc CSV (title,category,address,hamletName,lng,lat)..."></textarea></td>
+							<td><textarea id="pgd-import-raw" class="large-text code" rows="8" placeholder="Ví dụ nhập dữ liệu từ Excel / CSV (mỗi dòng 1 địa điểm):&#10;Mã định danh,Tên địa điểm,Mã nhóm,Tên nhóm,Nhãn nổi bật,Địa chỉ,Mã ấp,Tên ấp/thôn,Kinh độ,Vĩ độ,Ảnh đại diện,Đánh giá,Số lượt đánh giá,Giờ mở cửa,Số điện thoại,Mô tả,Nổi bật&#10;thpt-phuoc-vinh,&quot;Trường THPT Phước Vĩnh&quot;,school,&quot;Trường học&quot;,&quot;Chuẩn Quốc Gia Mức Độ II&quot;,&quot;Đường Trần Quang Diệu, Ấp 5, Xã Phú Giáo&quot;,ap-5,&quot;Ấp 5&quot;,106.793477,11.287678,/images/schools/cong-truong.jpg,4.8,142,&quot;07:00 - 17:30&quot;,&quot;0274 367 2235&quot;,&quot;Mô tả cơ sở&quot;,1&#10;&#10;Hoặc dán nội dung tệp bản đồ GeoJSON / JSON tại đây..."></textarea></td>
 						</tr>
 						<tr>
 							<th scope="row">Trạng thái sau khi nhập</th>
 							<td>
 								<select id="pgd-import-status">
-									<option value="pending">Chờ kiểm duyệt (pending)</option>
-									<option value="approved">Công khai ngay (approved)</option>
+									<option value="pending">Chờ kiểm duyệt</option>
+									<option value="approved">Công khai ngay</option>
 								</select>
 							</td>
 						</tr>

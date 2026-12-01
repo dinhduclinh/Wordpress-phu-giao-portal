@@ -103,10 +103,16 @@ class PGD_Biz_Admin {
 							<tbody>
 								<tr><th><label for="pgd-bz-name">Tên doanh nghiệp *</label></th><td><input type="text" id="pgd-bz-name" class="regular-text" required /></td></tr>
 								<tr>
-									<th><label for="pgd-bz-industry">Ngành nghề</label></th>
+									<th><label>Ngành nghề phụ trách</label></th>
 									<td>
-										<select id="pgd-bz-industry"></select>
-										<select id="pgd-bz-status" style="margin-left:8px;">
+										<div id="pgd-bz-industries-box" style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border:1px solid #dcdcde;border-radius:4px;background:#fff;max-height:130px;overflow-y:auto;"></div>
+										<p class="description">Chọn một hoặc nhiều ngành nghề mà doanh nghiệp phụ trách (cấu hình trong mục Ngành nghề).</p>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-bz-status">Trạng thái</label></th>
+									<td>
+										<select id="pgd-bz-status">
 											<option value="active">Hoạt động</option>
 											<option value="inactive">Tạm ngưng</option>
 										</select>
@@ -154,8 +160,9 @@ class PGD_Biz_Admin {
 					<tr>
 						<th class="manage-column column-primary">Tên ngành nghề</th>
 						<th class="manage-column">Mô tả lĩnh vực</th>
-						<th class="manage-column" style="width:100px;">Màu sắc</th>
-						<th class="manage-column" style="width:110px;">Trạng thái</th>
+						<th class="manage-column" style="width:90px;">Màu sắc</th>
+						<th class="manage-column" style="width:120px;">Số doanh nghiệp</th>
+						<th class="manage-column" style="width:100px;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-ind-tbody"></tbody>

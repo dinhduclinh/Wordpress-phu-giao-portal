@@ -1,0 +1,14 @@
+.pgd-modal { position: fixed; inset: 0; z-index: 100100; display: flex; align-items: center; justify-content: center; }
+.pgd-modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); }
+.pgd-modal-dialog { position: relative; z-index: 1; background: #fff; width: 92%; max-width: 720px; max-height: 90vh; overflow-y: auto; border-radius: 4px; box-shadow: 0 5px 25px rgba(0, 0, 0, .3); }
+.pgd-modal-wide { max-width: 860px; }
+.pgd-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #dcdcde; background: #f6f7f7; }
+.pgd-modal-header h2 { margin: 0; font-size: 16px; }
+.pgd-modal-close { background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; color: #50575e; }
+.pgd-modal-body { padding: 16px 20px; }
+.pgd-modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; border-top: 1px solid #dcdcde; margin-top: 12px; }
+.pgd-flex-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pgd-att-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+.pgd-att-row input { flex: 1; }
+.pgd-badge-urgent { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #d63638; color: #fff; font-size: 11px; font-weight: 600; }
+.pgd-badge-normal { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #2271b1; color: #fff; font-size: 11px; font-weight: 600; }

@@ -240,16 +240,16 @@ class PGD_Map_Layer_Repo {
 
 	public static function defaults() {
 		return array(
-			array( 'key' => 'admin', 'label' => 'Hành chính', 'color' => '#2563eb', 'isVisible' => true, 'sortOrder' => 1 ),
-			array( 'key' => 'school', 'label' => 'Trường học', 'color' => '#0284c7', 'isVisible' => true, 'sortOrder' => 2 ),
-			array( 'key' => 'medical', 'label' => 'Y tế', 'color' => '#dc2626', 'isVisible' => true, 'sortOrder' => 3 ),
-			array( 'key' => 'culture', 'label' => 'Văn hóa & Di tích', 'color' => '#b45309', 'isVisible' => true, 'sortOrder' => 4 ),
-			array( 'key' => 'nature', 'label' => 'Du lịch sinh thái', 'color' => '#059669', 'isVisible' => true, 'sortOrder' => 5 ),
-			array( 'key' => 'business', 'label' => 'Doanh nghiệp & KCN', 'color' => '#475569', 'isVisible' => true, 'sortOrder' => 6 ),
-			array( 'key' => 'market', 'label' => 'Chợ & Thương mại', 'color' => '#d97706', 'isVisible' => true, 'sortOrder' => 7 ),
-			array( 'key' => 'ocop', 'label' => 'Nông sản & OCOP', 'color' => '#16a34a', 'isVisible' => true, 'sortOrder' => 8 ),
-			array( 'key' => 'food', 'label' => 'Ẩm thực', 'color' => '#ea580c', 'isVisible' => true, 'sortOrder' => 9 ),
-			array( 'key' => 'stay', 'label' => 'Lưu trú', 'color' => '#7c3aed', 'isVisible' => true, 'sortOrder' => 10 ),
+			array( 'key' => 'admin', 'label' => 'Địa danh hành chính', 'description' => 'Trụ sở UBND, Công an, BCH Quân sự & Hành chính công', 'color' => '#2563eb', 'isVisible' => true, 'sortOrder' => 1 ),
+			array( 'key' => 'school', 'label' => 'Trường học', 'description' => 'Mầm non, Tiểu học, THCS & THPT', 'color' => '#0284c7', 'isVisible' => true, 'sortOrder' => 2 ),
+			array( 'key' => 'medical', 'label' => 'Y tế', 'description' => 'Trung tâm y tế, trạm y tế & phòng khám', 'color' => '#dc2626', 'isVisible' => true, 'sortOrder' => 3 ),
+			array( 'key' => 'culture', 'label' => 'Văn hóa & Di tích', 'description' => 'Di tích lịch sử & Thiết chế văn hóa', 'color' => '#b45309', 'isVisible' => true, 'sortOrder' => 4 ),
+			array( 'key' => 'nature', 'label' => 'Du lịch sinh thái', 'description' => 'Khu du lịch sinh thái & Cảnh quan thiên nhiên', 'color' => '#059669', 'isVisible' => true, 'sortOrder' => 5 ),
+			array( 'key' => 'business', 'label' => 'Doanh nghiệp & KCN', 'description' => 'Doanh nghiệp, siêu thị & nông nghiệp CNC', 'color' => '#475569', 'isVisible' => true, 'sortOrder' => 6 ),
+			array( 'key' => 'market', 'label' => 'Chợ & Thương mại', 'description' => 'Chợ dân sinh & Trung tâm thương mại', 'color' => '#d97706', 'isVisible' => true, 'sortOrder' => 7 ),
+			array( 'key' => 'ocop', 'label' => 'Nông sản & OCOP', 'description' => 'Nông sản sạch & Sản phẩm OCOP', 'color' => '#16a34a', 'isVisible' => true, 'sortOrder' => 8 ),
+			array( 'key' => 'food', 'label' => 'Ẩm thực', 'description' => 'Địa điểm ăn uống & Cafe', 'color' => '#ea580c', 'isVisible' => true, 'sortOrder' => 9 ),
+			array( 'key' => 'stay', 'label' => 'Lưu trú', 'description' => 'Khách sạn, nhà nghỉ & Homestay', 'color' => '#7c3aed', 'isVisible' => true, 'sortOrder' => 10 ),
 		);
 	}
 
@@ -258,6 +258,17 @@ class PGD_Map_Layer_Repo {
 		if ( ! is_array( $saved ) || empty( $saved ) ) {
 			return self::defaults();
 		}
+		$defaults_by_key = array();
+		foreach ( self::defaults() as $def ) {
+			$defaults_by_key[ $def['key'] ] = $def;
+		}
+		foreach ( $saved as &$item ) {
+			$k = $item['key'] ?? '';
+			if ( isset( $defaults_by_key[ $k ] ) && empty( $item['description'] ) ) {
+				$item['description'] = $defaults_by_key[ $k ]['description'];
+			}
+		}
+		unset( $item );
 		usort(
 			$saved,
 			function ( $a, $b ) {
@@ -283,11 +294,12 @@ class PGD_Map_Layer_Repo {
 				continue;
 			}
 			$clean[] = array(
-				'key'       => $key,
-				'label'     => sanitize_text_field( $item['label'] ?? $defaults_by_key[ $key ]['label'] ),
-				'color'     => sanitize_hex_color( $item['color'] ?? $defaults_by_key[ $key ]['color'] ) ?: $defaults_by_key[ $key ]['color'],
-				'isVisible' => filter_var( $item['isVisible'] ?? true, FILTER_VALIDATE_BOOLEAN ),
-				'sortOrder' => $order++,
+				'key'         => $key,
+				'label'       => sanitize_text_field( $item['label'] ?? $defaults_by_key[ $key ]['label'] ),
+				'description' => sanitize_text_field( $item['description'] ?? $defaults_by_key[ $key ]['description'] ),
+				'color'       => sanitize_hex_color( $item['color'] ?? $defaults_by_key[ $key ]['color'] ) ?: $defaults_by_key[ $key ]['color'],
+				'isVisible'   => filter_var( $item['isVisible'] ?? true, FILTER_VALIDATE_BOOLEAN ),
+				'sortOrder'   => $order++,
 			);
 		}
 		update_option( self::OPTION_KEY, $clean ?: self::defaults() );
@@ -380,13 +392,18 @@ class PGD_Place_Repo {
 			$clean['slug'] = $slug . '-' . wp_rand( 100, 999 );
 		}
 		$wpdb->insert( $table, $clean );
-		return self::get_by_id( (int) $wpdb->insert_id );
+		$created = self::get_by_id( (int) $wpdb->insert_id );
+		if ( $created ) {
+			self::sync_to_businesses( $created );
+		}
+		return $created;
 	}
 
 	public static function update( $id, array $data ) {
 		global $wpdb;
-		$id = absint( $id );
-		if ( ! self::get_by_id( $id ) ) {
+		$id      = absint( $id );
+		$current = self::get_by_id( $id );
+		if ( ! $current ) {
 			return new WP_Error( 'pgd_not_found', 'Không tìm thấy địa điểm.', array( 'status' => 404 ) );
 		}
 		$clean = self::sanitize( $data );
@@ -395,7 +412,11 @@ class PGD_Place_Repo {
 		}
 		unset( $clean['slug'] );
 		$wpdb->update( PGD_Local_DB::places_table(), $clean, array( 'id' => $id ) );
-		return self::get_by_id( $id );
+		$updated = self::get_by_id( $id );
+		if ( $updated ) {
+			self::sync_to_businesses( $updated, $current['category'] ?? '' );
+		}
+		return $updated;
 	}
 
 	public static function update_coords( $id, $lng, $lat ) {
@@ -412,7 +433,11 @@ class PGD_Place_Repo {
 			),
 			array( 'id' => $id )
 		);
-		return self::get_by_id( $id );
+		$updated = self::get_by_id( $id );
+		if ( $updated ) {
+			self::sync_to_businesses( $updated );
+		}
+		return $updated;
 	}
 
 	public static function moderate( $id, $status, $note = '' ) {
@@ -431,13 +456,57 @@ class PGD_Place_Repo {
 			),
 			array( 'id' => $id )
 		);
-		return self::get_by_id( $id );
+		$updated = self::get_by_id( $id );
+		if ( $updated ) {
+			self::sync_to_businesses( $updated );
+		}
+		return $updated;
 	}
 
 	public static function delete( $id ) {
 		global $wpdb;
+		$cur = self::get_by_id( $id );
 		$wpdb->delete( PGD_Local_DB::places_table(), array( 'id' => absint( $id ) ), array( '%d' ) );
+		if ( $cur && 'business' === ( $cur['category'] ?? '' ) && ! empty( $cur['slug'] ) ) {
+			$biz_table = $wpdb->prefix . 'pgd_businesses';
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $biz_table ) ) === $biz_table ) {
+				$wpdb->delete( $biz_table, array( 'slug' => $cur['slug'] ) );
+			}
+		}
 		return true;
+	}
+
+	private static function sync_to_businesses( array $place, $prev_category = '' ) {
+		global $wpdb;
+		$biz_table = $wpdb->prefix . 'pgd_businesses';
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $biz_table ) ) !== $biz_table ) {
+			return;
+		}
+		if ( 'business' !== ( $place['category'] ?? '' ) ) {
+			if ( 'business' === $prev_category && ! empty( $place['slug'] ) ) {
+				$wpdb->delete( $biz_table, array( 'slug' => $place['slug'] ) );
+			}
+			return;
+		}
+		$payload = array(
+			'slug'          => $place['slug'],
+			'name'          => $place['title'],
+			'industry_name' => $place['categoryLabel'] ?: 'Doanh nghiệp & KCN',
+			'phone'         => $place['phone'] ?? '',
+			'address'       => $place['address'] ?? '',
+			'hamlet_name'   => $place['hamletName'] ?? '',
+			'lng'           => (float) $place['lng'],
+			'lat'           => (float) $place['lat'],
+			'hero_image'    => $place['heroImage'] ?? '',
+			'description'   => $place['description'] ?? '',
+			'status'        => ( 'approved' === ( $place['approvalStatus'] ?? 'approved' ) ) ? 'active' : 'inactive',
+		);
+		$existing_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$biz_table} WHERE slug = %s", $place['slug'] ) );
+		if ( $existing_id ) {
+			$wpdb->update( $biz_table, $payload, array( 'id' => (int) $existing_id ) );
+		} else {
+			$wpdb->insert( $biz_table, $payload );
+		}
 	}
 
 	/**
@@ -535,7 +604,7 @@ class PGD_Place_Repo {
 
 	public static function seed_defaults_if_empty() {
 		global $wpdb;
-		if ( get_option( 'pgd_places_seeded_v3' ) ) {
+		if ( get_option( 'pgd_places_seeded_v4' ) ) {
 			return;
 		}
 		$table     = PGD_Local_DB::places_table();
@@ -543,6 +612,20 @@ class PGD_Place_Repo {
 		if ( file_exists( $json_file ) ) {
 			$items = json_decode( (string) file_get_contents( $json_file ), true );
 			if ( is_array( $items ) && ! empty( $items ) ) {
+				$valid_biz_slugs = array();
+				foreach ( $items as $it ) {
+					if ( 'business' === ( $it['category'] ?? '' ) ) {
+						$s = sanitize_title( $it['slug'] ?? ( $it['title'] ?? '' ) );
+						if ( '' !== $s ) {
+							$valid_biz_slugs[] = $s;
+						}
+					}
+				}
+				if ( ! empty( $valid_biz_slugs ) ) {
+					$placeholders = implode( ',', array_fill( 0, count( $valid_biz_slugs ), '%s' ) );
+					$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE category = 'business' AND slug NOT IN ({$placeholders})", $valid_biz_slugs ) );
+				}
+
 				$existing_slugs = $wpdb->get_col( "SELECT slug FROM {$table}" );
 				$existing_map   = is_array( $existing_slugs ) ? array_flip( $existing_slugs ) : array();
 				foreach ( $items as $item ) {
@@ -553,6 +636,7 @@ class PGD_Place_Repo {
 					self::create( $item );
 					$existing_map[ $slug ] = true;
 				}
+				update_option( 'pgd_places_seeded_v4', 1 );
 				update_option( 'pgd_places_seeded_v3', 1 );
 				update_option( 'pgd_places_seeded', 1 );
 				return;
@@ -560,7 +644,7 @@ class PGD_Place_Repo {
 		}
 
 		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0 ) {
-			update_option( 'pgd_places_seeded_v3', 1 );
+			update_option( 'pgd_places_seeded_v4', 1 );
 			return;
 		}
 		$defaults = array(

@@ -28,6 +28,25 @@
 		return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	}
 
+	function normText(s) {
+		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+	}
+
+	function attachRowSearch(tbodySel) {
+		const $tbody = $(tbodySel);
+		const $table = $tbody.closest('table');
+		if (!$table.prev('.pgd-search-nav').length) {
+			const $bar = $('<div class="tablenav top pgd-search-nav" style="margin:8px 0;"><p class="search-box" style="float:right;margin:0;"><input type="search" class="pgd-table-search" placeholder="Tìm kiếm trong bảng..." style="width:260px;" /></p><br class="clear"></div>');
+			$table.before($bar);
+			$bar.on('input search', '.pgd-table-search', function () {
+				const q = normText($(this).val().trim());
+				$tbody.find('tr').each(function () {
+					$(this).toggle(!q || normText($(this).text()).includes(q));
+				});
+			});
+		}
+	}
+
 	/* ── UC 3: Overview ── */
 	function addIndicatorRow(label = '', value = '', $target = $('#pgd-ov-indicators')) {
 		$target.append(`
@@ -120,6 +139,7 @@
 				</tr>
 			`).join('');
 			$('#pgd-home-sections-tbody').html(rows).sortable({ handle: '.pgd-drag-handle', axis: 'y' });
+			attachRowSearch('#pgd-home-sections-tbody');
 		});
 
 		$('#pgd-save-sections-btn').on('click', function (e) {
@@ -163,6 +183,7 @@
 					api('/links/reorder', 'POST', { ids }).done(() => { showNotice('Đã lưu thứ tự liên kết.'); loadLinks(); });
 				},
 			});
+			attachRowSearch('#pgd-links-tbody');
 		});
 	}
 	if ($('#pgd-links-tbody').length) {

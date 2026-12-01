@@ -17,6 +17,25 @@
 		market: 'Banner Sản phẩm',
 	};
 
+	function normText(s) {
+		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+	}
+
+	function attachRowSearch(tbodySel) {
+		const $tbody = $(tbodySel);
+		const $table = $tbody.closest('table');
+		if (!$table.prev('.pgd-search-nav').length) {
+			const $bar = $('<div class="tablenav top pgd-search-nav" style="margin:8px 0;"><p class="search-box" style="float:right;margin:0;"><input type="search" class="pgd-table-search" placeholder="Tìm kiếm trong bảng..." style="width:260px;" /></p><br class="clear"></div>');
+			$table.before($bar);
+			$bar.on('input search', '.pgd-table-search', function () {
+				const q = normText($(this).val().trim());
+				$tbody.find('tr').each(function () {
+					$(this).toggle(!q || normText($(this).text()).includes(q));
+				});
+			});
+		}
+	}
+
 	function showNotice(message, type = 'success') {
 		const $notice = $('#pgd-notice');
 		$notice
@@ -121,6 +140,7 @@
 
 		$tbody.html(rowsHtml);
 		initSortable();
+		attachRowSearch('#pgd-banner-tbody');
 	}
 
 	function initSortable() {

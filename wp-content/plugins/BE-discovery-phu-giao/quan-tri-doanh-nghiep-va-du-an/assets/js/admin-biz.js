@@ -25,14 +25,40 @@
 		return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	}
 
+	function normText(s) {
+		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+	}
+
+	function matchItemQuery(item, qNorm) {
+		if (!qNorm) return true;
+		return Object.values(item).some((v) => {
+			if (v === null || v === undefined || typeof v === 'object') return false;
+			return normText(v).includes(qNorm);
+		});
+	}
+
 	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 20) {
 		const $tbody = $(tbodySel);
 		const $table = $tbody.closest('table');
-		const total = items.length;
+		let $searchNav = $table.prev('.pgd-search-nav');
+		if (!$searchNav.length) {
+			$searchNav = $('<div class="tablenav top pgd-search-nav" style="margin:8px 0;"><p class="search-box" style="float:right;margin:0;"><input type="search" class="pgd-table-search" placeholder="Tìm kiếm trong bảng..." style="width:260px;" /></p><br class="clear"></div>');
+			$table.before($searchNav);
+		}
+		state.items = items;
+		$searchNav.off('input search', '.pgd-table-search').on('input search', '.pgd-table-search', function () {
+			state.query = $(this).val() || '';
+			state.page = 1;
+			paginateTable(tbodySel, state.items, renderRow, emptyHtml, state, perPage);
+		});
+
+		const qNorm = normText((state.query || '').trim());
+		const filtered = qNorm ? items.filter((it) => matchItemQuery(it, qNorm)) : items;
+		const total = filtered.length;
 		const totalPages = Math.max(1, Math.ceil(total / perPage));
 		state.page = Math.min(Math.max(1, state.page || 1), totalPages);
 		const start = (state.page - 1) * perPage;
-		const slice = items.slice(start, start + perPage);
+		const slice = filtered.slice(start, start + perPage);
 		$tbody.html(slice.length ? slice.map(renderRow).join('') : emptyHtml);
 
 		let $nav = $table.next('.pgd-tablenav-pag');
@@ -56,7 +82,7 @@
 			const next = Number($(this).data('p'));
 			if (!next || next === state.page) return;
 			state.page = next;
-			paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage);
+			paginateTable(tbodySel, state.items, renderRow, emptyHtml, state, perPage);
 		});
 	}
 
@@ -64,10 +90,21 @@
 	let bizCache = [];
 	function loadIndustriesSelect() {
 		return api('/industries?include_all=1').done((res) => {
-			const opts = '<option value="0">-- Chọn ngành nghề --</option>' +
-				(res.data || []).map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join('');
-			$('#pgd-bz-industry').html(opts);
+			const html = (res.data || []).map((i) => `
+				<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+					<input type="checkbox" class="pgd-bz-ind-cb" value="${i.id}" />
+					<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${esc(i.color)};"></span>
+					<span>${esc(i.name)}</span>
+				</label>
+			`).join('');
+			$('#pgd-bz-industries-box').html(html || '<span class="description">Chưa có ngành nghề nào.</span>');
 		});
+	}
+	function renderIndustryBadges(b) {
+		if (Array.isArray(b.industries) && b.industries.length) {
+			return b.industries.map((ind) => `<span style="display:inline-block;padding:2px 7px;margin:2px 4px 2px 0;border-radius:3px;font-size:11px;font-weight:600;color:#fff;background:${esc(ind.color || '#475569')};">${esc(ind.name)}</span>`).join('');
+		}
+		return esc(b.industryName || '-');
 	}
 	const bizPageState = { page: 1 };
 	function loadBusinesses() {
@@ -82,7 +119,7 @@
 							<span class="trash"><a href="#" class="submitdelete pgd-bz-del" data-id="${b.id}">Xóa</a></span>
 						</div>
 					</td>
-					<td>${esc(b.industryName || '-')}</td>
+					<td>${renderIndustryBadges(b)}</td>
 					<td>${esc(b.ownerName || '-')}${b.phone ? `<div class="description">${esc(b.phone)}</div>` : ''}</td>
 					<td>${esc(b.hamletName || '-')}</td>
 					<td>${b.status === 'active' ? 'Hoạt động' : 'Tạm ngưng'}</td>
@@ -93,7 +130,7 @@
 	if ($('#pgd-biz-tbody').length) {
 		loadIndustriesSelect();
 		loadBusinesses();
-		$('#pgd-add-biz-btn').on('click', (e) => { e.preventDefault(); $('#pgd-biz-form')[0].reset(); $('#pgd-bz-id').val(''); $('#pgd-biz-modal-title').text('Thêm doanh nghiệp'); $('#pgd-biz-modal').fadeIn(120); });
+		$('#pgd-add-biz-btn').on('click', (e) => { e.preventDefault(); $('#pgd-biz-form')[0].reset(); $('.pgd-bz-ind-cb').prop('checked', false); $('#pgd-bz-id').val(''); $('#pgd-biz-modal-title').text('Thêm doanh nghiệp'); $('#pgd-biz-modal').fadeIn(120); });
 		$(document).on('click', '.pgd-biz-close, #pgd-biz-modal .pgd-modal-backdrop', () => $('#pgd-biz-modal').fadeOut(120));
 		$('#pgd-bz-upload').on('click', () => {
 			const frame = wp.media({ title: 'Chọn ảnh doanh nghiệp', library: { type: 'image' }, multiple: false });
@@ -107,7 +144,10 @@
 			$('#pgd-bz-id').val(b.id);
 			$('#pgd-biz-modal-title').text(`Chỉnh sửa ${b.name}`);
 			$('#pgd-bz-name').val(b.name);
-			$('#pgd-bz-industry').val(b.industryId || 0);
+			const ids = Array.isArray(b.industryIds) ? b.industryIds.map(Number) : (b.industryId ? [Number(b.industryId)] : []);
+			$('.pgd-bz-ind-cb').each(function () {
+				$(this).prop('checked', ids.includes(Number($(this).val())));
+			});
 			$('#pgd-bz-status').val(b.status || 'active');
 			$('#pgd-bz-owner').val(b.ownerName || '');
 			$('#pgd-bz-tax').val(b.taxCode || '');
@@ -128,10 +168,10 @@
 		$('#pgd-biz-form').on('submit', function (e) {
 			e.preventDefault();
 			const id = $('#pgd-bz-id').val();
+			const industryIds = $('.pgd-bz-ind-cb:checked').map((_, el) => Number($(el).val())).get();
 			api(id ? `/businesses/${id}` : '/businesses', id ? 'PUT' : 'POST', {
 				name: $('#pgd-bz-name').val().trim(),
-				industryId: Number($('#pgd-bz-industry').val() || 0),
-				industryName: $('#pgd-bz-industry option:selected').text().replace('-- Chọn ngành nghề --', ''),
+				industryIds,
 				status: $('#pgd-bz-status').val(),
 				ownerName: $('#pgd-bz-owner').val().trim(),
 				taxCode: $('#pgd-bz-tax').val().trim(),
@@ -164,9 +204,10 @@
 					</td>
 					<td>${esc(i.description || '-')}</td>
 					<td><span style="display:inline-block;width:18px;height:18px;border-radius:3px;background:${esc(i.color)};vertical-align:middle;"></span></td>
+					<td><strong>${i.businessCount ?? 0}</strong></td>
 					<td>${i.isActive ? 'Hiển thị' : 'Ẩn'}</td>
 				</tr>
-			`, '<tr><td colspan="4">Chưa có ngành nghề nào.</td></tr>', indPageState, 20);
+			`, '<tr><td colspan="5">Chưa có ngành nghề nào.</td></tr>', indPageState, 20);
 		});
 	}
 	if ($('#pgd-ind-tbody').length) {

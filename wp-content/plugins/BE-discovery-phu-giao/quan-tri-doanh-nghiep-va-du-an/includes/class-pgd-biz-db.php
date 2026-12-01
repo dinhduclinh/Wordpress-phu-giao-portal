@@ -17,6 +17,11 @@ class PGD_Biz_DB {
 		return $wpdb->prefix . 'pgd_businesses';
 	}
 
+	public static function business_industries_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_business_industries';
+	}
+
 	public static function projects_table() {
 		global $wpdb;
 		return $wpdb->prefix . 'pgd_projects';
@@ -29,6 +34,7 @@ class PGD_Biz_DB {
 		$charset_collate  = $wpdb->get_charset_collate();
 		$industries_table = self::industries_table();
 		$businesses_table = self::businesses_table();
+		$biz_ind_table    = self::business_industries_table();
 		$projects_table   = self::projects_table();
 
 		$sql_industries = "CREATE TABLE {$industries_table} (
@@ -92,9 +98,18 @@ class PGD_Biz_DB {
 			KEY idx_status (status)
 		) {$charset_collate};";
 
+		$sql_biz_industries = "CREATE TABLE {$biz_ind_table} (
+			business_id bigint(20) unsigned NOT NULL,
+			industry_id bigint(20) unsigned NOT NULL,
+			PRIMARY KEY  (business_id, industry_id),
+			KEY idx_industry (industry_id)
+		) {$charset_collate};";
+
 		dbDelta( $sql_industries );
 		dbDelta( $sql_businesses );
+		dbDelta( $sql_biz_industries );
 		dbDelta( $sql_projects );
+		$wpdb->query( "INSERT IGNORE INTO {$biz_ind_table} (business_id, industry_id) SELECT id, industry_id FROM {$businesses_table} WHERE industry_id > 0" );
 		update_option( 'pgd_biz_db_version', PGD_BIZ_DB_VERSION );
 	}
 

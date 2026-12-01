@@ -1,0 +1,141 @@
+<?php
+/**
+ * REST API endpoints for Group 4: Quản trị tin bài, thông báo, văn bản.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class PGD_Content_REST {
+
+	public function admin_check() {
+		return current_user_can( 'manage_options' );
+	}
+
+	public function register_routes() {
+		$ns = PGD_REST_NAMESPACE;
+
+		// UC 1, 2, 4: Tin bài, Thông báo, Văn bản
+		register_rest_route(
+			$ns,
+			'/articles',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$include_all = (bool) $r->get_param( 'include_all' ) && $this->admin_check();
+						$items       = PGD_Article_Repo::get_all(
+							array(
+								'content_type'    => $r->get_param( 'content_type' ) ?: 'all',
+								'category'        => $r->get_param( 'category' ) ?: 'all',
+								'workflow_status' => $r->get_param( 'workflow_status' ) ?: 'all',
+								'search'          => $r->get_param( 'search' ) ?: '',
+								'only_public'     => ! $include_all,
+							)
+						);
+						return rest_ensure_response( array( 'data' => $items ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Article_Repo::create( (array) $r->get_json_params() );
+						if ( is_wp_error( $res ) ) {
+							return $res;
+						}
+						return rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/articles/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Article_Repo::update( $r['id'], (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						PGD_Article_Repo::delete( $r['id'] );
+						return rest_ensure_response( array( 'deleted' => true ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		// UC 3: Quy trình kiểm duyệt
+		register_rest_route(
+			$ns,
+			'/articles/(?P<id>\d+)/workflow',
+			array(
+				'methods'             => 'PATCH,POST',
+				'callback'            => function ( WP_REST_Request $r ) {
+					$p   = (array) $r->get_json_params();
+					$res = PGD_Article_Repo::transition_workflow(
+						$r['id'],
+						$p['workflowStatus'] ?? 'pending',
+						$p['reviewNote'] ?? ''
+					);
+					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
+
+		// UC 4: Lập lịch xuất bản
+		register_rest_route(
+			$ns,
+			'/articles/(?P<id>\d+)/schedule',
+			array(
+				'methods'             => 'PATCH,POST',
+				'callback'            => function ( WP_REST_Request $r ) {
+					$p   = (array) $r->get_json_params();
+					$res = PGD_Article_Repo::update_schedule(
+						$r['id'],
+						$p['publishAt'] ?? '',
+						$p['unpublishAt'] ?? ''
+					);
+					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
+
+		// UC 5: Lịch sử chỉnh sửa
+		register_rest_route(
+			$ns,
+			'/article-revisions',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$article_id = absint( $r->get_param( 'article_id' ) ?: 0 );
+					return rest_ensure_response( array( 'data' => PGD_Article_Repo::get_revisions( $article_id ) ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/article-revisions/(?P<id>\d+)/restore',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$res = PGD_Article_Repo::restore_revision( $r['id'] );
+					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
+	}
+}

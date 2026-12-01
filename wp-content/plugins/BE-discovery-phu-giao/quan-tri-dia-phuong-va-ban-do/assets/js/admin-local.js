@@ -25,14 +25,56 @@
 		return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 	}
 
+	function normText(s) {
+		return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+	}
+
+	function matchItemQuery(item, qNorm) {
+		if (!qNorm) return true;
+		return Object.values(item).some((v) => {
+			if (v === null || v === undefined || typeof v === 'object') return false;
+			return normText(v).includes(qNorm);
+		});
+	}
+
+	function attachRowSearch(tbodySel) {
+		const $tbody = $(tbodySel);
+		const $table = $tbody.closest('table');
+		if (!$table.prev('.pgd-search-nav').length) {
+			const $bar = $('<div class="tablenav top pgd-search-nav" style="margin:8px 0;"><p class="search-box" style="float:right;margin:0;"><input type="search" class="pgd-table-search" placeholder="Tìm kiếm trong bảng..." style="width:260px;" /></p><br class="clear"></div>');
+			$table.before($bar);
+			$bar.on('input search', '.pgd-table-search', function () {
+				const q = normText($(this).val().trim());
+				$tbody.find('tr').each(function () {
+					const txt = normText($(this).text());
+					$(this).toggle(!q || txt.includes(q));
+				});
+			});
+		}
+	}
+
 	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 20) {
 		const $tbody = $(tbodySel);
 		const $table = $tbody.closest('table');
-		const total = items.length;
+		let $searchNav = $table.prev('.pgd-search-nav');
+		if (!$searchNav.length) {
+			$searchNav = $('<div class="tablenav top pgd-search-nav" style="margin:8px 0;"><p class="search-box" style="float:right;margin:0;"><input type="search" class="pgd-table-search" placeholder="Tìm kiếm trong bảng..." style="width:260px;" /></p><br class="clear"></div>');
+			$table.before($searchNav);
+		}
+		state.items = items;
+		$searchNav.off('input search', '.pgd-table-search').on('input search', '.pgd-table-search', function () {
+			state.query = $(this).val() || '';
+			state.page = 1;
+			paginateTable(tbodySel, state.items, renderRow, emptyHtml, state, perPage);
+		});
+
+		const qNorm = normText((state.query || '').trim());
+		const filtered = qNorm ? items.filter((it) => matchItemQuery(it, qNorm)) : items;
+		const total = filtered.length;
 		const totalPages = Math.max(1, Math.ceil(total / perPage));
 		state.page = Math.min(Math.max(1, state.page || 1), totalPages);
 		const start = (state.page - 1) * perPage;
-		const slice = items.slice(start, start + perPage);
+		const slice = filtered.slice(start, start + perPage);
 		$tbody.html(slice.length ? slice.map(renderRow).join('') : emptyHtml);
 
 		let $nav = $table.next('.pgd-tablenav-pag');
@@ -56,7 +98,7 @@
 			const next = Number($(this).data('p'));
 			if (!next || next === state.page) return;
 			state.page = next;
-			paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage);
+			paginateTable(tbodySel, state.items, renderRow, emptyHtml, state, perPage);
 		});
 	}
 
@@ -289,42 +331,94 @@
 	if ($('#pgd-layers-tbody').length) {
 		api('/map-layers').done((res) => {
 			const rows = (res.data || []).map((l, idx) => `
-				<tr data-key="${esc(l.key)}" data-label="${esc(l.label)}">
+				<tr data-key="${esc(l.key)}">
 					<td><span class="pgd-drag-handle"><span class="dashicons dashicons-menu"></span> ${idx + 1}</span></td>
-					<td class="title column-title column-primary"><strong>${esc(l.label)}</strong></td>
+					<td class="title column-title column-primary"><input type="text" class="pgd-layer-label" value="${esc(l.label)}" style="width:100%;" /></td>
+					<td><input type="text" class="pgd-layer-desc" value="${esc(l.description || '')}" placeholder="Mô tả ngắn hiển thị dưới tên nhóm..." style="width:100%;" /></td>
 					<td><code>${esc(l.key)}</code></td>
 					<td><input type="color" class="pgd-layer-color" value="${esc(l.color)}" /></td>
 					<td><label><input type="checkbox" class="pgd-layer-vis" ${l.isVisible ? 'checked' : ''} /> Bật</label></td>
 				</tr>
 			`).join('');
 			$('#pgd-layers-tbody').html(rows).sortable({ handle: '.pgd-drag-handle', axis: 'y' });
+			attachRowSearch('#pgd-layers-tbody');
 		});
 		$('#pgd-save-layers-btn').on('click', (e) => {
 			e.preventDefault();
 			const layers = $('#pgd-layers-tbody tr').map((_, tr) => ({
 				key: $(tr).data('key'),
-				label: $(tr).data('label'),
+				label: $(tr).find('.pgd-layer-label').val().trim(),
+				description: $(tr).find('.pgd-layer-desc').val().trim(),
 				color: $(tr).find('.pgd-layer-color').val(),
 				isVisible: $(tr).find('.pgd-layer-vis').is(':checked'),
 			})).get();
-			api('/map-layers', 'POST', { layers }).done(() => showNotice('Đã lưu cấu hình lớp bản đồ.'));
+			api('/map-layers', 'POST', { layers })
+				.done(() => showNotice('Đã lưu cấu hình lớp bản đồ.'))
+				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu cấu hình lớp bản đồ.', 'error'));
 		});
 	}
 
-	/* ── UC 6: Import GeoJSON / CSV ── */
+	/* ── UC 6: Import GeoJSON / CSV (đồng nhất cấu trúc PhuGiaoMasterPlace FE) ── */
+	const CSV_HEADER_MAP = {
+		'slug': 'slug', 'ma dinh danh': 'slug',
+		'ten dia diem': 'title', 'ten': 'title', 'title': 'title',
+		'nhom': 'category', 'ma nhom': 'category', 'category': 'category',
+		'ten nhom': 'categoryLabel', 'nhan nhom': 'categoryLabel', 'categorylabel': 'categoryLabel',
+		'nhan noi bat': 'badgeText', 'badge': 'badgeText', 'badgetext': 'badgeText',
+		'dia chi': 'address', 'address': 'address',
+		'ma ap': 'hamletId', 'hamletid': 'hamletId',
+		'ten ap/thon': 'hamletName', 'ap/thon': 'hamletName', 'ap': 'hamletName', 'thon': 'hamletName', 'hamletname': 'hamletName',
+		'kinh do': 'lng', 'lng': 'lng',
+		'vi do': 'lat', 'lat': 'lat',
+		'anh dai dien': 'heroImage', 'heroimage': 'heroImage', 'image': 'heroImage',
+		'danh gia': 'rating', 'rating': 'rating',
+		'so luot danh gia': 'reviewsCount', 'reviewscount': 'reviewsCount',
+		'gio mo cua': 'openHours', 'openhours': 'openHours',
+		'so dien thoai': 'phone', 'phone': 'phone',
+		'mo ta': 'description', 'description': 'description',
+		'noi bat': 'isFeatured', 'isfeatured': 'isFeatured',
+	};
+	function normalizeCsvHeader(h) {
+		const clean = String(h || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+		return CSV_HEADER_MAP[clean] || h.trim();
+	}
+	function splitCsvLine(line) {
+		const cols = [];
+		let cur = '';
+		let inQuotes = false;
+		for (let i = 0; i < line.length; i++) {
+			const ch = line[i];
+			if (ch === '"') {
+				if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+				else { inQuotes = !inQuotes; }
+			} else if (ch === ',' && !inQuotes) {
+				cols.push(cur.trim());
+				cur = '';
+			} else {
+				cur += ch;
+			}
+		}
+		cols.push(cur.trim());
+		return cols;
+	}
 	function parseCsv(text) {
-		const lines = text.trim().split(/\r?\n/);
+		const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 		if (lines.length < 2) return [];
-		const headers = lines[0].split(',').map((h) => h.trim());
-		return lines.slice(1).map((line) => {
-			const cols = line.split(',').map((c) => c.trim());
+		const headers = splitCsvLine(lines[0]).map(normalizeCsvHeader);
+		return lines.slice(1).filter((l) => l.trim()).map((line) => {
+			const cols = splitCsvLine(line);
 			const obj = {};
-			headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+			headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+			if (obj.isFeatured !== undefined) {
+				const v = String(obj.isFeatured).toLowerCase();
+				obj.isFeatured = v === '1' || v === 'true' || v === 'co' || v === 'có';
+			}
 			return obj;
 		});
 	}
-	function downloadText(filename, content) {
-		const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+	function downloadText(filename, content, addBom = false) {
+		const payload = addBom ? '\uFEFF' + content : content;
+		const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
 		const a = document.createElement('a');
 		a.href = URL.createObjectURL(blob);
 		a.download = filename;
@@ -332,12 +426,34 @@
 	}
 	if ($('#pgd-import-form').length) {
 		$('#pgd-dl-csv-sample').on('click', () => {
-			downloadText('mau-dia-diem-phu-giao.csv', 'title,category,address,hamletName,lng,lat\nTrường Tiểu học Phước Vĩnh A,school,Ấp 5 Xã Phú Giáo,Ấp 5,106.7951,11.2902\n');
+			const header = 'Mã định danh,Tên địa điểm,Mã nhóm,Tên nhóm,Nhãn nổi bật,Địa chỉ,Mã ấp,Tên ấp/thôn,Kinh độ,Vĩ độ,Ảnh đại diện,Đánh giá,Số lượt đánh giá,Giờ mở cửa,Số điện thoại,Mô tả,Nổi bật';
+			const row = 'thpt-phuoc-vinh,"Trường THPT Phước Vĩnh",school,"Trường học","Chuẩn Quốc Gia Mức Độ II","Đường Trần Quang Diệu, Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",ap-5,"Ấp 5",106.793477,11.287678,/images/schools/cong-truong.jpg,4.8,142,"07:00 - 17:30 (Thứ 2 - Thứ 7)","0274 367 2235","Trường THPT Phước Vĩnh đạt chuẩn quốc gia mức độ II.",1';
+			downloadText('mau-dia-diem-phu-giao.csv', `${header}\n${row}\n`, true);
 		});
 		$('#pgd-dl-geojson-sample').on('click', () => {
 			downloadText('mau-dia-diem-phu-giao.geojson', JSON.stringify({
 				type: 'FeatureCollection',
-				features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [106.7951, 11.2902] }, properties: { title: 'Điểm mẫu Phú Giáo', category: 'culture', address: 'Ấp 5', hamletName: 'Ấp 5' } }],
+				features: [{
+					type: 'Feature',
+					geometry: { type: 'Point', coordinates: [106.793477, 11.287678] },
+					properties: {
+						slug: 'thpt-phuoc-vinh',
+						title: 'Trường THPT Phước Vĩnh',
+						category: 'school',
+						categoryLabel: 'Trường học',
+						badgeText: 'Chuẩn Quốc Gia Mức Độ II',
+						address: 'Đường Trần Quang Diệu, Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh',
+						hamletId: 'ap-5',
+						hamletName: 'Ấp 5',
+						heroImage: '/images/schools/cong-truong.jpg',
+						rating: 4.8,
+						reviewsCount: 142,
+						openHours: '07:00 - 17:30 (Thứ 2 - Thứ 7)',
+						phone: '0274 367 2235',
+						description: 'Trường THPT Phước Vĩnh đạt chuẩn quốc gia mức độ II.',
+						isFeatured: true,
+					},
+				}],
 			}, null, 2));
 		});
 		$('#pgd-import-file').on('change', function () {
@@ -356,11 +472,15 @@
 				try {
 					const json = JSON.parse(raw);
 					const features = json.type === 'FeatureCollection' ? json.features : (Array.isArray(json) ? json : []);
-					items = features.map((f) => ({
-						...(f.properties || {}),
-						lng: f.geometry?.coordinates?.[0] ?? f.properties?.lng,
-						lat: f.geometry?.coordinates?.[1] ?? f.properties?.lat,
-					}));
+					items = features.map((f) => {
+						const props = f.properties || f;
+						const coords = f.geometry?.coordinates || props.coords;
+						return {
+							...props,
+							lng: coords?.[0] ?? props.lng,
+							lat: coords?.[1] ?? props.lat,
+						};
+					});
 				} catch {
 					return showNotice('GeoJSON không hợp lệ.', 'error');
 				}
