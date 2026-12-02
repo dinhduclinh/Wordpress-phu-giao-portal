@@ -81,6 +81,19 @@ class PGD_Content_REST {
 			)
 		);
 
+		register_rest_route(
+			$ns,
+			'/articles/(?P<id_or_slug>[a-zA-Z0-9_-]+)/view',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$res = PGD_Article_Repo::increment_views( $r['id_or_slug'] );
+					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+				},
+				'permission_callback' => '__return_true',
+			)
+		);
+
 		// UC 3: Quy trình kiểm duyệt
 		register_rest_route(
 			$ns,

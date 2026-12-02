@@ -41,6 +41,9 @@ class PGD_Content_DB {
 			tags_json longtext NULL,
 			read_time varchar(60) NOT NULL DEFAULT '',
 			source_name varchar(255) NOT NULL DEFAULT '',
+			source_url varchar(1000) NOT NULL DEFAULT '',
+			source_hash varchar(64) NOT NULL DEFAULT '',
+			crawl_source_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			published_at_label varchar(40) NOT NULL DEFAULT '',
 			event_start_date varchar(40) NOT NULL DEFAULT '',
 			event_end_date varchar(40) NOT NULL DEFAULT '',
@@ -61,7 +64,8 @@ class PGD_Content_DB {
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_type_status (content_type, workflow_status),
-			KEY idx_category (category)
+			KEY idx_category (category),
+			KEY idx_source_hash (source_hash)
 		) {$charset_collate};";
 
 		$sql_revisions = "CREATE TABLE {$revisions_table} (

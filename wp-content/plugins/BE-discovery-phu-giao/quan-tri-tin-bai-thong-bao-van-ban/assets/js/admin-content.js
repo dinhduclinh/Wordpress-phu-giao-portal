@@ -78,7 +78,7 @@
 		state.page = Math.min(Math.max(1, state.page || 1), totalPages);
 		const start = (state.page - 1) * perPage;
 		const slice = filtered.slice(start, start + perPage);
-		$tbody.html(slice.length ? slice.map(renderRow).join('') : emptyHtml);
+		$tbody.html(slice.length ? slice.map((item, idx) => renderRow(item, start + idx + 1)).join('') : emptyHtml);
 
 		let $nav = $table.next('.pgd-tablenav-pag');
 		if (!$nav.length) {
@@ -118,6 +118,32 @@
 		if (t === 'notice') return 'Thông báo';
 		return 'Tin tức';
 	}
+	function openPreviewModal(item) {
+		if (!item) return;
+		const catText = item.contentType === 'event' ? (item.eventStatusLabel || 'Sự kiện') : (item.categoryLabel || 'Tin tức');
+		$('#pgd-pv-breadcrumb').html(`Trang chủ &rsaquo; Tin tức &amp; Sự kiện &rsaquo; <strong style="color:#065f46;">${esc(catText)}</strong>`);
+		$('#pgd-pv-title').text(item.title || '');
+		const metaParts = [
+			item.author,
+			item.publishedAt,
+			`${item.views || 0} lượt xem`,
+		].filter(Boolean);
+		$('#pgd-pv-meta').text(metaParts.join('  •  '));
+		$('#pgd-pv-content').html(item.content || '<em>Chưa có nội dung chi tiết.</em>');
+		if (item.source || item.sourceUrl) {
+			const linkHtml = item.sourceUrl ? ` — <a href="${esc(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="color:#047857;font-weight:600;">Xem bài viết gốc &rarr;</a>` : '';
+			$('#pgd-pv-source').html(`<strong>Nguồn:</strong> ${esc(item.source || 'Tổng hợp')}${linkHtml}`).show();
+		} else {
+			$('#pgd-pv-source').hide();
+		}
+		$('#pgd-preview-modal').fadeIn(120);
+	}
+	$(document).on('click', '.pgd-pv-close, #pgd-preview-modal .pgd-modal-backdrop', () => $('#pgd-preview-modal').fadeOut(120));
+	$(document).on('keydown', (e) => {
+		if (e.key === 'Escape') {
+			$('.pgd-editor-block.pgd-editor-fullscreen').removeClass('pgd-editor-fullscreen');
+		}
+	});
 	function loadArticles() {
 		api(`/articles?include_all=1&content_type=${encodeURIComponent(artTypeFilter)}`).done((res) => {
 			articlesCache = (res.data || []).filter((x) => x.contentType !== 'notice');
@@ -132,6 +158,7 @@
 						${a.contentType === 'event' && a.eventStartDate ? `<div class="description">${esc(a.eventStartDate)} · ${esc(a.eventLocation)}</div>` : ''}
 						${a.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(a.reviewNote)}</div>` : ''}
 						<div class="row-actions">
+							<span><a href="#" class="pgd-ar-preview" data-id="${a.id}">Xem trước</a> | </span>
 							${locked ? '<span style="color:#646970;">Đã khóa chỉnh sửa</span>' : `<span class="edit"><a href="#" class="pgd-ar-edit" data-id="${a.id}">Sửa</a>${canDel ? ' | ' : ''}</span>`}
 							${canDel ? `<span class="trash"><a href="#" class="submitdelete pgd-ar-del" data-id="${a.id}">Xóa</a></span>` : ''}
 						</div>
@@ -139,9 +166,12 @@
 					<td>${esc(typeLabel(a.contentType))} · ${esc(a.contentType === 'event' ? a.eventStatusLabel : a.categoryLabel)}</td>
 					<td>${esc(a.author)}</td>
 					<td>${esc(a.statusLabel)}</td>
+					<td>${esc(a.createdAt || '-')}</td>
 					<td>v${a.versionNumber}</td>
 				</tr>`;
-			}, '<tr><td colspan="5">Chưa có tin bài hoặc sự kiện nào.</td></tr>', artPageState, 20);
+			}, '<tr><td colspan="6">Chưa có tin bài hoặc sự kiện nào.</td></tr>', artPageState, 20);
+		}).fail((x) => {
+			$('#pgd-articles-tbody').html(`<tr><td colspan="6" style="color:#b32d2e;">Không tải được dữ liệu (${esc(x.responseJSON?.message || x.statusText || 'Lỗi kết nối')}).</td></tr>`);
 		});
 	}
 	if ($('#pgd-articles-tbody').length) {
@@ -179,6 +209,10 @@
 			frame.on('select', () => $('#pgd-ar-image').val(frame.state().get('selection').first().toJSON().url));
 			frame.open();
 		});
+		$(document).on('click', '.pgd-ar-preview', function (e) {
+			e.preventDefault();
+			openPreviewModal(articlesCache.find((x) => x.id === Number($(this).data('id'))));
+		});
 		$(document).on('click', '.pgd-ar-edit', function (e) {
 			e.preventDefault();
 			const a = articlesCache.find((x) => x.id === Number($(this).data('id')));
@@ -195,7 +229,6 @@
 			$('#pgd-ar-status').val(a.workflowStatus || 'draft');
 			$('#pgd-ar-featured').prop('checked', a.isFeatured);
 			$('#pgd-ar-image').val(a.image || '');
-			$('#pgd-ar-summary').val(a.summary || '');
 			$('#pgd-ar-ev-start').val(a.eventStartDate || '');
 			$('#pgd-ar-ev-end').val(a.eventEndDate || '');
 			$('#pgd-ar-ev-time').val(a.eventTime || '');
@@ -229,7 +262,6 @@
 				workflowStatus: $('#pgd-ar-status').val(),
 				isFeatured: $('#pgd-ar-featured').is(':checked'),
 				image,
-				summary: $('#pgd-ar-summary').val().trim(),
 				eventStartDate: $('#pgd-ar-ev-start').val().trim(),
 				eventEndDate: $('#pgd-ar-ev-end').val().trim(),
 				eventTime: $('#pgd-ar-ev-time').val().trim(),
@@ -247,15 +279,17 @@
 	function loadNotices() {
 		api('/articles?include_all=1&content_type=notice').done((res) => {
 			noticesCache = res.data || [];
-			paginateTable('#pgd-notices-tbody', noticesCache, (n) => {
+			paginateTable('#pgd-notices-tbody', noticesCache, (n, stt) => {
 				const locked = !canApprove && (n.workflowStatus === 'approved' || n.workflowStatus === 'published');
 				const canDel = canApprove || n.workflowStatus === 'draft' || n.workflowStatus === 'rejected';
 				return `
 				<tr>
+					<td>${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong>${locked ? esc(n.title) : `<a href="#" class="row-title pgd-nt-edit" data-id="${n.id}">${esc(n.title)}</a>`}</strong>
 						${n.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(n.reviewNote)}</div>` : ''}
 						<div class="row-actions">
+							<span><a href="#" class="pgd-nt-preview" data-id="${n.id}">Xem trước</a> | </span>
 							${locked ? '<span style="color:#646970;">Đã khóa chỉnh sửa</span>' : `<span class="edit"><a href="#" class="pgd-nt-edit" data-id="${n.id}">Sửa</a>${canDel ? ' | ' : ''}</span>`}
 							${canDel ? `<span class="trash"><a href="#" class="submitdelete pgd-nt-del" data-id="${n.id}">Xóa</a></span>` : ''}
 						</div>
@@ -265,7 +299,7 @@
 					<td>${esc(n.author)}</td>
 					<td>${esc(n.statusLabel)}</td>
 				</tr>`;
-			}, '<tr><td colspan="5">Chưa có thông báo nào.</td></tr>', noticesPageState, 20);
+			}, '<tr><td colspan="6">Chưa có thông báo nào.</td></tr>', noticesPageState, 20);
 		});
 	}
 	if ($('#pgd-notices-tbody').length) {
@@ -279,6 +313,10 @@
 		});
 		$('#pgd-add-notice-btn').on('click', (e) => { e.preventDefault(); $('#pgd-notice-form')[0].reset(); $('#pgd-nt-id').val(''); $('#pgd-nt-slug').val(''); ntSlugManual = false; setEditorContent('pgd-nt-content', ''); $('#pgd-notice-modal').fadeIn(120); });
 		$(document).on('click', '.pgd-nt-close, #pgd-notice-modal .pgd-modal-backdrop', () => $('#pgd-notice-modal').fadeOut(120));
+		$(document).on('click', '.pgd-nt-preview', function (e) {
+			e.preventDefault();
+			openPreviewModal(noticesCache.find((x) => x.id === Number($(this).data('id'))));
+		});
 		$(document).on('click', '.pgd-nt-edit', function (e) {
 			e.preventDefault();
 			const n = noticesCache.find((x) => x.id === Number($(this).data('id')));
@@ -321,9 +359,10 @@
 
 	/* ── UC 3: Quy trình kiểm duyệt ── */
 	let wfStatus = 'all';
+	let wfCache = [];
 	const wfPageState = { page: 1 };
 	function wfActions(a) {
-		const btns = [];
+		const btns = [`<button type="button" class="button button-small pgd-wf-preview" data-id="${a.id}">Xem trước</button>`];
 		if (a.workflowStatus === 'draft' || a.workflowStatus === 'rejected') {
 			btns.push(`<button type="button" class="button button-small pgd-wf-btn" data-id="${a.id}" data-status="pending">Gửi duyệt</button>`);
 		}
@@ -334,17 +373,16 @@
 		if (canApprove && a.workflowStatus === 'approved') {
 			btns.push(`<button type="button" class="button button-primary button-small pgd-wf-btn" data-id="${a.id}" data-status="published">Xuất bản</button>`);
 		}
-		if (btns.length) return `<div class="pgd-flex-row">${btns.join('')}</div>`;
-		return a.workflowStatus === 'published'
-			? '<span style="color:#646970;">Đã hoàn tất</span>'
-			: '<span style="color:#646970;">Chờ kiểm duyệt viên</span>';
+		return `<div class="pgd-flex-row">${btns.join('')}</div>`;
 	}
 	function loadWorkflow() {
 		api(`/articles?include_all=1&workflow_status=${encodeURIComponent(wfStatus)}`).done((res) => {
-			paginateTable('#pgd-wf-tbody', res.data || [], (a) => `
+			wfCache = res.data || [];
+			paginateTable('#pgd-wf-tbody', wfCache, (a, stt) => `
 				<tr>
+					<td>${stt}</td>
 					<td class="title column-title column-primary">
-						<strong>${esc(a.title)}</strong>
+						<strong><a href="#" class="row-title pgd-wf-preview" data-id="${a.id}">${esc(a.title)}</a></strong>
 						<div class="description">${esc(a.author)}</div>
 						${a.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(a.reviewNote)}</div>` : ''}
 					</td>
@@ -352,11 +390,15 @@
 					<td><strong>${esc(a.statusLabel)}</strong></td>
 					<td>${wfActions(a)}</td>
 				</tr>
-			`, '<tr><td colspan="4">Không có dữ liệu.</td></tr>', wfPageState, 20);
+			`, '<tr><td colspan="5">Không có dữ liệu.</td></tr>', wfPageState, 20);
 		});
 	}
 	if ($('#pgd-wf-tbody').length) {
 		loadWorkflow();
+		$(document).on('click', '.pgd-wf-preview', function (e) {
+			e.preventDefault();
+			openPreviewModal(wfCache.find((x) => x.id === Number($(this).data('id'))));
+		});
 		$('.pgd-wf-filter').on('click', function (e) {
 			e.preventDefault();
 			$('.pgd-wf-filter').removeClass('current');
@@ -387,15 +429,16 @@
 	const schedPageState = { page: 1 };
 	function loadSchedule() {
 		api('/articles?include_all=1').done((res) => {
-			paginateTable('#pgd-sched-tbody', res.data || [], (a) => `
+			paginateTable('#pgd-sched-tbody', res.data || [], (a, stt) => `
 				<tr data-id="${a.id}">
+					<td>${stt}</td>
 					<td class="title column-title column-primary"><strong>${esc(a.title)}</strong></td>
 					<td>${esc(a.statusLabel)}</td>
 					<td><input type="datetime-local" class="pgd-sch-pub" value="${esc(a.publishAt || '')}" /></td>
 					<td><input type="datetime-local" class="pgd-sch-unpub" value="${esc(a.unpublishAt || '')}" /></td>
 					<td><button type="button" class="button button-primary button-small pgd-sch-save">Lưu lịch</button></td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có bài viết nào.</td></tr>', schedPageState, 20);
+			`, '<tr><td colspan="6">Chưa có bài viết nào.</td></tr>', schedPageState, 20);
 		});
 	}
 	if ($('#pgd-sched-tbody').length) {
@@ -415,8 +458,9 @@
 	function loadRevisions() {
 		api('/article-revisions').done((res) => {
 			revCache = res.data || [];
-			paginateTable('#pgd-rev-tbody', revCache, (r) => `
+			paginateTable('#pgd-rev-tbody', revCache, (r, stt) => `
 				<tr>
+					<td>${stt}</td>
 					<td><code>v${r.versionNumber}</code></td>
 					<td class="title column-title column-primary"><strong>${esc(r.titleSnapshot)}</strong></td>
 					<td>${esc(r.actionLabel)}</td>
@@ -429,7 +473,7 @@
 						</div>
 					</td>
 				</tr>
-			`, '<tr><td colspan="6">Chưa có lịch sử chỉnh sửa nào.</td></tr>', revPageState, 20);
+			`, '<tr><td colspan="7">Chưa có lịch sử chỉnh sửa nào.</td></tr>', revPageState, 20);
 		});
 	}
 	if ($('#pgd-rev-tbody').length) {
