@@ -97,7 +97,7 @@
 
 	let crawlSourcesCache = [];
 	let crawlLogsCache = [];
-	const logsPageState = { page: 1, perPage: 15 };
+	const logsPageState = { page: 1, perPage: 10 };
 
 	function renderLogsTable() {
 		const total = crawlLogsCache.length;
@@ -161,9 +161,14 @@
 				return `
 				<tr>
 					<td style="text-align:center;">${idx + 1}</td>
-					<td class="title column-title column-primary">
+					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-cr-edit" data-id="${s.id}">${esc(s.name)}</a></strong>
 						<div class="description" style="word-break:break-all;">${esc(s.sourceUrl)}</div>
+						<div class="row-actions">
+							<span class="edit"><button type="button" class="button-link pgd-cr-run" data-id="${s.id}">Chạy ngay</button> | </span>
+							<span class="edit"><a href="#" class="pgd-cr-edit" data-id="${s.id}">Sửa</a> | </span>
+							<span class="trash"><button type="button" class="button-link submitdelete pgd-cr-del" data-id="${s.id}" style="color:#b32d2e;">Xóa</button></span>
+						</div>
 					</td>
 					<td>${esc(crawlTypeLabel(s.sourceType))}</td>
 					<td>${modeBadge}${fromTxt}${maxTxt}</td>
@@ -172,15 +177,8 @@
 						${s.nextRunAt ? `<div class="description">Kế tiếp: ${esc(s.nextRunAt)}</div>` : ''}
 					</td>
 					<td>${statusTxt}${errBadge}</td>
-					<td>
-						<div class="pgd-flex-row">
-							<button type="button" class="button button-primary button-small pgd-cr-run" data-id="${s.id}">Chạy ngay</button>
-							<button type="button" class="button button-small pgd-cr-edit" data-id="${s.id}">Sửa</button>
-							<button type="button" class="button button-small pgd-cr-del" data-id="${s.id}" style="color:#b32d2e;border-color:#b32d2e;">Xóa</button>
-						</div>
-					</td>
 				</tr>`;
-			}).join('') : '<tr><td colspan="7">Chưa có nguồn thu thập nào.</td></tr>';
+			}).join('') : '<tr><td colspan="6">Chưa có nguồn thu thập nào.</td></tr>';
 			$('#pgd-crawl-sources-tbody').html(html);
 		});
 

@@ -25,17 +25,30 @@ class PGD_Feedback_Repo {
 
 	const MODERATION_LABELS = array(
 		'pending'  => 'Chờ kiểm duyệt',
-		'verified' => 'Đã xác minh',
+		'verified' => 'Đã tiếp nhận',
+		'rejected' => 'Đã từ chối',
 		'spam'     => 'Spam / Không hợp lệ',
 	);
 
 	const PROCESS_LABELS = array(
-		'new'        => 'Mới tiếp nhận',
-		'assigned'   => 'Đã phân công',
+		'submitted'  => 'Đã gửi',
+		'received'   => 'Đã tiếp nhận',
 		'processing' => 'Đang xử lý',
 		'resolved'   => 'Đã giải quyết',
+		'rejected'   => 'Đã từ chối',
 		'closed'     => 'Đã đóng',
 	);
+
+	public static function normalize_process_status( $status ) {
+		$s = sanitize_key( (string) $status );
+		if ( 'new' === $s || '' === $s ) {
+			return 'submitted';
+		}
+		if ( 'assigned' === $s ) {
+			return 'processing';
+		}
+		return isset( self::PROCESS_LABELS[ $s ] ) ? $s : 'submitted';
+	}
 
 	const DEFAULT_AREAS = array(
 		'Ấp 1', 'Ấp 2', 'Ấp 3', 'Ấp 4', 'Ấp 5', 'Ấp 6', 'Ấp 8', 'Ấp 9',
@@ -205,13 +218,30 @@ class PGD_Feedback_Repo {
 				'address_detail'    => mb_substr( $addr_detail, 0, 300, 'UTF-8' ),
 				'priority'          => $priority,
 				'moderation_status' => 'pending',
-				'process_status'    => 'new',
+				'process_status'    => 'submitted',
 			)
 		);
 		if ( false === $ok ) {
 			return new WP_Error( 'pgd_db_error', 'Không thể lưu phản ánh lúc này.', array( 'status' => 500 ) );
 		}
 		return self::get_by_id( (int) $wpdb->insert_id );
+	}
+
+	public static function mark_received( $id ) {
+		global $wpdb;
+		$existing = self::get_by_id( $id );
+		if ( ! $existing ) {
+			return null;
+		}
+		if ( 'submitted' === $existing['processStatus'] ) {
+			$wpdb->update(
+				PGD_Feedback_DB::table(),
+				array( 'process_status' => 'received' ),
+				array( 'id' => absint( $id ) )
+			);
+			return self::get_by_id( $id );
+		}
+		return $existing;
 	}
 
 	public static function update( $id, array $data ) {
@@ -222,18 +252,6 @@ class PGD_Feedback_Repo {
 		}
 
 		$fields = array();
-		if ( isset( $data['field'] ) && isset( self::FIELD_LABELS[ sanitize_key( $data['field'] ) ] ) ) {
-			$fields['field'] = sanitize_key( $data['field'] );
-		}
-		if ( isset( $data['area'] ) ) {
-			$fields['area'] = sanitize_text_field( $data['area'] );
-		}
-		if ( isset( $data['addressDetail'] ) ) {
-			$fields['address_detail'] = sanitize_text_field( $data['addressDetail'] );
-		}
-		if ( isset( $data['priority'] ) && isset( self::PRIORITY_LABELS[ sanitize_key( $data['priority'] ) ] ) ) {
-			$fields['priority'] = sanitize_key( $data['priority'] );
-		}
 		if ( isset( $data['moderationStatus'] ) && isset( self::MODERATION_LABELS[ sanitize_key( $data['moderationStatus'] ) ] ) ) {
 			$fields['moderation_status'] = sanitize_key( $data['moderationStatus'] );
 		}
@@ -253,14 +271,22 @@ class PGD_Feedback_Repo {
 		$next_mod   = $fields['moderation_status'] ?? $existing['moderationStatus'];
 		$next_dept  = $fields['assigned_department'] ?? $existing['assignedDepartment'];
 		$next_staff = $fields['assigned_staff'] ?? $existing['assignedStaff'];
-		if ( 'spam' !== $next_mod && ( '' === trim( $next_dept ) || '' === trim( $next_staff ) ) ) {
-			return new WP_Error( 'pgd_missing_assignee', 'Vui lòng nhập Bộ phận phụ trách và Cán bộ xử lý.', array( 'status' => 400 ) );
+		$cur_proc   = self::normalize_process_status( $existing['processStatus'] );
+
+		if ( ! empty( $data['closeTicket'] ) ) {
+			$fields['process_status'] = 'closed';
+		} elseif ( isset( $fields['moderation_status'] ) ) {
+			if ( 'verified' === $fields['moderation_status'] && 'submitted' === $cur_proc ) {
+				$fields['process_status'] = 'received';
+			} elseif ( in_array( $fields['moderation_status'], array( 'rejected', 'spam' ), true ) ) {
+				$fields['process_status'] = 'rejected';
+			}
 		}
 
-		if ( isset( $data['processStatus'] ) && isset( self::PROCESS_LABELS[ sanitize_key( $data['processStatus'] ) ] ) ) {
-			$fields['process_status'] = sanitize_key( $data['processStatus'] );
-		} elseif ( ! empty( $fields['assigned_department'] ) && 'new' === $existing['processStatus'] ) {
-			$fields['process_status'] = 'assigned';
+		if ( 'verified' === $next_mod && '' !== trim( $next_dept ) && '' !== trim( $next_staff ) ) {
+			if ( in_array( $fields['process_status'] ?? $cur_proc, array( 'submitted', 'received' ), true ) ) {
+				$fields['process_status'] = 'processing';
+			}
 		}
 
 		if ( isset( $data['responseContent'] ) ) {
@@ -270,10 +296,7 @@ class PGD_Feedback_Repo {
 				if ( '' === $existing['respondedAt'] ) {
 					$fields['responded_at'] = current_time( 'Y-m-d H:i:s' );
 				}
-				$next_proc = $fields['process_status'] ?? $existing['processStatus'];
-				if ( in_array( $next_proc, array( 'new', 'assigned', 'processing' ), true ) ) {
-					$fields['process_status'] = 'resolved';
-				}
+				$fields['process_status'] = 'resolved';
 			}
 		}
 		if ( isset( $data['evidenceFiles'] ) ) {
@@ -471,7 +494,7 @@ class PGD_Feedback_Repo {
 
 	private static function format_row( array $row ) {
 		$due        = (string) ( $row['due_date'] ?? '' );
-		$proc       = (string) ( $row['process_status'] ?? 'new' );
+		$proc       = self::normalize_process_status( $row['process_status'] ?? '' );
 		$mod        = (string) ( $row['moderation_status'] ?? 'pending' );
 		$today      = current_time( 'Y-m-d' );
 		$is_overdue = ( '' !== $due && $due < $today && 'spam' !== $mod && ! in_array( $proc, array( 'resolved', 'closed' ), true ) );

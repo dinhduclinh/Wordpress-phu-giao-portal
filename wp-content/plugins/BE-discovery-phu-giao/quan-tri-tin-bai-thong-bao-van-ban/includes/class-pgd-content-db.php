@@ -1,7 +1,4 @@
 <?php
-/**
- * Database schema for Group 4: Quản trị tin bài, thông báo, văn bản.
- */
 
 defined( 'ABSPATH' ) || exit;
 

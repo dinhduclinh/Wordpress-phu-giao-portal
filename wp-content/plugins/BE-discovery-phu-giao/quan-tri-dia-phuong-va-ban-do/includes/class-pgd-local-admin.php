@@ -53,7 +53,8 @@ class PGD_Local_Admin {
 			return;
 		}
 
-		wp_enqueue_style( 'pgd-admin-local', PGD_LOCAL_URL . 'assets/css/admin-local.css', array(), PGD_LOCAL_VERSION );
+		$css_ver = @filemtime( PGD_LOCAL_DIR . 'assets/css/admin-local.css' ) ?: PGD_LOCAL_VERSION;
+		wp_enqueue_style( 'pgd-admin-local', PGD_LOCAL_URL . 'assets/css/admin-local.css', array(), $css_ver );
 
 		if ( false !== strpos( $hook, 'pgd-places' ) ) {
 			wp_enqueue_media();
@@ -119,12 +120,13 @@ class PGD_Local_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Tên ấp/thôn</th>
-						<th class="manage-column" style="width:110px;">Dân số</th>
-						<th class="manage-column" style="width:110px;">Số hộ</th>
-						<th class="manage-column" style="width:110px;">Diện tích (km²)</th>
-						<th class="manage-column" style="width:180px;">Tọa độ tâm (Lng, Lat)</th>
-						<th class="manage-column" style="width:120px;">Trạng thái</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:25%;">Tên ấp/thôn</th>
+						<th class="manage-column" style="width:12%;">Dân số</th>
+						<th class="manage-column" style="width:12%;">Số hộ</th>
+						<th class="manage-column" style="width:14%;">Diện tích (km²)</th>
+						<th class="manage-column" style="width:20%;">Tọa độ tâm (Lng, Lat)</th>
+						<th class="manage-column" style="width:12%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-hamlets-tbody"></tbody>
@@ -197,11 +199,12 @@ class PGD_Local_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Tên địa điểm</th>
-						<th class="manage-column" style="width:150px;">Nhóm</th>
-						<th class="manage-column" style="width:130px;">Ấp/Thôn</th>
-						<th class="manage-column" style="width:180px;">Tọa độ (Lng, Lat)</th>
-						<th class="manage-column" style="width:120px;">Kiểm duyệt</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:31%;">Tên địa điểm</th>
+						<th class="manage-column" style="width:18%;">Nhóm</th>
+						<th class="manage-column" style="width:15%;">Ấp/Thôn</th>
+						<th class="manage-column" style="width:19%;">Tọa độ (Lng, Lat)</th>
+						<th class="manage-column" style="width:12%;">Kiểm duyệt</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-places-tbody"></tbody>
@@ -274,10 +277,10 @@ class PGD_Local_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Địa điểm</th>
-						<th class="manage-column" style="width:160px;">Kinh độ (Lng)</th>
-						<th class="manage-column" style="width:160px;">Vĩ độ (Lat)</th>
-						<th class="manage-column" style="width:180px;">Thao tác</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:45%;">Địa điểm</th>
+						<th class="manage-column" style="width:25%;">Kinh độ (Lng)</th>
+						<th class="manage-column" style="width:25%;">Vĩ độ (Lat)</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-coords-tbody"></tbody>
@@ -297,7 +300,8 @@ class PGD_Local_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list pgd-drag-table" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column" style="width:70px;">Thứ tự</th>
+						<th class="manage-column" style="width:40px;text-align:center;" title="Kéo để sắp xếp"></th>
+						<th class="manage-column" style="width:52px;text-align:center;">STT</th>
 						<th class="manage-column column-primary" style="width:240px;">Tên nhóm địa điểm</th>
 						<th class="manage-column">Mô tả ngắn</th>
 						<th class="manage-column" style="width:110px;">Mã lớp</th>
@@ -373,11 +377,11 @@ class PGD_Local_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Địa điểm</th>
-						<th class="manage-column" style="width:140px;">Nhóm</th>
-						<th class="manage-column" style="width:180px;">Tọa độ (Lng, Lat)</th>
-						<th class="manage-column" style="width:100px;">Trạng thái</th>
-						<th class="manage-column" style="width:200px;">Thao tác</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:39%;">Địa điểm</th>
+						<th class="manage-column" style="width:20%;">Nhóm</th>
+						<th class="manage-column" style="width:22%;">Tọa độ (Lng, Lat)</th>
+						<th class="manage-column" style="width:14%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-mod-tbody"></tbody>

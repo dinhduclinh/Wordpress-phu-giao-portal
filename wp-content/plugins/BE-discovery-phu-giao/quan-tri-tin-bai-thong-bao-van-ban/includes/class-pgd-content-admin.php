@@ -1,8 +1,4 @@
 <?php
-/**
- * Native WordPress Posts Integration for Group 4: Tin tức, Sự kiện, Thông báo.
- * Keeps all custom editor & workflow features inside WordPress's built-in Posts & Categories.
- */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,6 +30,7 @@ class PGD_Content_Admin {
 		add_action( 'pre_get_posts', array( $this, 'apply_type_filter_query' ) );
 		add_filter( 'post_row_actions', array( $this, 'replace_post_row_view_action' ), 10, 2 );
 		add_filter( 'views_edit-post', array( $this, 'always_show_trash_view' ) );
+		add_filter( 'edit_post_per_page', array( $this, 'default_posts_per_page' ) );
 		add_action( 'admin_footer-post.php', array( $this, 'render_post_preview_footer' ) );
 		add_action( 'admin_footer-post-new.php', array( $this, 'render_post_preview_footer' ) );
 		add_action( 'admin_footer-edit.php', array( $this, 'render_post_preview_footer' ) );
@@ -41,6 +38,11 @@ class PGD_Content_Admin {
 
 	public function use_classic_editor_for_posts( $use_block_editor, $post_type ) {
 		return 'post' === $post_type ? false : $use_block_editor;
+	}
+
+	public function default_posts_per_page( $per_page ) {
+		$user_setting = get_user_option( 'edit_post_per_page' );
+		return $user_setting ? (int) $user_setting : 10;
 	}
 
 	public function hide_post_permalink_box( $return, $post_id, $new_title, $new_slug, $post ) {
@@ -153,7 +155,8 @@ class PGD_Content_Admin {
 
 	public function enqueue_post_assets( $hook ) {
 		if ( false !== strpos( $hook, 'pgd-article-' ) ) {
-			wp_enqueue_style( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/css/admin-content.css', array(), PGD_CONTENT_VERSION );
+			$css_ver = @filemtime( PGD_CONTENT_DIR . 'assets/css/admin-content.css' ) ?: PGD_CONTENT_VERSION;
+		wp_enqueue_style( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/css/admin-content.css', array(), $css_ver );
 			wp_enqueue_script( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/js/admin-content.js', array( 'jquery' ), PGD_CONTENT_VERSION, true );
 			wp_localize_script(
 				'pgd-content-admin',
@@ -174,7 +177,8 @@ class PGD_Content_Admin {
 		if ( ! $screen || 'post' !== $screen->post_type ) {
 			return;
 		}
-		wp_enqueue_style( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/css/admin-content.css', array(), PGD_CONTENT_VERSION );
+		$css_ver = @filemtime( PGD_CONTENT_DIR . 'assets/css/admin-content.css' ) ?: PGD_CONTENT_VERSION;
+		wp_enqueue_style( 'pgd-content-admin', PGD_CONTENT_URL . 'assets/css/admin-content.css', array(), $css_ver );
 		wp_localize_script(
 			'jquery',
 			'pgdPostPreviewConfig',
@@ -694,12 +698,11 @@ class PGD_Content_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column" style="width:52px;">STT</th>
-						<th class="manage-column column-primary">Tin bài / Thông báo</th>
-						<th class="manage-column" style="width:120px;">Trạng thái</th>
-						<th class="manage-column" style="width:210px;">Ngày giờ đăng</th>
-						<th class="manage-column" style="width:210px;">Ngày giờ ngừng hiển thị</th>
-						<th class="manage-column" style="width:120px;">Thao tác</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:35%;">Tin bài / Thông báo</th>
+						<th class="manage-column" style="width:14%;">Trạng thái</th>
+						<th class="manage-column" style="width:23%;">Ngày giờ đăng</th>
+						<th class="manage-column" style="width:23%;">Ngày giờ ngừng hiển thị</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-sched-tbody"></tbody>
@@ -717,13 +720,12 @@ class PGD_Content_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column" style="width:52px;">STT</th>
-						<th class="manage-column" style="width:80px;">Phiên bản</th>
-						<th class="manage-column column-primary">Tiêu đề tại thời điểm lưu</th>
-						<th class="manage-column" style="width:180px;">Hành động</th>
-						<th class="manage-column" style="width:140px;">Người thực hiện</th>
-						<th class="manage-column" style="width:160px;">Thời gian</th>
-						<th class="manage-column" style="width:170px;">Thao tác</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column" style="width:8%;">Phiên bản</th>
+						<th class="manage-column column-primary" style="width:43%;">Tiêu đề tại thời điểm lưu</th>
+						<th class="manage-column" style="width:16%;">Hành động</th>
+						<th class="manage-column" style="width:13%;">Người thực hiện</th>
+						<th class="manage-column" style="width:15%;">Thời gian</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-rev-tbody"></tbody>

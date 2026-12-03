@@ -84,11 +84,12 @@ class PGD_Admin {
 			return;
 		}
 
+		$css_ver = @filemtime( PGD_BANNER_DIR . 'assets/css/admin-banner.css' ) ?: PGD_BANNER_VERSION;
 		wp_enqueue_style(
 			'pgd-admin-banner',
 			PGD_BANNER_URL . 'assets/css/admin-banner.css',
 			array(),
-			PGD_BANNER_VERSION
+			$css_ver
 		);
 
 		if ( $is_banners ) {
@@ -187,16 +188,17 @@ class PGD_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table">
 				<thead>
 					<tr>
-						<th scope="col" class="manage-column" style="width:70px;">Thứ tự</th>
-						<th scope="col" class="manage-column" style="width:120px;">Media</th>
-						<th scope="col" class="manage-column column-primary">Tiêu đề &amp; Nhãn</th>
-						<th scope="col" class="manage-column" style="width:140px;">Vị trí</th>
-						<th scope="col" class="manage-column" style="width:200px;">Thời gian hiển thị</th>
-						<th scope="col" class="manage-column" style="width:120px;">Trạng thái</th>
+						<th scope="col" class="manage-column" style="width:3%;text-align:center;" title="Kéo để sắp xếp"></th>
+						<th scope="col" class="manage-column" style="width:4%;text-align:center;">STT</th>
+						<th scope="col" class="manage-column" style="width:11%;">Media</th>
+						<th scope="col" class="manage-column column-primary" style="width:38%;">Tiêu đề &amp; Nhãn</th>
+						<th scope="col" class="manage-column" style="width:15%;">Vị trí</th>
+						<th scope="col" class="manage-column" style="width:17%;">Thời gian hiển thị</th>
+						<th scope="col" class="manage-column" style="width:12%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-banner-tbody">
-					<tr><td colspan="6">Đang tải danh sách banner...</td></tr>
+					<tr><td colspan="7">Đang tải danh sách banner...</td></tr>
 				</tbody>
 			</table>
 		</div>
@@ -438,10 +440,11 @@ class PGD_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table">
 				<thead>
 					<tr>
-						<th scope="col" class="manage-column" style="width:70px;">Thứ tự</th>
-						<th scope="col" class="manage-column column-primary">Tên khối nội dung</th>
-						<th scope="col" class="manage-column" style="width:180px;">Mã định danh</th>
-						<th scope="col" class="manage-column" style="width:120px;">Hiển thị</th>
+						<th scope="col" class="manage-column" style="width:3%;text-align:center;" title="Kéo để sắp xếp"></th>
+						<th scope="col" class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th scope="col" class="manage-column column-primary" style="width:42%;">Tên khối nội dung</th>
+						<th scope="col" class="manage-column" style="width:28%;">Mã định danh</th>
+						<th scope="col" class="manage-column" style="width:22%;">Hiển thị</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-home-sections-tbody"></tbody>
@@ -468,11 +471,12 @@ class PGD_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th scope="col" class="manage-column" style="width:70px;">Thứ tự</th>
-						<th scope="col" class="manage-column column-primary">Tiêu đề</th>
-						<th scope="col" class="manage-column">URL</th>
-						<th scope="col" class="manage-column" style="width:130px;">Nhóm</th>
-						<th scope="col" class="manage-column" style="width:100px;">Trạng thái</th>
+						<th scope="col" class="manage-column" style="width:3%;text-align:center;" title="Kéo để sắp xếp"></th>
+						<th scope="col" class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th scope="col" class="manage-column column-primary" style="width:28%;">Tiêu đề</th>
+						<th scope="col" class="manage-column" style="width:36%;">URL</th>
+						<th scope="col" class="manage-column" style="width:15%;">Nhóm</th>
+						<th scope="col" class="manage-column" style="width:13%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-links-tbody"></tbody>

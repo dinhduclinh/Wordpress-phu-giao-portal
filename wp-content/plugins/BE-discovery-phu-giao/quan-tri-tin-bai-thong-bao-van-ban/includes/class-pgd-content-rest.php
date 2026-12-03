@@ -1,7 +1,4 @@
 <?php
-/**
- * REST API endpoints for Group 4: Quản trị tin bài, thông báo, văn bản.
- */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,7 +19,6 @@ class PGD_Content_REST {
 	public function register_routes() {
 		$ns = PGD_REST_NAMESPACE;
 
-		// UC 1, 2, 4: Tin bài, Thông báo, Văn bản
 		register_rest_route(
 			$ns,
 			'/articles',
@@ -108,7 +104,6 @@ class PGD_Content_REST {
 			)
 		);
 
-		// UC 3: Quy trình kiểm duyệt
 		register_rest_route(
 			$ns,
 			'/articles/(?P<id>\d+)/workflow',
@@ -127,7 +122,6 @@ class PGD_Content_REST {
 			)
 		);
 
-		// UC 4: Lập lịch xuất bản
 		register_rest_route(
 			$ns,
 			'/articles/(?P<id>\d+)/schedule',
@@ -146,7 +140,6 @@ class PGD_Content_REST {
 			)
 		);
 
-		// UC 5: Lịch sử chỉnh sửa
 		register_rest_route(
 			$ns,
 			'/article-revisions',

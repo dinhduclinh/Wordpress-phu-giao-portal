@@ -132,7 +132,8 @@
 		api('/home-sections').done((res) => {
 			const rows = (res.data || []).map((s, idx) => `
 				<tr data-key="${esc(s.key)}" data-label="${esc(s.label)}">
-					<td><span class="pgd-drag-handle"><span class="dashicons dashicons-menu"></span> <strong>${idx + 1}</strong></span></td>
+					<td style="text-align:center;"><span class="pgd-drag-handle" title="Kéo để sắp xếp"><span class="dashicons dashicons-menu"></span></span></td>
+					<td style="text-align:center;">${idx + 1}</td>
 					<td class="title column-title column-primary"><strong>${esc(s.label)}</strong></td>
 					<td><code>${esc(s.key)}</code></td>
 					<td><label><input type="checkbox" class="pgd-sec-vis" ${s.isVisible ? 'checked' : ''} /> Hiển thị</label></td>
@@ -162,7 +163,8 @@
 			linksCache = res.data || [];
 			const rows = linksCache.map((l, idx) => `
 				<tr data-id="${l.id}">
-					<td><span class="pgd-drag-handle"><span class="dashicons dashicons-menu"></span> ${idx + 1}</span></td>
+					<td style="text-align:center;"><span class="pgd-drag-handle" title="Kéo để sắp xếp"><span class="dashicons dashicons-menu"></span></span></td>
+					<td style="text-align:center;">${idx + 1}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-link-edit" data-id="${l.id}">${esc(l.title)}</a></strong>
 						<div class="row-actions">
@@ -172,7 +174,7 @@
 					</td>
 					<td><a href="${esc(l.url)}" target="_blank">${esc(l.url)}</a></td>
 					<td>${esc(l.group)}</td>
-					<td>${l.isActive ? 'Hiển thị' : 'Đã ẩn'}</td>
+					<td><span class="pgd-status-pill ${l.isActive ? 'pgd-pill-green' : 'pgd-pill-gray'}">${l.isActive ? 'Hiển thị' : 'Đã ẩn'}</span></td>
 				</tr>
 			`).join('');
 			$('#pgd-links-tbody').html(rows).sortable({

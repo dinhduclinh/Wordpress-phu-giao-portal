@@ -1,7 +1,4 @@
 <?php
-/**
- * Repositories for Group 4: Native WordPress Posts + Categories + Post Meta.
- */
 
 defined( 'ABSPATH' ) || exit;
 

@@ -106,17 +106,20 @@
 					: '<div class="pgd-thumb"></div>';
 				const mediaBadge = item.mediaType === 'video' ? 'Video' : 'Ảnh';
 				const statusText = STATUS_LABELS[item.scheduleStatus] || 'Đã tắt';
+				const statusCls = item.scheduleStatus === 'active'
+					? 'pgd-pill-green'
+					: (item.scheduleStatus === 'scheduled' ? 'pgd-pill-blue' : 'pgd-pill-gray');
 				const posLabel = POSITION_LABELS[item.position] || item.position;
 				const toggleLabel = item.isActive ? 'Tắt' : 'Bật';
 
 				return `
 					<tr data-id="${item.id}">
-						<td>
+						<td style="text-align:center;">
 							<span class="pgd-drag-handle" title="Kéo để sắp xếp">
 								<span class="dashicons dashicons-menu"></span>
-								<strong>${idx + 1}</strong>
 							</span>
 						</td>
+						<td style="text-align:center;">${idx + 1}</td>
 						<td>
 							${thumbHtml}
 							<span class="description">${mediaBadge}</span>
@@ -132,7 +135,7 @@
 						</td>
 						<td>${escapeHtml(posLabel)}</td>
 						<td>${escapeHtml(formatDisplayRange(item.startAt, item.endAt))}</td>
-						<td>${statusText}</td>
+						<td><span class="pgd-status-pill ${statusCls}">${statusText}</span></td>
 					</tr>
 				`;
 			})

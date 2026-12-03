@@ -29,7 +29,8 @@ class PGD_Crawl_Admin {
 			return;
 		}
 		wp_enqueue_media();
-		wp_enqueue_style( 'pgd-crawl-admin', PGD_CRAWL_URL . 'assets/css/admin-crawl.css', array(), PGD_CRAWL_VERSION );
+		$css_ver = @filemtime( PGD_CRAWL_DIR . 'assets/css/admin-crawl.css' ) ?: PGD_CRAWL_VERSION;
+		wp_enqueue_style( 'pgd-crawl-admin', PGD_CRAWL_URL . 'assets/css/admin-crawl.css', array(), $css_ver );
 		wp_enqueue_script( 'pgd-crawl-admin', PGD_CRAWL_URL . 'assets/js/admin-crawl.js', array( 'jquery' ), PGD_CRAWL_VERSION, true );
 		wp_localize_script(
 			'pgd-crawl-admin',
@@ -63,13 +64,12 @@ class PGD_Crawl_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list">
 				<thead>
 					<tr>
-						<th class="manage-column" style="width:50px;text-align:center;">STT</th>
-						<th class="manage-column column-primary">Tên nguồn / URL</th>
-						<th class="manage-column" style="width:140px;">Loại nguồn</th>
-						<th class="manage-column" style="width:170px;">Chế độ sau khi lấy</th>
-						<th class="manage-column" style="width:120px;">Lịch chạy</th>
-						<th class="manage-column" style="width:190px;">Trạng thái / Cảnh báo</th>
-						<th class="manage-column" style="width:190px;">Thao tác</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:33%;">Tên nguồn / URL</th>
+						<th class="manage-column" style="width:13%;">Loại nguồn</th>
+						<th class="manage-column" style="width:16%;">Chế độ sau khi lấy</th>
+						<th class="manage-column" style="width:14%;">Lịch chạy</th>
+						<th class="manage-column" style="width:19%;">Trạng thái / Cảnh báo</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-crawl-sources-tbody"></tbody>

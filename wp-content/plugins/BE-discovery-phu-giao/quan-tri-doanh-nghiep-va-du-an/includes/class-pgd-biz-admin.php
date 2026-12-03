@@ -51,13 +51,15 @@ class PGD_Biz_Admin {
 			return;
 		}
 
-		wp_enqueue_style( 'pgd-admin-biz', PGD_BIZ_URL . 'assets/css/admin-biz.css', array(), PGD_BIZ_VERSION );
+		$css_ver = @filemtime( PGD_BIZ_DIR . 'assets/css/admin-biz.css' ) ?: PGD_BIZ_VERSION;
+		wp_enqueue_style( 'pgd-admin-biz', PGD_BIZ_URL . 'assets/css/admin-biz.css', array(), $css_ver );
 
 		if ( false !== strpos( $hook, 'pgd-businesses' ) || false !== strpos( $hook, 'pgd-project-progress' ) ) {
 			wp_enqueue_media();
 		}
 
-		wp_enqueue_script( 'pgd-admin-biz', PGD_BIZ_URL . 'assets/js/admin-biz.js', array( 'jquery' ), PGD_BIZ_VERSION, true );
+		$js_ver = @filemtime( PGD_BIZ_DIR . 'assets/js/admin-biz.js' ) ?: PGD_BIZ_VERSION;
+		wp_enqueue_script( 'pgd-admin-biz', PGD_BIZ_URL . 'assets/js/admin-biz.js', array( 'jquery' ), $js_ver, true );
 		wp_localize_script(
 			'pgd-admin-biz',
 			'pgdBizConfig',
@@ -68,7 +70,6 @@ class PGD_Biz_Admin {
 		);
 	}
 
-	/* ── UC 1: Quản lý doanh nghiệp ── */
 	public function render_businesses_page() {
 		?>
 		<div class="wrap">
@@ -80,11 +81,12 @@ class PGD_Biz_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Tên doanh nghiệp</th>
-						<th class="manage-column" style="width:180px;">Ngành nghề</th>
-						<th class="manage-column" style="width:150px;">Đại diện / SĐT</th>
-						<th class="manage-column" style="width:130px;">Ấp/Thôn</th>
-						<th class="manage-column" style="width:110px;">Trạng thái</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:31%;">Tên doanh nghiệp</th>
+						<th class="manage-column" style="width:24%;">Ngành nghề</th>
+						<th class="manage-column" style="width:16%;">Đại diện / SĐT</th>
+						<th class="manage-column" style="width:13%;">Ấp/Thôn</th>
+						<th class="manage-column" style="width:11%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-biz-tbody"></tbody>
@@ -146,7 +148,6 @@ class PGD_Biz_Admin {
 		<?php
 	}
 
-	/* ── UC 2: Quản lý ngành nghề ── */
 	public function render_industries_page() {
 		?>
 		<div class="wrap">
@@ -158,11 +159,12 @@ class PGD_Biz_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Tên ngành nghề</th>
-						<th class="manage-column">Mô tả lĩnh vực</th>
-						<th class="manage-column" style="width:90px;">Màu sắc</th>
-						<th class="manage-column" style="width:120px;">Số doanh nghiệp</th>
-						<th class="manage-column" style="width:100px;">Trạng thái</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:24%;">Tên ngành nghề</th>
+						<th class="manage-column" style="width:37%;">Mô tả lĩnh vực</th>
+						<th class="manage-column" style="width:10%;">Màu sắc</th>
+						<th class="manage-column" style="width:13%;">Số doanh nghiệp</th>
+						<th class="manage-column" style="width:11%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-ind-tbody"></tbody>
@@ -196,7 +198,6 @@ class PGD_Biz_Admin {
 		<?php
 	}
 
-	/* ── UC 3: Vị trí doanh nghiệp ── */
 	public function render_business_locations_page() {
 		?>
 		<div class="wrap">
@@ -206,11 +207,11 @@ class PGD_Biz_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Doanh nghiệp</th>
-						<th class="manage-column">Địa chỉ</th>
-						<th class="manage-column" style="width:140px;">Kinh độ (Lng)</th>
-						<th class="manage-column" style="width:140px;">Vĩ độ (Lat)</th>
-						<th class="manage-column" style="width:180px;">Thao tác</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:28%;">Doanh nghiệp</th>
+						<th class="manage-column" style="width:37%;">Địa chỉ</th>
+						<th class="manage-column" style="width:15%;">Kinh độ (Lng)</th>
+						<th class="manage-column" style="width:15%;">Vĩ độ (Lat)</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-biz-loc-tbody"></tbody>
@@ -219,7 +220,6 @@ class PGD_Biz_Admin {
 		<?php
 	}
 
-	/* ── UC 4: Quản lý công trình, dự án ── */
 	public function render_projects_page() {
 		?>
 		<div class="wrap">
@@ -231,11 +231,12 @@ class PGD_Biz_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Tên công trình / dự án</th>
-						<th class="manage-column" style="width:160px;">Đơn vị thực hiện</th>
-						<th class="manage-column" style="width:160px;">Vị trí</th>
-						<th class="manage-column" style="width:110px;">Tiến độ</th>
-						<th class="manage-column" style="width:140px;">Trạng thái</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:33%;">Tên công trình / dự án</th>
+						<th class="manage-column" style="width:20%;">Đơn vị thực hiện</th>
+						<th class="manage-column" style="width:18%;">Vị trí</th>
+						<th class="manage-column" style="width:10%;">Tiến độ</th>
+						<th class="manage-column" style="width:14%;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-proj-tbody"></tbody>
@@ -270,8 +271,7 @@ class PGD_Biz_Admin {
 		</div>
 		<?php
 	}
-
-	/* ── UC 5: Cập nhật tiến độ ── */
+	
 	public function render_project_progress_page() {
 		?>
 		<div class="wrap">
@@ -282,10 +282,11 @@ class PGD_Biz_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
 				<thead>
 					<tr>
-						<th class="manage-column column-primary">Công trình / Dự án</th>
-						<th class="manage-column" style="width:130px;">Tiến độ (%)</th>
-						<th class="manage-column" style="width:150px;">Trạng thái</th>
-						<th class="manage-column" style="width:120px;">Số mốc / Ảnh</th>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:45%;">Công trình / Dự án</th>
+						<th class="manage-column" style="width:15%;">Tiến độ (%)</th>
+						<th class="manage-column" style="width:18%;">Trạng thái</th>
+						<th class="manage-column" style="width:17%;">Số mốc / Ảnh</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-prog-tbody"></tbody>

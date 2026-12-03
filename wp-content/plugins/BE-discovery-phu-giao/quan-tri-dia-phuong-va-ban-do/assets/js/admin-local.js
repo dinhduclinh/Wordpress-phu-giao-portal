@@ -53,7 +53,7 @@
 		}
 	}
 
-	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 20) {
+	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 10) {
 		const $tbody = $(tbodySel);
 		const $table = $tbody.closest('table');
 		let $searchNav = $table.prev('.pgd-search-nav');
@@ -75,7 +75,7 @@
 		state.page = Math.min(Math.max(1, state.page || 1), totalPages);
 		const start = (state.page - 1) * perPage;
 		const slice = filtered.slice(start, start + perPage);
-		$tbody.html(slice.length ? slice.map(renderRow).join('') : emptyHtml);
+		$tbody.html(slice.length ? slice.map((item, idx) => renderRow(item, start + idx + 1)).join('') : emptyHtml);
 
 		let $nav = $table.next('.pgd-tablenav-pag');
 		if (!$nav.length) {
@@ -123,13 +123,21 @@
 	}
 
 	/* ── UC 2: Hamlets ── */
+	function approvalPill(status) {
+		if (status === 'approved') return '<span class="pgd-status-pill pgd-pill-green">Đã duyệt</span>';
+		if (status === 'rejected') return '<span class="pgd-status-pill pgd-pill-red">Đã từ chối</span>';
+		if (status === 'pending') return '<span class="pgd-status-pill pgd-pill-amber">Chờ duyệt</span>';
+		return `<span class="pgd-status-pill pgd-pill-gray">${esc(status || '-')}</span>`;
+	}
+
 	let hamletsCache = [];
 	const hamletsPageState = { page: 1 };
 	function loadHamlets() {
 		api('/hamlets?include_all=1').done((res) => {
 			hamletsCache = res.data || [];
-			paginateTable('#pgd-hamlets-tbody', hamletsCache, (h) => `
+			paginateTable('#pgd-hamlets-tbody', hamletsCache, (h, stt) => `
 				<tr>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-hm-edit" data-id="${h.id}">${esc(h.name)}</a></strong>
 						<div class="row-actions">
@@ -141,9 +149,9 @@
 					<td>${h.households}</td>
 					<td>${h.areaKm2}</td>
 					<td><code>${h.centerCoords[0]}, ${h.centerCoords[1]}</code></td>
-					<td>${esc(h.approvalStatus)}</td>
+					<td>${approvalPill(h.approvalStatus)}</td>
 				</tr>
-			`, '<tr><td colspan="6">Chưa có ấp/thôn nào.</td></tr>', hamletsPageState, 20);
+			`, '<tr><td colspan="7">Chưa có ấp/thôn nào.</td></tr>', hamletsPageState, 10);
 		});
 	}
 	if ($('#pgd-hamlets-tbody').length) {
@@ -223,8 +231,9 @@
 	function loadPlaces() {
 		api(`/places?include_all=1&category=${encodeURIComponent(placeCat)}`).done((res) => {
 			placesCache = res.data || [];
-			paginateTable('#pgd-places-tbody', placesCache, (p) => `
+			paginateTable('#pgd-places-tbody', placesCache, (p, stt) => `
 				<tr>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-pl-edit" data-id="${p.id}">${esc(p.title)}</a></strong>
 						<div class="row-actions">
@@ -235,9 +244,9 @@
 					<td>${esc(p.categoryLabel)}</td>
 					<td>${esc(p.hamletName || '-')}</td>
 					<td><code>${p.lng}, ${p.lat}</code></td>
-					<td>${esc(p.approvalStatus)}</td>
+					<td>${approvalPill(p.approvalStatus)}</td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có địa điểm nào.</td></tr>', placesPageState, 20);
+			`, '<tr><td colspan="6">Chưa có địa điểm nào.</td></tr>', placesPageState, 10);
 		});
 	}
 	if ($('#pgd-places-tbody').length) {
@@ -305,19 +314,24 @@
 	if ($('#pgd-coords-tbody').length) {
 		const coordsPageState = { page: 1 };
 		api('/places?include_all=1').done((res) => {
-			paginateTable('#pgd-coords-tbody', res.data || [], (p) => `
+			paginateTable('#pgd-coords-tbody', res.data || [], (p, stt) => `
 				<tr data-id="${p.id}">
-					<td class="title column-title column-primary"><strong>${esc(p.title)}</strong><div class="description">${esc(p.address)}</div></td>
+					<td style="text-align:center;">${stt}</td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong>${esc(p.title)}</strong>
+						<div class="description">${esc(p.address)}</div>
+						<div class="row-actions">
+							<span class="edit"><a href="#" class="pgd-save-coord">Lưu tọa độ</a> | </span>
+							<span class="view"><a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank">Xem bản đồ</a></span>
+						</div>
+					</td>
 					<td><input type="text" class="pgd-coord-lng" value="${p.lng}" style="width:140px;" /></td>
 					<td><input type="text" class="pgd-coord-lat" value="${p.lat}" style="width:140px;" /></td>
-					<td>
-						<button type="button" class="button button-primary button-small pgd-save-coord">Lưu tọa độ</button>
-						<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" class="button button-small">Xem bản đồ</a>
-					</td>
 				</tr>
-			`, '<tr><td colspan="4">Chưa có địa điểm nào.</td></tr>', coordsPageState, 20);
+			`, '<tr><td colspan="4">Chưa có địa điểm nào.</td></tr>', coordsPageState, 10);
 		});
-		$(document).on('click', '.pgd-save-coord', function () {
+		$(document).on('click', '.pgd-save-coord', function (e) {
+			e.preventDefault();
 			const $tr = $(this).closest('tr');
 			const id = $tr.data('id');
 			api(`/places/${id}/coords`, 'PATCH', {
@@ -332,7 +346,8 @@
 		api('/map-layers').done((res) => {
 			const rows = (res.data || []).map((l, idx) => `
 				<tr data-key="${esc(l.key)}">
-					<td><span class="pgd-drag-handle"><span class="dashicons dashicons-menu"></span> ${idx + 1}</span></td>
+					<td style="text-align:center;"><span class="pgd-drag-handle" title="Kéo để sắp xếp"><span class="dashicons dashicons-menu"></span></span></td>
+					<td style="text-align:center;">${idx + 1}</td>
 					<td class="title column-title column-primary"><input type="text" class="pgd-layer-label" value="${esc(l.label)}" style="width:100%;" /></td>
 					<td><input type="text" class="pgd-layer-desc" value="${esc(l.description || '')}" placeholder="Mô tả ngắn hiển thị dưới tên nhóm..." style="width:100%;" /></td>
 					<td><code>${esc(l.key)}</code></td>
@@ -498,25 +513,24 @@
 	const modPageState = { page: 1 };
 	function loadModeration() {
 		api(`/places?include_all=1&approval_status=${encodeURIComponent(modStatus)}`).done((res) => {
-			paginateTable('#pgd-mod-tbody', res.data || [], (p) => `
+			paginateTable('#pgd-mod-tbody', res.data || [], (p, stt) => `
 				<tr>
-					<td class="title column-title column-primary">
+					<td style="text-align:center;">${stt}</td>
+					<td class="title column-title has-row-actions column-primary">
 						<strong>${esc(p.title)}</strong>
 						<div class="description">${esc(p.address)}</div>
+						${p.approvalStatus === 'pending' ? `
+							<div class="row-actions">
+								<span class="edit"><a href="#" class="pgd-mod-act" data-id="${p.id}" data-status="approved">Duyệt công khai</a> | </span>
+								<span class="trash"><a href="#" class="submitdelete pgd-mod-act" data-id="${p.id}" data-status="rejected">Từ chối</a></span>
+							</div>
+						` : ''}
 					</td>
 					<td>${esc(p.categoryLabel)}</td>
 					<td><code>${p.lng}, ${p.lat}</code></td>
-					<td>${esc(p.approvalStatus)}</td>
-					<td>
-						${p.approvalStatus === 'pending' ? `
-							<div style="display:flex; gap:6px; flex-wrap:wrap;">
-								<button type="button" class="button button-primary button-small pgd-mod-act" data-id="${p.id}" data-status="approved">Duyệt công khai</button>
-								<button type="button" class="button button-small pgd-mod-act" data-id="${p.id}" data-status="rejected" style="color:#b32d2e;border-color:#b32d2e;">Từ chối</button>
-							</div>
-						` : `<span style="color:#646970;">${p.approvalStatus === 'approved' ? 'Đã duyệt' : 'Đã từ chối'}</span>`}
-					</td>
+					<td>${approvalPill(p.approvalStatus)}</td>
 				</tr>
-			`, '<tr><td colspan="5">Không có dữ liệu trong mục này.</td></tr>', modPageState, 20);
+			`, '<tr><td colspan="5">Không có dữ liệu trong mục này.</td></tr>', modPageState, 10);
 		});
 	}
 	if ($('#pgd-mod-tbody').length) {

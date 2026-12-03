@@ -1,7 +1,4 @@
 <?php
-/**
- * Admin UI for Group 6: Quản lý xử lý phản ánh.
- */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,6 +20,7 @@ class PGD_Feedback_Admin {
 			28
 		);
 		add_submenu_page( 'pgd-feedbacks', 'Danh sách phản ánh', 'Danh sách phản ánh', 'edit_others_posts', 'pgd-feedbacks', array( $this, 'render_list_page' ) );
+		add_submenu_page( 'pgd-feedbacks', 'Trả lời phản ánh', 'Trả lời phản ánh', 'edit_others_posts', 'pgd-feedback-reply', array( $this, 'render_reply_page' ) );
 		add_submenu_page( 'pgd-feedbacks', 'Thống kê phản ánh', 'Thống kê phản ánh', 'edit_others_posts', 'pgd-feedback-stats', array( $this, 'render_stats_page' ) );
 	}
 
@@ -31,8 +29,10 @@ class PGD_Feedback_Admin {
 			return;
 		}
 		wp_enqueue_media();
-		wp_enqueue_style( 'pgd-feedback-admin', PGD_FEEDBACK_URL . 'assets/css/admin-feedback.css', array(), PGD_FEEDBACK_VERSION );
-		wp_enqueue_script( 'pgd-feedback-admin', PGD_FEEDBACK_URL . 'assets/js/admin-feedback.js', array( 'jquery' ), PGD_FEEDBACK_VERSION, true );
+		$css_ver = @filemtime( PGD_FEEDBACK_DIR . 'assets/css/admin-feedback.css' ) ?: PGD_FEEDBACK_VERSION;
+		$js_ver  = @filemtime( PGD_FEEDBACK_DIR . 'assets/js/admin-feedback.js' ) ?: PGD_FEEDBACK_VERSION;
+		wp_enqueue_style( 'pgd-feedback-admin', PGD_FEEDBACK_URL . 'assets/css/admin-feedback.css', array(), $css_ver );
+		wp_enqueue_script( 'pgd-feedback-admin', PGD_FEEDBACK_URL . 'assets/js/admin-feedback.js', array( 'jquery' ), $js_ver, true );
 		wp_localize_script(
 			'pgd-feedback-admin',
 			'pgdFeedbackConfig',
@@ -45,14 +45,24 @@ class PGD_Feedback_Admin {
 	}
 
 	public function render_list_page() {
+		$action = sanitize_key( $_GET['action'] ?? 'view' );
+		$mode   = 'assign' === $action ? 'assign' : 'view';
+		$this->render_mode_page( $mode, 'pgd-feedbacks', 'Danh sách phản ánh' );
+	}
+
+	public function render_reply_page() {
+		$this->render_mode_page( 'reply', 'pgd-feedback-reply', 'Trả lời phản ánh' );
+	}
+
+	private function render_mode_page( $mode, $page_slug, $heading ) {
 		$feedback_id = absint( $_GET['feedback_id'] ?? 0 );
 		if ( $feedback_id > 0 ) {
-			$this->render_detail_page( $feedback_id );
+			$this->render_detail_page( $feedback_id, $mode, $page_slug );
 			return;
 		}
 		?>
-		<div class="wrap">
-			<h1 class="wp-heading-inline">Quản lý xử lý phản ánh</h1>
+		<div class="wrap" id="pgd-fb-list-root" data-mode="<?php echo esc_attr( $mode ); ?>" data-page-url="<?php echo esc_url( admin_url( 'admin.php?page=' . $page_slug ) ); ?>">
+			<h1 class="wp-heading-inline"><?php echo esc_html( $heading ); ?></h1>
 			<hr class="wp-header-end">
 			<div id="pgd-fb-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 
@@ -84,7 +94,7 @@ class PGD_Feedback_Admin {
 				<select id="pgd-fb-f-proc">
 					<option value="all">Tất cả tiến độ</option>
 					<?php foreach ( PGD_Feedback_Repo::PROCESS_LABELS as $k => $v ) : ?>
-						<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
+						<option value="<?php echo esc_attr( $k ); ?>" <?php selected( ( 'reply' === $mode ? 'processing' : 'all' ), $k ); ?>><?php echo esc_html( $v ); ?></option>
 					<?php endforeach; ?>
 				</select>
 				<input type="search" id="pgd-fb-f-search" placeholder="Tìm mã PA, tiêu đề, người gửi, địa chỉ..." style="flex:1;min-width:300px;max-width:420px;" />
@@ -93,17 +103,16 @@ class PGD_Feedback_Admin {
 			<table class="wp-list-table widefat fixed striped table-view-list" style="width:100%;">
 				<thead>
 					<tr>
-						<th style="width:4%;text-align:center;">STT</th>
-						<th style="width:13%;">Mã / Kênh</th>
-						<th style="width:25%;">Tiêu đề &amp; Người gửi</th>
-						<th style="width:17%;">Phân loại</th>
-						<th style="width:12%;">Kiểm duyệt</th>
-						<th style="width:18%;">Phân công &amp; Tiến độ</th>
-						<th style="width:11%;">Thao tác</th>
+						<th style="width:5%;text-align:center;">STT</th>
+						<th style="width:14%;">Mã / Kênh</th>
+						<th style="width:29%;">Tiêu đề &amp; Người gửi</th>
+						<th style="width:19%;">Phân loại</th>
+						<th style="width:13%;">Kiểm duyệt</th>
+						<th style="width:20%;">Phân công &amp; Tiến độ</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-fb-tbody">
-					<tr><td colspan="7">Đang tải dữ liệu...</td></tr>
+					<tr><td colspan="6">Đang tải dữ liệu...</td></tr>
 				</tbody>
 			</table>
 			<div id="pgd-fb-pag" class="tablenav bottom" style="display:none;">
@@ -114,97 +123,120 @@ class PGD_Feedback_Admin {
 		<?php
 	}
 
-	private function render_detail_page( $feedback_id ) {
-		$back_url = admin_url( 'admin.php?page=pgd-feedbacks' );
+	private function render_detail_page( $feedback_id, $mode = 'view', $page_slug = 'pgd-feedbacks' ) {
+		$back_url  = admin_url( 'admin.php?page=' . $page_slug );
+		$btn_label = 'assign' === $mode ? 'Lưu phân công xử lý' : 'Gửi trả lời phản ánh';
 		?>
-		<div class="wrap" id="pgd-fb-detail-page" data-id="<?php echo esc_attr( $feedback_id ); ?>">
+		<div class="wrap pgd-fb-admin-wrap" id="pgd-fb-detail-page" data-id="<?php echo esc_attr( $feedback_id ); ?>" data-mode="<?php echo esc_attr( $mode ); ?>" data-back-url="<?php echo esc_url( $back_url ); ?>">
 			<div class="pgd-fb-page-header">
-				<div>
-					<a href="<?php echo esc_url( $back_url ); ?>" class="button">&larr; Quay lại danh sách</a>
-					<h1 class="wp-heading-inline" id="pgd-fb-page-title" style="margin-left:10px;vertical-align:middle;">Chi tiết &amp; Xử lý phản ánh</h1>
+				<div class="pgd-fb-header-left">
+					<a href="<?php echo esc_url( $back_url ); ?>" class="pgd-fb-back-btn">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+						<span>Quay lại danh sách</span>
+					</a>
+					<h1 class="wp-heading-inline" id="pgd-fb-page-title">Chi tiết phản ánh</h1>
+				</div>
+				<div class="pgd-fb-header-status">
+					<span class="pgd-fb-status-label">Trạng thái:</span>
+					<span id="pgd-fb-status-badge" class="pgd-fb-badge pgd-fb-badge-pending">Đang tải...</span>
 				</div>
 			</div>
 			<hr class="wp-header-end">
-			<div id="pgd-fb-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 
-			<div class="pgd-fb-box">
-				<div id="pgd-fb-detail-meta" class="pgd-fb-detail-meta">Đang tải thông tin phản ánh...</div>
-				<h2 id="pgd-fb-detail-title" style="margin:8px 0 6px;font-size:18px;"></h2>
+			<div class="pgd-fb-box pgd-fb-citizen-card">
+				<div id="pgd-fb-detail-meta-grid" class="pgd-fb-meta-grid">Đang tải thông tin phản ánh...</div>
+				<h2 id="pgd-fb-detail-title" class="pgd-fb-detail-title"></h2>
 				<div id="pgd-fb-detail-content" class="pgd-fb-detail-content-full"></div>
-				<div id="pgd-fb-detail-att-wrap" style="margin-top:14px;display:none;">
-					<strong style="display:block;margin-bottom:8px;">Ảnh &amp; Tài liệu công dân đính kèm:</strong>
+				<div id="pgd-fb-detail-att-wrap" style="margin-top:16px;display:none;">
+					<strong class="pgd-fb-sub-heading">Ảnh, Video &amp; Tài liệu công dân đính kèm</strong>
 					<div id="pgd-fb-detail-att" class="pgd-fb-gallery"></div>
 				</div>
 			</div>
 
+			<?php if ( 'view' === $mode ) : ?>
+			<div class="pgd-fb-section pgd-fb-moderation-card" id="pgd-fb-mod-box">
+				<h4><span class="dashicons dashicons-shield"></span> Kiểm duyệt &amp; Tiếp nhận phản ánh</h4>
+				<p class="description" style="margin:0 0 10px;">Xem xét nội dung công dân gửi, sau đó chọn <strong>Tiếp nhận</strong> để chuyển sang bước phân công xử lý, hoặc <strong>Từ chối</strong> / <strong>Đánh dấu Spam</strong> nếu không hợp lệ.</p>
+				<label for="pgd-fb-mod-note">Ghi chú kiểm duyệt / Lý do từ chối hoặc spam</label>
+				<input type="text" id="pgd-fb-mod-note" placeholder="Nhập ghi chú xác minh hoặc lý do từ chối / đánh dấu spam (nếu có)..." />
+				<div class="pgd-fb-mod-actions" id="pgd-fb-mod-actions">
+					<button type="button" id="pgd-fb-btn-accept" class="pgd-fb-action-btn pgd-fb-btn-accept">
+						<span class="dashicons dashicons-yes-alt"></span>
+						<span>Tiếp nhận phản ánh</span>
+					</button>
+					<button type="button" id="pgd-fb-btn-reject" class="pgd-fb-action-btn pgd-fb-btn-reject">
+						<span class="dashicons dashicons-dismiss"></span>
+						<span>Từ chối</span>
+					</button>
+					<button type="button" id="pgd-fb-btn-spam" class="pgd-fb-action-btn pgd-fb-btn-spam">
+						<span class="dashicons dashicons-warning"></span>
+						<span>Đánh dấu Spam / Không hợp lệ</span>
+					</button>
+				</div>
+			</div>
+			<div class="pgd-fb-section" id="pgd-fb-readonly-response-box" style="display:none;">
+				<h4 id="pgd-fb-ro-heading"><span class="dashicons dashicons-yes-alt"></span> Kết quả trả lời của cơ quan chức năng</h4>
+				<div id="pgd-fb-ro-meta" class="description" style="margin-bottom:10px;font-size:13px;color:#475569;"></div>
+				<div id="pgd-fb-ro-content" class="pgd-fb-detail-content-full"></div>
+				<div id="pgd-fb-ro-ev-wrap" style="margin-top:14px;display:none;">
+					<strong class="pgd-fb-sub-heading">Ảnh, Video &amp; Tài liệu minh chứng kèm theo</strong>
+					<div id="pgd-fb-ro-ev" class="pgd-fb-gallery"></div>
+				</div>
+				<div id="pgd-fb-ro-sat" style="margin-top:12px;font-size:13px;color:#065f46;display:none;"></div>
+			</div>
+			<?php else : ?>
 			<form id="pgd-fb-form">
 				<input type="hidden" id="pgd-fb-id" value="<?php echo esc_attr( $feedback_id ); ?>" />
-				<div class="pgd-fb-grid">
-					<div class="pgd-fb-section">
-						<h4>1. Phân loại &amp; Kiểm duyệt</h4>
-						<label>Lĩnh vực</label>
-						<select id="pgd-fb-field">
-							<?php foreach ( PGD_Feedback_Repo::FIELD_LABELS as $k => $v ) : ?>
-								<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<label>Địa bàn</label>
-						<select id="pgd-fb-area">
-							<option value="">-- Chọn ấp / khu vực --</option>
-							<?php foreach ( PGD_Feedback_Repo::get_area_options() as $area_opt ) : ?>
-								<option value="<?php echo esc_attr( $area_opt ); ?>"><?php echo esc_html( $area_opt ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<label>Địa chỉ chi tiết</label>
-						<input type="text" id="pgd-fb-address-detail" placeholder="Số nhà, tên đường, điểm mốc cụ thể..." />
-						<label>Mức độ ưu tiên</label>
-						<select id="pgd-fb-priority">
-							<?php foreach ( PGD_Feedback_Repo::PRIORITY_LABELS as $k => $v ) : ?>
-								<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<label>Trạng thái kiểm duyệt</label>
-						<select id="pgd-fb-mod">
-							<?php foreach ( PGD_Feedback_Repo::MODERATION_LABELS as $k => $v ) : ?>
-								<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<label>Ghi chú kiểm duyệt / Lý do spam</label>
-						<input type="text" id="pgd-fb-mod-note" placeholder="Ghi chú xác minh hoặc lý do đánh dấu spam..." />
+				<?php if ( 'assign' === $mode ) : ?>
+				<div class="pgd-fb-section">
+					<h4><span class="dashicons dashicons-groups"></span> Phân công đơn vị &amp; cán bộ xử lý</h4>
+					<div class="pgd-fb-grid" style="margin-top:8px;">
+						<div>
+							<label for="pgd-fb-dept">Bộ phận phụ trách <span style="color:#d63638;">*</span></label>
+							<input type="text" id="pgd-fb-dept" required placeholder="VD: Tổ Đô thị, Công an Xã, Địa chính..." />
+						</div>
+						<div>
+							<label for="pgd-fb-staff">Cán bộ xử lý <span style="color:#d63638;">*</span></label>
+							<input type="text" id="pgd-fb-staff" required placeholder="Họ tên cán bộ phụ trách..." />
+						</div>
+						<div>
+							<label for="pgd-fb-due">Thời hạn giải quyết</label>
+							<input type="date" id="pgd-fb-due" />
+						</div>
 					</div>
-
-					<div class="pgd-fb-section">
-						<h4>2. Phân công &amp; Theo dõi tiến độ</h4>
-						<label>Bộ phận phụ trách <span style="color:#d63638;">*</span></label>
-						<input type="text" id="pgd-fb-dept" required placeholder="VD: Tổ Đô thị, Công an Xã, Địa chính..." />
-						<label>Cán bộ xử lý <span style="color:#d63638;">*</span></label>
-						<input type="text" id="pgd-fb-staff" required placeholder="Họ tên cán bộ phụ trách..." />
-						<label>Thời hạn giải quyết</label>
-						<input type="date" id="pgd-fb-due" />
-						<label>Trạng thái tiến độ</label>
-						<select id="pgd-fb-proc">
-							<?php foreach ( PGD_Feedback_Repo::PROCESS_LABELS as $k => $v ) : ?>
-								<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
+					<p class="description" style="margin-top:12px;">Khi lưu phân công đầy đủ bộ phận và cán bộ xử lý, trạng thái tự động chuyển sang <strong>Đang xử lý</strong>.</p>
 				</div>
-
+				<?php else : ?>
+				<div class="pgd-fb-section" style="margin-bottom:14px;">
+					<h4><span class="dashicons dashicons-businessperson"></span> Thông tin phân công xử lý</h4>
+					<div id="pgd-fb-assign-summary" class="description" style="font-size:13px;color:#1e293b;">Đang tải...</div>
+				</div>
 				<div class="pgd-fb-section" style="margin-top:14px;">
-					<h4>3. Trả lời phản ánh &amp; Tài liệu minh chứng</h4>
+					<h4><span class="dashicons dashicons-format-chat"></span> Trả lời phản ánh &amp; Tài liệu minh chứng</h4>
 					<textarea id="pgd-fb-response" rows="5" style="width:100%;" placeholder="Nhập kết quả xử lý, nội dung trả lời công dân..."></textarea>
 					<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-						<button type="button" class="button" id="pgd-fb-add-evidence">+ Thêm ảnh / tài liệu minh chứng</button>
-						<span class="description">Hỗ trợ ảnh hiện trường, văn bản PDF đính kèm kết quả xử lý.</span>
+						<button type="button" class="button pgd-fb-icon-btn" id="pgd-fb-add-evidence">
+							<span class="dashicons dashicons-paperclip"></span>
+							<span>Thêm ảnh / tài liệu minh chứng</span>
+						</button>
+						<span class="description">Hỗ trợ ảnh hiện trường, video, văn bản PDF đính kèm kết quả xử lý. Khi gửi trả lời, trạng thái tự động chuyển sang <strong>Đã giải quyết</strong>.</span>
 					</div>
 					<div id="pgd-fb-evidence-list" class="pgd-fb-gallery" style="margin-top:12px;"></div>
 				</div>
+				<?php endif; ?>
 
 				<div class="pgd-fb-page-actions">
-					<a href="<?php echo esc_url( $back_url ); ?>" class="button button-large">&larr; Quay lại danh sách</a>
-					<button type="submit" class="button button-primary button-large">Lưu xử lý phản ánh</button>
+					<a href="<?php echo esc_url( $back_url ); ?>" class="pgd-fb-back-btn">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+						<span>Quay lại danh sách</span>
+					</a>
+					<button type="submit" class="pgd-fb-primary-btn">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+						<span><?php echo esc_html( $btn_label ); ?></span>
+					</button>
 				</div>
 			</form>
+			<?php endif; ?>
 
 			<div id="pgd-fb-lightbox" class="pgd-fb-lightbox" style="display:none;" role="dialog" aria-modal="true">
 				<div class="pgd-fb-lb-backdrop"></div>

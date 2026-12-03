@@ -56,7 +56,7 @@
 		});
 	}
 
-	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 20) {
+	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 10) {
 		const $tbody = $(tbodySel);
 		const $table = $tbody.closest('table');
 		let $searchNav = $table.prev('.pgd-search-nav');
@@ -165,7 +165,7 @@
 					</td>
 					<td>${esc(typeLabel(a.contentType))} · ${esc(a.contentType === 'event' ? a.eventStatusLabel : a.categoryLabel)}</td>
 					<td>${esc(a.author)}</td>
-					<td>${esc(a.statusLabel)}</td>
+					<td><span class="pgd-status-pill ${a.workflowStatus === 'published' ? 'pgd-pill-green' : (a.workflowStatus === 'rejected' ? 'pgd-pill-red' : 'pgd-pill-amber')}">${esc(a.statusLabel)}</span></td>
 					<td>${esc(a.createdAt || '-')}</td>
 					<td>v${a.versionNumber}</td>
 				</tr>`;
@@ -390,14 +390,16 @@
 		api('/articles?include_all=1&workflow_status=approved').done((res) => {
 			paginateTable('#pgd-sched-tbody', res.data || [], (a, stt) => `
 				<tr data-id="${a.id}">
-					<td>${stt}</td>
-					<td class="title column-title column-primary"><strong>${esc(a.title)}</strong></td>
-					<td>${esc(a.statusLabel)}</td>
+					<td style="text-align:center;">${stt}</td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong>${esc(a.title)}</strong>
+						<div class="row-actions"><span class="edit"><button type="button" class="button-link pgd-sch-save">Lưu lịch</button></span></div>
+					</td>
+					<td><span class="pgd-status-pill ${a.workflowStatus === 'published' ? 'pgd-pill-green' : (a.workflowStatus === 'rejected' ? 'pgd-pill-red' : 'pgd-pill-amber')}">${esc(a.statusLabel)}</span></td>
 					<td><input type="datetime-local" class="pgd-sch-pub" value="${esc(a.publishAt || '')}" /></td>
 					<td><input type="datetime-local" class="pgd-sch-unpub" value="${esc(a.unpublishAt || '')}" /></td>
-					<td><button type="button" class="button button-primary button-small pgd-sch-save">Lưu lịch</button></td>
 				</tr>
-			`, '<tr><td colspan="6">Chưa có tin/bài nào ở trạng thái đã phê duyệt.</td></tr>', schedPageState, 20);
+			`, '<tr><td colspan="5">Chưa có tin/bài nào ở trạng thái đã phê duyệt.</td></tr>', schedPageState, 10);
 		});
 	}
 	if ($('#pgd-sched-tbody').length) {
@@ -419,20 +421,20 @@
 			revCache = res.data || [];
 			paginateTable('#pgd-rev-tbody', revCache, (r, stt) => `
 				<tr>
-					<td>${stt}</td>
+					<td style="text-align:center;">${stt}</td>
 					<td><code>v${r.versionNumber}</code></td>
-					<td class="title column-title column-primary"><strong>${esc(r.titleSnapshot)}</strong></td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong>${esc(r.titleSnapshot)}</strong>
+						<div class="row-actions">
+							<span class="view"><button type="button" class="button-link pgd-rv-view" data-id="${r.id}">Xem</button> | </span>
+							<span class="edit"><button type="button" class="button-link pgd-rv-restore" data-id="${r.id}">Khôi phục</button></span>
+						</div>
+					</td>
 					<td>${esc(r.actionLabel)}</td>
 					<td>${esc(r.editorName)}</td>
 					<td>${esc(r.createdAt)}</td>
-					<td>
-						<div class="pgd-flex-row">
-							<button type="button" class="button button-small pgd-rv-view" data-id="${r.id}">Xem</button>
-							<button type="button" class="button button-small pgd-rv-restore" data-id="${r.id}">Khôi phục</button>
-						</div>
-					</td>
 				</tr>
-			`, '<tr><td colspan="7">Chưa có lịch sử chỉnh sửa nào.</td></tr>', revPageState, 20);
+			`, '<tr><td colspan="6">Chưa có lịch sử chỉnh sửa nào.</td></tr>', revPageState, 10);
 		});
 	}
 	if ($('#pgd-rev-tbody').length) {

@@ -1,7 +1,4 @@
 <?php
-/**
- * REST API endpoints for Group 6: Quản lý xử lý phản ánh.
- */
 
 defined( 'ABSPATH' ) || exit;
 

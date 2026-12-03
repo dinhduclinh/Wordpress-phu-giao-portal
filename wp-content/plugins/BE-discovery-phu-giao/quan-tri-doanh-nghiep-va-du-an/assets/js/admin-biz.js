@@ -37,7 +37,7 @@
 		});
 	}
 
-	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 20) {
+	function paginateTable(tbodySel, items, renderRow, emptyHtml, state, perPage = 10) {
 		const $tbody = $(tbodySel);
 		const $table = $tbody.closest('table');
 		let $searchNav = $table.prev('.pgd-search-nav');
@@ -59,7 +59,7 @@
 		state.page = Math.min(Math.max(1, state.page || 1), totalPages);
 		const start = (state.page - 1) * perPage;
 		const slice = filtered.slice(start, start + perPage);
-		$tbody.html(slice.length ? slice.map(renderRow).join('') : emptyHtml);
+		$tbody.html(slice.length ? slice.map((item, idx) => renderRow(item, start + idx + 1)).join('') : emptyHtml);
 
 		let $nav = $table.next('.pgd-tablenav-pag');
 		if (!$nav.length) {
@@ -102,7 +102,7 @@
 	}
 	function renderIndustryBadges(b) {
 		if (Array.isArray(b.industries) && b.industries.length) {
-			return b.industries.map((ind) => `<span style="display:inline-block;padding:2px 7px;margin:2px 4px 2px 0;border-radius:3px;font-size:11px;font-weight:600;color:#fff;background:${esc(ind.color || '#475569')};">${esc(ind.name)}</span>`).join('');
+			return b.industries.map((ind) => `<span style="display:inline-flex;align-items:center;padding:3px 10px;margin:2px 4px 2px 0;border-radius:999px;font-size:11px;font-weight:600;color:#fff;background:${esc(ind.color || '#475569')};">${esc(ind.name)}</span>`).join('');
 		}
 		return esc(b.industryName || '-');
 	}
@@ -110,8 +110,9 @@
 	function loadBusinesses() {
 		api('/businesses?include_all=1').done((res) => {
 			bizCache = res.data || [];
-			paginateTable('#pgd-biz-tbody', bizCache, (b) => `
+			paginateTable('#pgd-biz-tbody', bizCache, (b, stt) => `
 				<tr>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-bz-edit" data-id="${b.id}">${esc(b.name)}</a></strong>
 						<div class="row-actions">
@@ -122,9 +123,9 @@
 					<td>${renderIndustryBadges(b)}</td>
 					<td>${esc(b.ownerName || '-')}${b.phone ? `<div class="description">${esc(b.phone)}</div>` : ''}</td>
 					<td>${esc(b.hamletName || '-')}</td>
-					<td>${b.status === 'active' ? 'Hoạt động' : 'Tạm ngưng'}</td>
+					<td><span class="pgd-status-pill ${b.status === 'active' ? 'pgd-pill-green' : 'pgd-pill-gray'}">${b.status === 'active' ? 'Hoạt động' : 'Tạm ngưng'}</span></td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có doanh nghiệp nào.</td></tr>', bizPageState, 20);
+			`, '<tr><td colspan="6">Chưa có doanh nghiệp nào.</td></tr>', bizPageState, 10);
 		});
 	}
 	if ($('#pgd-biz-tbody').length) {
@@ -193,8 +194,9 @@
 	function loadIndustries() {
 		api('/industries?include_all=1').done((res) => {
 			indCache = res.data || [];
-			paginateTable('#pgd-ind-tbody', indCache, (i) => `
+			paginateTable('#pgd-ind-tbody', indCache, (i, stt) => `
 				<tr>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-in-edit" data-id="${i.id}">${esc(i.name)}</a></strong>
 						<div class="row-actions">
@@ -207,7 +209,7 @@
 					<td><strong>${i.businessCount ?? 0}</strong></td>
 					<td>${i.isActive ? 'Hiển thị' : 'Ẩn'}</td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có ngành nghề nào.</td></tr>', indPageState, 20);
+			`, '<tr><td colspan="6">Chưa có ngành nghề nào.</td></tr>', indPageState, 10);
 		});
 	}
 	if ($('#pgd-ind-tbody').length) {
@@ -246,20 +248,24 @@
 	if ($('#pgd-biz-loc-tbody').length) {
 		const bizLocPageState = { page: 1 };
 		api('/businesses?include_all=1').done((res) => {
-			paginateTable('#pgd-biz-loc-tbody', res.data || [], (b) => `
+			paginateTable('#pgd-biz-loc-tbody', res.data || [], (b, stt) => `
 				<tr data-id="${b.id}">
-					<td class="title column-title column-primary"><strong>${esc(b.name)}</strong></td>
+					<td style="text-align:center;">${stt}</td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong>${esc(b.name)}</strong>
+						<div class="row-actions">
+							<span class="edit"><a href="#" class="pgd-bl-save">Lưu vị trí</a> | </span>
+							<span class="view"><a href="https://www.google.com/maps?q=${b.lat},${b.lng}" target="_blank">Xem bản đồ</a></span>
+						</div>
+					</td>
 					<td><input type="text" class="pgd-bl-addr regular-text" value="${esc(b.address)}" /></td>
 					<td><input type="text" class="pgd-bl-lng" value="${b.lng}" style="width:120px;" /></td>
 					<td><input type="text" class="pgd-bl-lat" value="${b.lat}" style="width:120px;" /></td>
-					<td>
-						<button type="button" class="button button-primary button-small pgd-bl-save">Lưu vị trí</button>
-						<a href="https://www.google.com/maps?q=${b.lat},${b.lng}" target="_blank" class="button button-small">Xem bản đồ</a>
-					</td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có doanh nghiệp nào.</td></tr>', bizLocPageState, 20);
+			`, '<tr><td colspan="5">Chưa có doanh nghiệp nào.</td></tr>', bizLocPageState, 10);
 		});
-		$(document).on('click', '.pgd-bl-save', function () {
+		$(document).on('click', '.pgd-bl-save', function (e) {
+			e.preventDefault();
 			const $tr = $(this).closest('tr');
 			api(`/businesses/${$tr.data('id')}/coords`, 'PATCH', {
 				address: $tr.find('.pgd-bl-addr').val().trim(),
@@ -275,8 +281,9 @@
 	function loadProjects() {
 		api('/projects').done((res) => {
 			projCache = res.data || [];
-			paginateTable('#pgd-proj-tbody', projCache, (p) => `
+			paginateTable('#pgd-proj-tbody', projCache, (p, stt) => `
 				<tr>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-pj-edit" data-id="${p.id}">${esc(p.name)}</a></strong>
 						<div class="row-actions">
@@ -287,9 +294,9 @@
 					<td>${esc(p.contractor || '-')}</td>
 					<td>${esc(p.location || '-')}</td>
 					<td><strong>${p.progressPercent}%</strong></td>
-					<td>${esc(p.statusLabel)}</td>
+					<td><span class="pgd-status-pill ${p.status === 'completed' ? 'pgd-pill-green' : (p.status === 'in_progress' ? 'pgd-pill-blue' : 'pgd-pill-amber')}">${esc(p.statusLabel)}</span></td>
 				</tr>
-			`, '<tr><td colspan="5">Chưa có dự án nào.</td></tr>', projPageState, 20);
+			`, '<tr><td colspan="6">Chưa có dự án nào.</td></tr>', projPageState, 10);
 		});
 	}
 	if ($('#pgd-proj-tbody').length) {
@@ -362,17 +369,18 @@
 	function loadProgress() {
 		api('/projects').done((res) => {
 			progCache = res.data || [];
-			paginateTable('#pgd-prog-tbody', progCache, (p) => `
+			paginateTable('#pgd-prog-tbody', progCache, (p, stt) => `
 				<tr>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-pr-edit" data-id="${p.id}">${esc(p.name)}</a></strong>
 						<div class="row-actions"><span class="edit"><a href="#" class="pgd-pr-edit" data-id="${p.id}">Cập nhật tiến độ</a></span></div>
 					</td>
 					<td><strong>${p.progressPercent}%</strong></td>
-					<td>${esc(p.statusLabel)}</td>
+					<td><span class="pgd-status-pill ${p.status === 'completed' ? 'pgd-pill-green' : (p.status === 'in_progress' ? 'pgd-pill-blue' : 'pgd-pill-amber')}">${esc(p.statusLabel)}</span></td>
 					<td>${(p.milestones || []).length} mốc / ${(p.images || []).length} ảnh</td>
 				</tr>
-			`, '<tr><td colspan="4">Chưa có dự án nào.</td></tr>', progPageState, 20);
+			`, '<tr><td colspan="5">Chưa có dự án nào.</td></tr>', progPageState, 10);
 		});
 	}
 	if ($('#pgd-prog-tbody').length) {
