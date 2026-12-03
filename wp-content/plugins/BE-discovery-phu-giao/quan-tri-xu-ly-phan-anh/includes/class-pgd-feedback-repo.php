@@ -37,6 +37,31 @@ class PGD_Feedback_Repo {
 		'closed'     => 'Đã đóng',
 	);
 
+	const DEFAULT_AREAS = array(
+		'Ấp 1', 'Ấp 2', 'Ấp 3', 'Ấp 4', 'Ấp 5', 'Ấp 6', 'Ấp 8', 'Ấp 9',
+		'Ấp Bàu Trứ', 'Ấp Bình An', 'Ấp Bình Thắng', 'Ấp Bình Tiến',
+		'Ấp Cây Cam', 'Ấp Đồng Sen', 'Ấp Nước Vàng', 'Ấp Tam Lập', 'Ấp Tân Thịnh',
+		'Khu vực khác',
+	);
+
+	public static function get_area_options() {
+		global $wpdb;
+		$hamlets_table = $wpdb->prefix . 'pgd_hamlets';
+		$exists        = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $hamlets_table ) );
+		if ( $exists === $hamlets_table ) {
+			$names = $wpdb->get_col( "SELECT name FROM {$hamlets_table} ORDER BY name ASC" );
+			if ( ! empty( $names ) ) {
+				natsort( $names );
+				$list = array_values( array_unique( array_map( 'strval', $names ) ) );
+				if ( ! in_array( 'Khu vực khác', $list, true ) ) {
+					$list[] = 'Khu vực khác';
+				}
+				return $list;
+			}
+		}
+		return self::DEFAULT_AREAS;
+	}
+
 	public static function get_all( array $args = array() ) {
 		global $wpdb;
 		$table = PGD_Feedback_DB::table();
@@ -46,6 +71,10 @@ class PGD_Feedback_Repo {
 		if ( ! empty( $args['field'] ) && 'all' !== $args['field'] ) {
 			$where[] = 'field = %s';
 			$vals[]  = sanitize_key( $args['field'] );
+		}
+		if ( ! empty( $args['area'] ) && 'all' !== $args['area'] ) {
+			$where[] = 'area = %s';
+			$vals[]  = sanitize_text_field( $args['area'] );
 		}
 		if ( ! empty( $args['priority'] ) && 'all' !== $args['priority'] ) {
 			$where[] = 'priority = %s';
@@ -60,11 +89,12 @@ class PGD_Feedback_Repo {
 			$vals[]  = sanitize_key( $args['process_status'] );
 		}
 		if ( ! empty( $args['only_public'] ) ) {
-			$where[] = "moderation_status = 'verified'";
+			$where[] = "moderation_status = 'verified' AND process_status IN ('resolved', 'closed')";
 		}
 		if ( ! empty( $args['search'] ) ) {
 			$like    = '%' . $wpdb->esc_like( sanitize_text_field( $args['search'] ) ) . '%';
-			$where[] = '(ticket_code LIKE %s OR title LIKE %s OR sender_name LIKE %s OR area LIKE %s)';
+			$where[] = '(ticket_code LIKE %s OR title LIKE %s OR sender_name LIKE %s OR area LIKE %s OR address_detail LIKE %s)';
+			$vals[]  = $like;
 			$vals[]  = $like;
 			$vals[]  = $like;
 			$vals[]  = $like;
@@ -75,8 +105,15 @@ class PGD_Feedback_Repo {
 		if ( ! empty( $vals ) ) {
 			$sql = $wpdb->prepare( $sql, $vals );
 		}
-		$rows = $wpdb->get_results( $sql, ARRAY_A );
-		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+		$rows  = $wpdb->get_results( $sql, ARRAY_A );
+		$items = is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+		if ( ! empty( $args['only_public'] ) ) {
+			foreach ( $items as &$it ) {
+				$it['senderPhone'] = '';
+				$it['senderEmail'] = '';
+			}
+		}
+		return $items;
 	}
 
 	public static function get_by_id( $id ) {
@@ -106,12 +143,33 @@ class PGD_Feedback_Repo {
 
 	public static function create( array $data ) {
 		global $wpdb;
-		$sender_name = sanitize_text_field( trim( (string) ( $data['senderName'] ?? '' ) ) );
-		$title       = sanitize_text_field( trim( (string) ( $data['title'] ?? '' ) ) );
-		$content     = wp_kses_post( trim( (string) ( $data['content'] ?? '' ) ) );
+		$sender_name  = sanitize_text_field( trim( (string) ( $data['senderName'] ?? '' ) ) );
+		$sender_phone = preg_replace( '/[\s.\-]+/', '', sanitize_text_field( trim( (string) ( $data['senderPhone'] ?? '' ) ) ) );
+		$raw_email    = trim( (string) ( $data['senderEmail'] ?? '' ) );
+		$sender_email = '' !== $raw_email ? sanitize_email( $raw_email ) : '';
+		$area         = sanitize_text_field( trim( (string) ( $data['area'] ?? '' ) ) );
+		$addr_detail  = sanitize_text_field( trim( (string) ( $data['addressDetail'] ?? '' ) ) );
+		$title        = sanitize_text_field( trim( (string) ( $data['title'] ?? '' ) ) );
+		$content      = wp_kses_post( trim( (string) ( $data['content'] ?? '' ) ) );
+		$plain_body   = trim( wp_strip_all_tags( $content ) );
 
-		if ( '' === $sender_name || '' === $title || '' === wp_strip_all_tags( $content ) ) {
-			return new WP_Error( 'pgd_invalid_feedback', 'Vui lòng nhập đầy đủ Họ tên, Tiêu đề và Nội dung phản ánh.', array( 'status' => 400 ) );
+		if ( mb_strlen( $sender_name, 'UTF-8' ) < 2 || mb_strlen( $sender_name, 'UTF-8' ) > 100 ) {
+			return new WP_Error( 'pgd_invalid_name', 'Họ và tên phải từ 2 đến 100 ký tự.', array( 'status' => 400 ) );
+		}
+		if ( ! preg_match( '/^(0|\+?84)(3|5|7|8|9)\d{8}$/', $sender_phone ) ) {
+			return new WP_Error( 'pgd_invalid_phone', 'Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam 10 chữ số.', array( 'status' => 400 ) );
+		}
+		if ( '' !== $raw_email && ! is_email( $sender_email ) ) {
+			return new WP_Error( 'pgd_invalid_email', 'Địa chỉ Email không đúng định dạng.', array( 'status' => 400 ) );
+		}
+		if ( '' === $area ) {
+			return new WP_Error( 'pgd_invalid_area', 'Vui lòng chọn Địa bàn.', array( 'status' => 400 ) );
+		}
+		if ( mb_strlen( $title, 'UTF-8' ) < 5 || mb_strlen( $title, 'UTF-8' ) > 300 ) {
+			return new WP_Error( 'pgd_invalid_title', 'Tiêu đề phản ánh phải từ 5 đến 300 ký tự.', array( 'status' => 400 ) );
+		}
+		if ( mb_strlen( $plain_body, 'UTF-8' ) < 10 || mb_strlen( $plain_body, 'UTF-8' ) > 5000 ) {
+			return new WP_Error( 'pgd_invalid_content', 'Nội dung chi tiết phải từ 10 đến 5000 ký tự.', array( 'status' => 400 ) );
 		}
 
 		$field = sanitize_key( $data['field'] ?? 'other' );
@@ -127,7 +185,7 @@ class PGD_Feedback_Repo {
 			$channel = 'web';
 		}
 
-		$attachments = self::sanitize_files( $data['attachments'] ?? array() );
+		$attachments = array_slice( self::sanitize_files( $data['attachments'] ?? array() ), 0, 5 );
 		$ticket_code = 'PA-' . current_time( 'Ymd' ) . '-' . wp_rand( 1000, 9999 );
 
 		$table = PGD_Feedback_DB::table();
@@ -137,13 +195,14 @@ class PGD_Feedback_Repo {
 				'ticket_code'       => $ticket_code,
 				'source_channel'    => $channel,
 				'sender_name'       => $sender_name,
-				'sender_phone'      => sanitize_text_field( $data['senderPhone'] ?? '' ),
-				'sender_email'      => sanitize_email( $data['senderEmail'] ?? '' ),
+				'sender_phone'      => $sender_phone,
+				'sender_email'      => $sender_email,
 				'title'             => $title,
 				'content'           => $content,
 				'attachments_json'  => wp_json_encode( $attachments ),
 				'field'             => $field,
-				'area'              => sanitize_text_field( $data['area'] ?? '' ),
+				'area'              => $area,
+				'address_detail'    => mb_substr( $addr_detail, 0, 300, 'UTF-8' ),
 				'priority'          => $priority,
 				'moderation_status' => 'pending',
 				'process_status'    => 'new',
@@ -169,6 +228,9 @@ class PGD_Feedback_Repo {
 		if ( isset( $data['area'] ) ) {
 			$fields['area'] = sanitize_text_field( $data['area'] );
 		}
+		if ( isset( $data['addressDetail'] ) ) {
+			$fields['address_detail'] = sanitize_text_field( $data['addressDetail'] );
+		}
 		if ( isset( $data['priority'] ) && isset( self::PRIORITY_LABELS[ sanitize_key( $data['priority'] ) ] ) ) {
 			$fields['priority'] = sanitize_key( $data['priority'] );
 		}
@@ -188,6 +250,13 @@ class PGD_Feedback_Repo {
 			$due = sanitize_text_field( $data['dueDate'] );
 			$fields['due_date'] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $due ) ? $due : '';
 		}
+		$next_mod   = $fields['moderation_status'] ?? $existing['moderationStatus'];
+		$next_dept  = $fields['assigned_department'] ?? $existing['assignedDepartment'];
+		$next_staff = $fields['assigned_staff'] ?? $existing['assignedStaff'];
+		if ( 'spam' !== $next_mod && ( '' === trim( $next_dept ) || '' === trim( $next_staff ) ) ) {
+			return new WP_Error( 'pgd_missing_assignee', 'Vui lòng nhập Bộ phận phụ trách và Cán bộ xử lý.', array( 'status' => 400 ) );
+		}
+
 		if ( isset( $data['processStatus'] ) && isset( self::PROCESS_LABELS[ sanitize_key( $data['processStatus'] ) ] ) ) {
 			$fields['process_status'] = sanitize_key( $data['processStatus'] );
 		} elseif ( ! empty( $fields['assigned_department'] ) && 'new' === $existing['processStatus'] ) {
@@ -251,52 +320,106 @@ class PGD_Feedback_Repo {
 		$overdue  = 0;
 		$sat_sum  = 0;
 		$sat_cnt  = 0;
-		$sat_good = 0;
 
-		$by_field = array();
-		$by_area  = array();
-		$by_dept  = array();
+		$by_field        = array();
+		$by_area         = array();
+		$by_dept         = array();
+		$by_field_detail = array();
+		$by_area_detail  = array();
+		$by_dept_detail  = array();
+		$urgent_list     = array();
+
+		$add_detail = function ( &$map, $key, $is_resolved, $is_overdue, $is_spam ) {
+			if ( ! isset( $map[ $key ] ) ) {
+				$map[ $key ] = array(
+					'label'      => $key,
+					'total'      => 0,
+					'resolved'   => 0,
+					'inProgress' => 0,
+					'overdue'    => 0,
+				);
+			}
+			++$map[ $key ]['total'];
+			if ( ! $is_spam ) {
+				if ( $is_resolved ) {
+					++$map[ $key ]['resolved'];
+				} else {
+					++$map[ $key ]['inProgress'];
+				}
+				if ( $is_overdue ) {
+					++$map[ $key ]['overdue'];
+				}
+			}
+		};
 
 		foreach ( $all as $item ) {
+			$is_spam     = ( 'spam' === $item['moderationStatus'] );
+			$is_resolved = in_array( $item['processStatus'], array( 'resolved', 'closed' ), true );
+			$is_overdue  = ( ! $is_spam && ! $is_resolved && ! empty( $item['isOverdue'] ) );
+
 			if ( 'pending' === $item['moderationStatus'] ) {
 				++$pending;
-			} elseif ( 'spam' === $item['moderationStatus'] ) {
+			} elseif ( $is_spam ) {
 				++$spam;
 			} else {
 				++$verified;
 			}
 
-			if ( 'spam' !== $item['moderationStatus'] ) {
-				if ( in_array( $item['processStatus'], array( 'resolved', 'closed' ), true ) ) {
+			if ( ! $is_spam ) {
+				if ( $is_resolved ) {
 					++$resolved;
 				} else {
 					++$in_prog;
 				}
-				if ( $item['isOverdue'] ) {
+				if ( $is_overdue ) {
 					++$overdue;
+				}
+				if ( $is_overdue || in_array( $item['priority'], array( 'urgent', 'high' ), true ) && ! $is_resolved ) {
+					$urgent_list[] = array(
+						'id'                 => $item['id'],
+						'ticketCode'         => $item['ticketCode'],
+						'title'              => $item['title'],
+						'area'               => $item['area'],
+						'priorityLabel'      => $item['priorityLabel'],
+						'processLabel'       => $item['processLabel'],
+						'assignedDepartment' => $item['assignedDepartment'],
+						'dueDate'            => $item['dueDate'],
+						'isOverdue'          => $is_overdue,
+					);
 				}
 			}
 
 			if ( $item['satisfactionRating'] > 0 ) {
 				$sat_sum += $item['satisfactionRating'];
 				++$sat_cnt;
-				if ( $item['satisfactionRating'] >= 4 ) {
-					++$sat_good;
-				}
 			}
 
-			$f_label                = $item['fieldLabel'];
-			$by_field[ $f_label ]   = ( $by_field[ $f_label ] ?? 0 ) + 1;
-			$area_key               = '' !== $item['area'] ? $item['area'] : 'Chưa xác định';
-			$by_area[ $area_key ]   = ( $by_area[ $area_key ] ?? 0 ) + 1;
-			$dept_key               = '' !== $item['assignedDepartment'] ? $item['assignedDepartment'] : 'Chưa phân công';
-			$by_dept[ $dept_key ]   = ( $by_dept[ $dept_key ] ?? 0 ) + 1;
+			$f_label              = $item['fieldLabel'];
+			$by_field[ $f_label ] = ( $by_field[ $f_label ] ?? 0 ) + 1;
+			$area_key             = '' !== $item['area'] ? $item['area'] : 'Chưa xác định';
+			$by_area[ $area_key ] = ( $by_area[ $area_key ] ?? 0 ) + 1;
+			$dept_key             = '' !== $item['assignedDepartment'] ? $item['assignedDepartment'] : 'Chưa phân công';
+			$by_dept[ $dept_key ] = ( $by_dept[ $dept_key ] ?? 0 ) + 1;
+
+			$add_detail( $by_field_detail, $f_label, $is_resolved, $is_overdue, $is_spam );
+			$add_detail( $by_area_detail, $area_key, $is_resolved, $is_overdue, $is_spam );
+			$add_detail( $by_dept_detail, $dept_key, $is_resolved, $is_overdue, $is_spam );
 		}
+
+		$finalize_detail = function ( array $map ) {
+			$rows = array_values( $map );
+			foreach ( $rows as &$r ) {
+				$valid               = max( 0, $r['resolved'] + $r['inProgress'] );
+				$r['completionRate'] = $valid > 0 ? round( ( $r['resolved'] / $valid ) * 100, 1 ) : 0;
+			}
+			usort( $rows, function ( $a, $b ) { return $b['total'] <=> $a['total']; } );
+			return $rows;
+		};
 
 		$valid_total     = max( 0, $total - $spam );
 		$completion_rate = $valid_total > 0 ? round( ( $resolved / $valid_total ) * 100, 1 ) : 0;
 		$avg_sat         = $sat_cnt > 0 ? round( $sat_sum / $sat_cnt, 1 ) : 0;
-		$sat_rate        = $sat_cnt > 0 ? round( ( $sat_good / $sat_cnt ) * 100, 1 ) : 0;
+		$sat_rate        = $sat_cnt > 0 ? round( ( $sat_sum / ( $sat_cnt * 5 ) ) * 100, 1 ) : 0;
 
 		arsort( $by_field );
 		arsort( $by_area );
@@ -318,6 +441,10 @@ class PGD_Feedback_Repo {
 			'byField'          => $by_field,
 			'byArea'           => $by_area,
 			'byDepartment'     => $by_dept,
+			'byFieldDetail'    => $finalize_detail( $by_field_detail ),
+			'byAreaDetail'     => $finalize_detail( $by_area_detail ),
+			'byDeptDetail'     => $finalize_detail( $by_dept_detail ),
+			'urgentList'       => array_slice( $urgent_list, 0, 10 ),
 		);
 	}
 
@@ -365,6 +492,7 @@ class PGD_Feedback_Repo {
 			'field'              => (string) $row['field'],
 			'fieldLabel'         => self::FIELD_LABELS[ $row['field'] ] ?? 'Khác',
 			'area'               => (string) $row['area'],
+			'addressDetail'      => (string) ( $row['address_detail'] ?? '' ),
 			'priority'           => (string) $row['priority'],
 			'priorityLabel'      => self::PRIORITY_LABELS[ $row['priority'] ] ?? 'Bình thường',
 			'moderationStatus'   => $mod,

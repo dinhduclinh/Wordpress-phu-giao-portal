@@ -63,6 +63,20 @@ class PGD_Content_REST {
 			'/articles/(?P<id>\d+)',
 			array(
 				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$item = PGD_Article_Repo::get_by_id( $r['id'] );
+						if ( ! $item ) {
+							return new WP_Error( 'pgd_not_found', 'Không tìm thấy bài viết.', array( 'status' => 404 ) );
+						}
+						if ( 'published' !== ( $item['workflowStatus'] ?? '' ) && ! current_user_can( 'edit_posts' ) ) {
+							return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền xem bài viết chưa xuất bản.', array( 'status' => 403 ) );
+						}
+						return rest_ensure_response( array( 'data' => $item ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => function ( WP_REST_Request $r ) {
 						$res = PGD_Article_Repo::update( $r['id'], (array) $r->get_json_params() );

@@ -201,7 +201,7 @@ class PGD_Crawl_Engine {
 			array( 'token' => $src['apiToken'] ),
 			'https://api.apify.com/v2/actor-runs/' . rawurlencode( $pending['runId'] )
 		);
-		$resp = wp_remote_get( $run_url, array( 'timeout' => 20 ) );
+		$resp = wp_remote_get( $run_url, array( 'timeout' => 30 ) );
 		if ( is_wp_error( $resp ) ) {
 			return array(
 				'sourceId'   => $src['id'],
@@ -221,20 +221,26 @@ class PGD_Crawl_Engine {
 			);
 		}
 
-		delete_transient( 'pgd_apify_run_' . $src['id'] );
 		if ( 'SUCCEEDED' !== $run_status ) {
+			delete_transient( 'pgd_apify_run_' . $src['id'] );
 			return self::record_error( $src, 'Apify kết thúc với trạng thái: ' . ( $run_status ?: 'UNKNOWN' ) );
 		}
 
 		$dataset_id = $run_data['defaultDatasetId'] ?? $pending['datasetId'] ?? '';
+		$max_new    = self::get_max_items( $src );
 		$items_url  = add_query_arg(
 			array(
 				'token' => $src['apiToken'],
 				'clean' => 'true',
+				'limit' => max( self::FETCH_POOL_LIMIT, min( 200, $max_new * 2 ) ),
 			),
 			'https://api.apify.com/v2/datasets/' . rawurlencode( $dataset_id ) . '/items'
 		);
-		$items_resp = wp_remote_get( $items_url, array( 'timeout' => 30 ) );
+		$items_resp = wp_remote_get( $items_url, array( 'timeout' => 90 ) );
+		if ( is_wp_error( $items_resp ) ) {
+			$items_resp = wp_remote_get( $items_url, array( 'timeout' => 90 ) );
+		}
+		delete_transient( 'pgd_apify_run_' . $src['id'] );
 		if ( is_wp_error( $items_resp ) ) {
 			return self::record_error( $src, $items_resp->get_error_message() );
 		}
@@ -247,8 +253,44 @@ class PGD_Crawl_Engine {
 		return self::import_items( $src, $items );
 	}
 
+	private static function format_user_error( $err_msg ) {
+		$raw = trim( (string) $err_msg );
+		if ( '' === $raw ) {
+			return 'Đã xảy ra lỗi không xác định khi thu thập tin.';
+		}
+		if ( false !== stripos( $raw, 'cURL error 28' ) || false !== stripos( $raw, 'timed out' ) || false !== stripos( $raw, 'timeout' ) ) {
+			if ( false !== stripos( $raw, 'SSL' ) ) {
+				return 'Kết nối bảo mật (SSL) tới máy chủ nguồn bị quá thời gian chờ. Vui lòng thử lại sau ít phút.';
+			}
+			return 'Kết nối tới nguồn tin bị quá thời gian chờ do mạng chậm hoặc máy chủ phản hồi lâu. Vui lòng thử lại sau.';
+		}
+		if ( false !== stripos( $raw, 'cURL error 6' ) || false !== stripos( $raw, 'Could not resolve host' ) ) {
+			return 'Không tìm thấy địa chỉ máy chủ nguồn tin. Vui lòng kiểm tra lại đường dẫn URL hoặc kết nối mạng.';
+		}
+		if ( false !== stripos( $raw, 'cURL error 7' ) || false !== stripos( $raw, 'Failed to connect' ) ) {
+			return 'Không thể kết nối tới máy chủ nguồn tin. Máy chủ có thể đang bảo trì hoặc tạm thời gián đoạn.';
+		}
+		if ( false !== stripos( $raw, 'cURL error 35' ) || false !== stripos( $raw, 'cURL error 60' ) || false !== stripos( $raw, 'SSL certificate' ) ) {
+			return 'Lỗi chứng chỉ bảo mật (SSL) khi kết nối tới nguồn tin.';
+		}
+		if ( false !== stripos( $raw, 'cURL error' ) ) {
+			return 'Lỗi kết nối mạng khi lấy dữ liệu từ nguồn tin. Vui lòng thử lại sau.';
+		}
+		if ( false !== stripos( $raw, 'Apify kết thúc với trạng thái:' ) ) {
+			return 'Quá trình lấy bài viết Facebook trên Apify không thành công. Vui lòng thử lại sau.';
+		}
+		if ( false !== stripos( $raw, 'HTTP 401' ) || false !== stripos( $raw, 'HTTP 403' ) || false !== stripos( $raw, 'Invalid token' ) ) {
+			return 'Mã Apify API Token không hợp lệ hoặc đã hết quyền truy cập.';
+		}
+		if ( false !== stripos( $raw, 'credit' ) || false !== stripos( $raw, 'usage' ) || false !== stripos( $raw, 'exceeded' ) ) {
+			return 'Tài khoản Apify đã hết hạn mức sử dụng trong tháng.';
+		}
+		return $raw;
+	}
+
 	private static function record_error( array $src, $err_msg ) {
 		global $wpdb;
+		$err_msg  = self::format_user_error( $err_msg );
 		$now      = self::now_mysql();
 		$next     = self::calc_next_run( $src['scheduleInterval'], $src['scheduleConfig'] ?? array() );
 		$failures = (int) $src['consecutiveFailures'] + 1;
@@ -410,14 +452,15 @@ class PGD_Crawl_Engine {
 		if ( '' !== $from_date ) {
 			$apify_body['onlyPostsNewerThan'] = $from_date;
 		}
-		$resp = wp_remote_post(
-			$endpoint,
-			array(
-				'timeout' => 25,
-				'headers' => array( 'Content-Type' => 'application/json' ),
-				'body'    => wp_json_encode( $apify_body ),
-			)
+		$post_args = array(
+			'timeout' => 60,
+			'headers' => array( 'Content-Type' => 'application/json' ),
+			'body'    => wp_json_encode( $apify_body ),
 		);
+		$resp = wp_remote_post( $endpoint, $post_args );
+		if ( is_wp_error( $resp ) ) {
+			$resp = wp_remote_post( $endpoint, $post_args );
+		}
 		if ( is_wp_error( $resp ) ) {
 			return self::record_error( $src, $resp->get_error_message() );
 		}

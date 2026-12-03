@@ -50,6 +50,11 @@ class PGD_Feedback_REST {
 			'/feedbacks/(?P<id>\d+)',
 			array(
 				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_feedback' ),
+					'permission_callback' => array( $this, 'can_manage' ),
+				),
+				array(
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( $this, 'update_feedback' ),
 					'permission_callback' => array( $this, 'can_manage' ),
@@ -93,6 +98,7 @@ class PGD_Feedback_REST {
 			array(
 				'only_public'       => ! $include_all,
 				'field'             => $req->get_param( 'field' ),
+				'area'              => $req->get_param( 'area' ),
 				'priority'          => $req->get_param( 'priority' ),
 				'moderation_status' => $req->get_param( 'moderation_status' ),
 				'process_status'    => $req->get_param( 'process_status' ),
@@ -156,6 +162,14 @@ class PGD_Feedback_REST {
 				),
 			)
 		);
+	}
+
+	public function get_feedback( WP_REST_Request $req ) {
+		$item = PGD_Feedback_Repo::get_by_id( (int) $req->get_param( 'id' ) );
+		if ( ! $item ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy phản ánh.', array( 'status' => 404 ) );
+		}
+		return rest_ensure_response( array( 'data' => $item ) );
 	}
 
 	public function update_feedback( WP_REST_Request $req ) {

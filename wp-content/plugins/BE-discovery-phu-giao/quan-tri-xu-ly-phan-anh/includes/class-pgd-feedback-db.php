@@ -31,6 +31,7 @@ class PGD_Feedback_DB {
 			attachments_json longtext NULL,
 			field varchar(60) NOT NULL DEFAULT 'infrastructure',
 			area varchar(120) NOT NULL DEFAULT '',
+			address_detail varchar(300) NOT NULL DEFAULT '',
 			priority varchar(20) NOT NULL DEFAULT 'normal',
 			moderation_status varchar(20) NOT NULL DEFAULT 'pending',
 			moderation_note varchar(500) NOT NULL DEFAULT '',

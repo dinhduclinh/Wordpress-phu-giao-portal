@@ -211,7 +211,12 @@ class PGD_Content_Admin {
 					url: pgdPostPreviewConfig.restBase + '/articles/' + id,
 					method: 'GET',
 					beforeSend: function(xhr){ xhr.setRequestHeader('X-WP-Nonce', pgdPostPreviewConfig.nonce); }
-				}).done(function(res){ showPgdPreview(res && res.data ? res.data : res); });
+				}).done(function(res){
+					showPgdPreview(res && res.data ? res.data : res);
+				}).fail(function(xhr){
+					var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Không tải được nội dung xem trước.';
+					alert(msg);
+				});
 			});
 
 			if($('#pgd-title-label').length && $('#titlewrap').length){
@@ -474,7 +479,7 @@ class PGD_Content_Admin {
 	public function print_posts_stt_column_css() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $screen && 'post' === $screen->post_type ) {
-			echo '<style>.wp-list-table .column-pgd_stt{width:52px;text-align:center;}</style>';
+			echo '<style>.wp-list-table .column-pgd_stt{width:52px;text-align:center;}#post-search-input{padding-right:34px!important;background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%231e293b\' stroke-width=\'2.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'8\'/%3E%3Cpath d=\'m21 21-4.3-4.3\'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px 16px!important;}</style>';
 		}
 	}
 
