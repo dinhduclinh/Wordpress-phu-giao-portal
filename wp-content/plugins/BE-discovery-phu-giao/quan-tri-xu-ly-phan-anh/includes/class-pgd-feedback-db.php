@@ -1,0 +1,63 @@
+<?php
+/**
+ * Database schema for Group 6: Quản lý xử lý phản ánh.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class PGD_Feedback_DB {
+
+	public static function table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_feedbacks';
+	}
+
+	public static function install() {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$charset_collate = $wpdb->get_charset_collate();
+		$table           = self::table();
+
+		$sql = "CREATE TABLE {$table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			ticket_code varchar(40) NOT NULL,
+			source_channel varchar(20) NOT NULL DEFAULT 'web',
+			sender_name varchar(160) NOT NULL,
+			sender_phone varchar(40) NOT NULL DEFAULT '',
+			sender_email varchar(160) NOT NULL DEFAULT '',
+			title varchar(500) NOT NULL,
+			content longtext NOT NULL,
+			attachments_json longtext NULL,
+			field varchar(60) NOT NULL DEFAULT 'infrastructure',
+			area varchar(120) NOT NULL DEFAULT '',
+			priority varchar(20) NOT NULL DEFAULT 'normal',
+			moderation_status varchar(20) NOT NULL DEFAULT 'pending',
+			moderation_note varchar(500) NOT NULL DEFAULT '',
+			assigned_department varchar(160) NOT NULL DEFAULT '',
+			assigned_staff varchar(160) NOT NULL DEFAULT '',
+			process_status varchar(20) NOT NULL DEFAULT 'new',
+			due_date varchar(20) NOT NULL DEFAULT '',
+			response_content longtext NULL,
+			evidence_json longtext NULL,
+			responded_at varchar(30) NOT NULL DEFAULT '',
+			satisfaction_rating tinyint(3) unsigned NOT NULL DEFAULT 0,
+			satisfaction_note varchar(500) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY uniq_ticket (ticket_code),
+			KEY idx_mod_proc (moderation_status, process_status),
+			KEY idx_field_area (field, area)
+		) {$charset_collate};";
+
+		dbDelta( $sql );
+		update_option( 'pgd_feedback_db_version', PGD_FEEDBACK_DB_VERSION );
+	}
+
+	public static function maybe_upgrade() {
+		if ( get_option( 'pgd_feedback_db_version', '' ) !== PGD_FEEDBACK_DB_VERSION ) {
+			self::install();
+		}
+	}
+}

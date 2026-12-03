@@ -282,15 +282,16 @@
 			paginateTable('#pgd-notices-tbody', noticesCache, (n, stt) => {
 				const locked = !canApprove && (n.workflowStatus === 'approved' || n.workflowStatus === 'published');
 				const canDel = canApprove || n.workflowStatus === 'draft' || n.workflowStatus === 'rejected';
+				const editUrl = `post.php?post=${n.id}&action=edit`;
 				return `
 				<tr>
-					<td>${stt}</td>
+					<td style="text-align:center;">${stt}</td>
 					<td class="title column-title has-row-actions column-primary">
-						<strong>${locked ? esc(n.title) : `<a href="#" class="row-title pgd-nt-edit" data-id="${n.id}">${esc(n.title)}</a>`}</strong>
+						<strong>${locked ? esc(n.title) : `<a href="${editUrl}" class="row-title">${esc(n.title)}</a>`}</strong>
 						${n.reviewNote ? `<div class="description" style="color:#b32d2e;">Lý do từ chối: ${esc(n.reviewNote)}</div>` : ''}
 						<div class="row-actions">
 							<span><a href="#" class="pgd-nt-preview" data-id="${n.id}">Xem trước</a> | </span>
-							${locked ? '<span style="color:#646970;">Đã khóa chỉnh sửa</span>' : `<span class="edit"><a href="#" class="pgd-nt-edit" data-id="${n.id}">Sửa</a>${canDel ? ' | ' : ''}</span>`}
+							${locked ? '<span style="color:#646970;">Đã khóa chỉnh sửa</span>' : `<span class="edit"><a href="${editUrl}">Sửa</a>${canDel ? ' | ' : ''}</span>`}
 							${canDel ? `<span class="trash"><a href="#" class="submitdelete pgd-nt-del" data-id="${n.id}">Xóa</a></span>` : ''}
 						</div>
 					</td>
@@ -304,56 +305,14 @@
 	}
 	if ($('#pgd-notices-tbody').length) {
 		loadNotices();
-		let ntSlugManual = false;
-		$('#pgd-nt-slug').on('input', function () { ntSlugManual = $(this).val().trim() !== ''; });
-		$('#pgd-nt-title').on('input', function () {
-			if (!ntSlugManual) {
-				$('#pgd-nt-slug').val(toSlug($(this).val()));
-			}
-		});
-		$('#pgd-add-notice-btn').on('click', (e) => { e.preventDefault(); $('#pgd-notice-form')[0].reset(); $('#pgd-nt-id').val(''); $('#pgd-nt-slug').val(''); ntSlugManual = false; setEditorContent('pgd-nt-content', ''); $('#pgd-notice-modal').fadeIn(120); });
-		$(document).on('click', '.pgd-nt-close, #pgd-notice-modal .pgd-modal-backdrop', () => $('#pgd-notice-modal').fadeOut(120));
 		$(document).on('click', '.pgd-nt-preview', function (e) {
 			e.preventDefault();
 			openPreviewModal(noticesCache.find((x) => x.id === Number($(this).data('id'))));
-		});
-		$(document).on('click', '.pgd-nt-edit', function (e) {
-			e.preventDefault();
-			const n = noticesCache.find((x) => x.id === Number($(this).data('id')));
-			if (!n) return;
-			$('#pgd-nt-id').val(n.id);
-			$('#pgd-nt-title').val(n.title);
-			$('#pgd-nt-slug').val(n.slug || '');
-			ntSlugManual = false;
-			$('#pgd-nt-priority').val(n.priority || 'normal');
-			$('#pgd-nt-docnum').val(n.docNumber || '');
-			$('#pgd-nt-status').val(n.workflowStatus || 'draft');
-			$('#pgd-nt-author').val(n.author || '');
-			$('#pgd-nt-summary').val(n.summary || '');
-			setEditorContent('pgd-nt-content', n.content || '');
-			$('#pgd-notice-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-nt-del', function (e) {
 			e.preventDefault();
 			if (!confirm('Xóa thông báo này?')) return;
 			api(`/articles/${$(this).data('id')}`, 'DELETE').done(() => { showNotice('Đã xóa thông báo.'); loadNotices(); });
-		});
-		$('#pgd-notice-form').on('submit', function (e) {
-			e.preventDefault();
-			const id = $('#pgd-nt-id').val();
-			api(id ? `/articles/${id}` : '/articles', id ? 'PUT' : 'POST', {
-				title: $('#pgd-nt-title').val().trim(),
-				slug: $('#pgd-nt-slug').val().trim(),
-				contentType: 'notice',
-				category: 'admin',
-				priority: $('#pgd-nt-priority').val(),
-				docNumber: $('#pgd-nt-docnum').val().trim(),
-				workflowStatus: $('#pgd-nt-status').val(),
-				author: $('#pgd-nt-author').val().trim(),
-				summary: $('#pgd-nt-summary').val().trim(),
-				content: getEditorContent('pgd-nt-content'),
-			}).done(() => { $('#pgd-notice-modal').fadeOut(120); showNotice('Đã lưu thông báo.'); loadNotices(); })
-				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu thông báo.', 'error'));
 		});
 	}
 
@@ -428,7 +387,7 @@
 	/* ── UC 4: Lập lịch xuất bản ── */
 	const schedPageState = { page: 1 };
 	function loadSchedule() {
-		api('/articles?include_all=1').done((res) => {
+		api('/articles?include_all=1&workflow_status=approved').done((res) => {
 			paginateTable('#pgd-sched-tbody', res.data || [], (a, stt) => `
 				<tr data-id="${a.id}">
 					<td>${stt}</td>
@@ -438,7 +397,7 @@
 					<td><input type="datetime-local" class="pgd-sch-unpub" value="${esc(a.unpublishAt || '')}" /></td>
 					<td><button type="button" class="button button-primary button-small pgd-sch-save">Lưu lịch</button></td>
 				</tr>
-			`, '<tr><td colspan="6">Chưa có bài viết nào.</td></tr>', schedPageState, 20);
+			`, '<tr><td colspan="6">Chưa có tin/bài nào ở trạng thái đã phê duyệt.</td></tr>', schedPageState, 20);
 		});
 	}
 	if ($('#pgd-sched-tbody').length) {

@@ -193,10 +193,13 @@ class PGD_Article_Repo {
 		usort(
 			$items,
 			function ( $a, $b ) {
-				if ( $a['isFeatured'] !== $b['isFeatured'] ) {
-					return $a['isFeatured'] ? -1 : 1;
+				$a_feat = ( 'notice' !== $a['contentType'] ) && $a['isFeatured'];
+				$b_feat = ( 'notice' !== $b['contentType'] ) && $b['isFeatured'];
+				if ( $a_feat !== $b_feat ) {
+					return $a_feat ? -1 : 1;
 				}
-				return $b['id'] <=> $a['id'];
+				$cmp = ( (int) ( $b['postDateTs'] ?? 0 ) ) <=> ( (int) ( $a['postDateTs'] ?? 0 ) );
+				return 0 !== $cmp ? $cmp : ( $b['id'] <=> $a['id'] );
 			}
 		);
 		return $items;
@@ -455,7 +458,7 @@ class PGD_Article_Repo {
 		$args = array(
 			'post_type'      => 'revision',
 			'post_status'    => 'inherit',
-			'posts_per_page' => 200,
+			'posts_per_page' => 500,
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		);
@@ -631,6 +634,7 @@ class PGD_Article_Repo {
 			'publishAt'        => (string) get_post_meta( $id, '_pgd_publish_at', true ),
 			'unpublishAt'      => (string) get_post_meta( $id, '_pgd_unpublish_at', true ),
 			'publishedAt'      => '' !== $pub_label ? $pub_label : get_the_date( 'd/m/Y', $post ),
+			'postDateTs'       => (int) get_post_timestamp( $post ),
 			'versionNumber'    => is_array( $revs ) ? count( $revs ) + 1 : 1,
 			'createdAt'        => $post->post_date,
 			'updatedAt'        => $post->post_modified,

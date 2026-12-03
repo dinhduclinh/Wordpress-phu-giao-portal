@@ -209,7 +209,7 @@ class PGD_Crawl_Admin {
 							<div class="pgd-meta-field">
 								<label for="pgd-cr-max-items">Số bài lấy tối đa / lượt</label>
 								<input type="number" id="pgd-cr-max-items" min="0" max="200" value="5" />
-								<p class="description" style="margin:4px 0 0;font-size:11px;">Mặc định 5 bài/lượt. Nhập 0 để lấy toàn bộ bài đạt điều kiện (tối đa 100 bài/lượt).</p>
+								<p class="description" style="margin:4px 0 0;font-size:11px;">Nhập 0 để lấy toàn bộ bài đạt điều kiện (tối đa 100 bài/lượt).</p>
 							</div>
 							<div class="pgd-meta-field pgd-meta-full">
 								<div class="pgd-flex-row" style="gap:18px;">

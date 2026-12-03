@@ -1,0 +1,148 @@
+<?php
+/**
+ * REST API endpoints for Group 6: Quản lý xử lý phản ánh.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class PGD_Feedback_REST {
+
+	public function register_routes() {
+		register_rest_route(
+			PGD_REST_NAMESPACE,
+			'/feedbacks',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'list_feedbacks' ),
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_feedback' ),
+					'permission_callback' => '__return_true',
+				),
+			)
+		);
+
+		register_rest_route(
+			PGD_REST_NAMESPACE,
+			'/feedbacks/lookup',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'lookup_feedback' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			PGD_REST_NAMESPACE,
+			'/feedbacks/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'update_feedback' ),
+					'permission_callback' => array( $this, 'can_manage' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_feedback' ),
+					'permission_callback' => array( $this, 'can_manage' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			PGD_REST_NAMESPACE,
+			'/feedbacks/(?P<id>\d+)/satisfaction',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'rate_satisfaction' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			PGD_REST_NAMESPACE,
+			'/feedback-stats',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_stats' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+			)
+		);
+	}
+
+	public function can_manage() {
+		return current_user_can( 'edit_others_posts' );
+	}
+
+	public function list_feedbacks( WP_REST_Request $req ) {
+		$include_all = $req->get_param( 'include_all' ) && $this->can_manage();
+		$items       = PGD_Feedback_Repo::get_all(
+			array(
+				'only_public'       => ! $include_all,
+				'field'             => $req->get_param( 'field' ),
+				'priority'          => $req->get_param( 'priority' ),
+				'moderation_status' => $req->get_param( 'moderation_status' ),
+				'process_status'    => $req->get_param( 'process_status' ),
+				'search'            => $req->get_param( 'search' ),
+			)
+		);
+		return rest_ensure_response( array( 'data' => $items ) );
+	}
+
+	public function create_feedback( WP_REST_Request $req ) {
+		$params = $req->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = $req->get_params();
+		}
+		$res = PGD_Feedback_Repo::create( $params );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return new WP_REST_Response( array( 'data' => $res ), 201 );
+	}
+
+	public function lookup_feedback( WP_REST_Request $req ) {
+		$code = (string) $req->get_param( 'code' );
+		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::lookup( $code ) ) );
+	}
+
+	public function update_feedback( WP_REST_Request $req ) {
+		$params = $req->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = $req->get_params();
+		}
+		$res = PGD_Feedback_Repo::update( (int) $req->get_param( 'id' ), $params );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return rest_ensure_response( array( 'data' => $res ) );
+	}
+
+	public function delete_feedback( WP_REST_Request $req ) {
+		$ok = PGD_Feedback_Repo::delete( (int) $req->get_param( 'id' ) );
+		return rest_ensure_response( array( 'deleted' => $ok ) );
+	}
+
+	public function rate_satisfaction( WP_REST_Request $req ) {
+		$params = $req->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = $req->get_params();
+		}
+		$res = PGD_Feedback_Repo::rate_satisfaction(
+			(int) $req->get_param( 'id' ),
+			(int) ( $params['rating'] ?? 5 ),
+			(string) ( $params['note'] ?? '' )
+		);
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return rest_ensure_response( array( 'data' => $res ) );
+	}
+
+	public function get_stats() {
+		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::get_stats() ) );
+	}
+}

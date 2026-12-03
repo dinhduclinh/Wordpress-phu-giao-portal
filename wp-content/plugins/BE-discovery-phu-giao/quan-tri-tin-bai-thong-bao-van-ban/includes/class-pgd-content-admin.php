@@ -21,6 +21,8 @@ class PGD_Content_Admin {
 		add_action( 'admin_head-edit.php', array( $this, 'print_posts_stt_column_css' ) );
 		add_action( 'admin_head-post.php', array( $this, 'print_compact_publish_box_css' ) );
 		add_action( 'admin_head-post-new.php', array( $this, 'print_compact_publish_box_css' ) );
+		add_action( 'load-post.php', array( $this, 'override_notice_editor_labels' ) );
+		add_action( 'load-post-new.php', array( $this, 'override_notice_editor_labels' ) );
 		add_action( 'edit_form_top', array( $this, 'render_title_field_label' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_post_assets' ) );
 
@@ -62,9 +64,30 @@ class PGD_Content_Admin {
 		return $settings;
 	}
 
+	public function override_notice_editor_labels() {
+		global $wp_post_types, $title;
+		$is_notice = ( 'notice' === sanitize_key( $_GET['pgd_content_type'] ?? '' ) );
+		if ( ! $is_notice && isset( $_GET['post'] ) ) {
+			$post_id   = absint( $_GET['post'] );
+			$is_notice = ( 'notice' === get_post_meta( $post_id, '_pgd_content_type', true ) );
+		}
+		if ( ! $is_notice || ! isset( $wp_post_types['post']->labels ) ) {
+			return;
+		}
+		$labels               = $wp_post_types['post']->labels;
+		$labels->add_new      = 'Thêm thông báo';
+		$labels->add_new_item = 'Thêm thông báo';
+		$labels->edit_item    = 'Sửa thông báo';
+		$labels->new_item     = 'Thông báo mới';
+		$title                = isset( $_GET['post'] ) ? 'Sửa thông báo' : 'Thêm thông báo';
+	}
+
 	public function render_title_field_label( $post ) {
 		if ( $post && 'post' === $post->post_type ) {
-			echo '<label id="pgd-title-label" class="pgd-title-label" for="title" style="display:none;">Tiêu đề bài viết <span style="color:#d63638;">*</span></label>';
+			$ctype     = get_post_meta( $post->ID, '_pgd_content_type', true ) ?: sanitize_key( $_GET['pgd_content_type'] ?? 'article' );
+			$is_notice = ( 'notice' === $ctype );
+			$label     = $is_notice ? 'Tiêu đề thông báo' : 'Tiêu đề bài viết';
+			echo '<label id="pgd-title-label" class="pgd-title-label" for="title" style="display:none;">' . esc_html( $label ) . ' <span style="color:#d63638;">*</span></label>';
 		}
 	}
 
@@ -195,6 +218,44 @@ class PGD_Content_Admin {
 				$('#titlewrap').prepend($('#pgd-title-label').css('display', 'inline-block'));
 				$('#title').attr('placeholder', 'Nhập tiêu đề bài viết...');
 			}
+			function syncNoticeLabels(){
+				if(!$('#pgd_content_type').length) return;
+				var isNotice = ($('#pgd_content_type').val() === 'notice');
+				var h1El = $('.wrap > h1.wp-heading-inline').first();
+				var addBtnEl = $('.wrap > a.page-title-action').first();
+				if(isNotice){
+					if(h1El.length){
+						var cur = h1El.text().trim();
+						if(cur.indexOf('Thêm') !== -1){
+							h1El.text('Thêm thông báo');
+							document.title = document.title.replace('Thêm Bài Viết', 'Thêm thông báo');
+						} else if(cur.indexOf('Sửa') !== -1){
+							h1El.text('Sửa thông báo');
+							document.title = document.title.replace('Sửa bài viết', 'Sửa thông báo');
+						}
+					}
+					if(addBtnEl.length){
+						addBtnEl.text('Thêm thông báo').attr('href', 'post-new.php?pgd_content_type=notice');
+					}
+					$('#pgd-title-label').html('Tiêu đề thông báo <span style=\"color:#d63638;\">*</span>');
+					$('#title').attr('placeholder', 'Nhập tiêu đề thông báo...');
+					$('#categorydiv, #postimagediv, .pgd-featured-hint').hide();
+				} else {
+					if(h1El.length){
+						var cur2 = h1El.text().trim();
+						if(cur2 === 'Thêm thông báo') h1El.text('Thêm Bài Viết');
+						if(cur2 === 'Sửa thông báo') h1El.text('Sửa bài viết');
+					}
+					if(addBtnEl.length){
+						addBtnEl.text('Thêm Bài Viết').attr('href', 'post-new.php');
+					}
+					$('#pgd-title-label').html('Tiêu đề bài viết <span style=\"color:#d63638;\">*</span>');
+					$('#title').attr('placeholder', 'Nhập tiêu đề bài viết...');
+					$('#categorydiv, #postimagediv, .pgd-featured-hint').show();
+				}
+			}
+			syncNoticeLabels();
+			$('#pgd_content_type').on('change', syncNoticeLabels);
 			if (!$('#save-post').length) {
 				$('#save-action').hide();
 			} else {
@@ -245,8 +306,19 @@ class PGD_Content_Admin {
 	}
 
 	public function register_post_metabox() {
-		remove_meta_box( 'formatdiv', 'post', 'side' );
-		remove_meta_box( 'tagsdiv-post_tag', 'post', 'side' );
+		foreach ( array( 'formatdiv', 'tagsdiv-post_tag', 'trackbacksdiv', 'commentstatusdiv', 'commentsdiv', 'slugdiv', 'authordiv' ) as $box ) {
+			remove_meta_box( $box, 'post', 'side' );
+			remove_meta_box( $box, 'post', 'normal' );
+		}
+		remove_meta_box( 'postcustom', 'post', 'normal' );
+		$is_notice = ( 'notice' === sanitize_key( $_GET['pgd_content_type'] ?? '' ) );
+		if ( ! $is_notice && isset( $_GET['post'] ) ) {
+			$is_notice = ( 'notice' === get_post_meta( absint( $_GET['post'] ), '_pgd_content_type', true ) );
+		}
+		if ( $is_notice ) {
+			remove_meta_box( 'categorydiv', 'post', 'side' );
+			remove_meta_box( 'postimagediv', 'post', 'side' );
+		}
 		add_meta_box(
 			'pgd_post_extra_meta',
 			'Thông tin bổ sung (Phú Giáo Discovery)',
@@ -259,8 +331,12 @@ class PGD_Content_Admin {
 
 	public function render_post_metabox( WP_Post $post ) {
 		wp_nonce_field( 'pgd_save_post_meta', 'pgd_post_meta_nonce' );
-		$id          = $post->ID;
-		$ctype       = get_post_meta( $id, '_pgd_content_type', true ) ?: 'article';
+		$id            = $post->ID;
+		$default_ctype = sanitize_key( $_GET['pgd_content_type'] ?? '' );
+		if ( ! in_array( $default_ctype, array( 'article', 'event', 'notice' ), true ) ) {
+			$default_ctype = 'article';
+		}
+		$ctype         = get_post_meta( $id, '_pgd_content_type', true ) ?: $default_ctype;
 		$priority    = get_post_meta( $id, '_pgd_priority', true ) ?: 'normal';
 		$doc_num     = get_post_meta( $id, '_pgd_doc_number', true );
 		$featured    = '1' === get_post_meta( $id, '_pgd_is_featured', true );
@@ -274,27 +350,29 @@ class PGD_Content_Admin {
 		$review_note = get_post_meta( $id, '_pgd_review_note', true );
 		$views       = (int) get_post_meta( $id, '_pgd_views', true );
 		?>
-		<p class="description" style="margin-bottom:8px;">
+		<p class="description pgd-featured-hint" style="margin-bottom:8px;<?php echo 'notice' === $ctype ? 'display:none;' : ''; ?>">
 			<strong>Lưu ý:</strong> Tin tức &amp; Sự kiện bắt buộc chọn <strong>Ảnh đại diện (Featured Image)</strong> ở cột bên phải. Trong khung soạn thảo có sẵn nút <strong>Khung xanh</strong>, <strong>↑ Lên / ↓ Xuống</strong>, <strong>Toàn màn hình</strong>.
 		</p>
 		<table class="form-table" role="presentation">
 			<tbody>
-				<tr>
-					<th><label for="pgd_content_type">Loại bài đăng</label></th>
-					<td>
-						<select name="pgd_content_type" id="pgd_content_type">
-							<option value="article" <?php selected( $ctype, 'article' ); ?>>Tin tức</option>
-							<option value="event" <?php selected( $ctype, 'event' ); ?>>Sự kiện</option>
-							<option value="notice" <?php selected( $ctype, 'notice' ); ?>>Thông báo</option>
-						</select>
-						<label style="margin-left:16px;">
-							<input type="checkbox" name="pgd_is_featured" value="1" <?php checked( $featured ); ?> /> Nổi bật
-						</label>
-						<span style="margin-left:16px;color:#646970;">Lượt xem: <strong><?php echo esc_html( $views ); ?></strong></span>
-					</td>
-				</tr>
+				<?php if ( 'notice' === $ctype ) : ?>
+					<input type="hidden" name="pgd_content_type" id="pgd_content_type" value="notice" />
+				<?php else : ?>
+					<tr>
+						<th><label for="pgd_content_type">Loại bài đăng</label></th>
+						<td>
+							<select name="pgd_content_type" id="pgd_content_type">
+								<option value="article" <?php selected( $ctype, 'article' ); ?>>Tin tức</option>
+								<option value="event" <?php selected( $ctype, 'event' ); ?>>Sự kiện</option>
+							</select>
+							<label style="margin-left:16px;">
+								<input type="checkbox" name="pgd_is_featured" value="1" <?php checked( $featured ); ?> /> Nổi bật
+							</label>
+						</td>
+					</tr>
+				<?php endif; ?>
 				<tr class="pgd-row-notice" style="<?php echo 'notice' === $ctype ? '' : 'display:none;'; ?>">
-					<th><label for="pgd_priority">Mức độ / Số hiệu thông báo</label></th>
+					<th><label for="pgd_priority">Loại thông báo</label></th>
 					<td>
 						<select name="pgd_priority" id="pgd_priority">
 							<option value="normal" <?php selected( $priority, 'normal' ); ?>>Thông báo hành chính</option>
@@ -329,7 +407,7 @@ class PGD_Content_Admin {
 					</td>
 				</tr>
 				<tr>
-					<th><label for="pgd_review_note">Ghi chú kiểm duyệt / Từ chối</label></th>
+					<th><label for="pgd_review_note">Ghi chú kiểm duyệt</label></th>
 					<td>
 						<?php if ( current_user_can( 'edit_others_posts' ) ) : ?>
 							<input type="text" id="pgd_review_note" name="pgd_review_note" value="<?php echo esc_attr( $review_note ); ?>" placeholder="Nhập ghi chú hoặc lý do trả bài về Nháp..." class="large-text" />
@@ -384,6 +462,12 @@ class PGD_Content_Admin {
 		update_post_meta( $post_id, '_pgd_source_url', esc_url_raw( wp_unslash( $_POST['pgd_source_url'] ?? '' ) ) );
 		if ( current_user_can( 'edit_others_posts' ) && isset( $_POST['pgd_review_note'] ) ) {
 			update_post_meta( $post_id, '_pgd_review_note', sanitize_text_field( wp_unslash( $_POST['pgd_review_note'] ) ) );
+		}
+		if ( 'notice' === $ctype ) {
+			$admin_term = get_term_by( 'slug', 'admin', 'category' );
+			if ( $admin_term ) {
+				wp_set_post_categories( $post_id, array( (int) $admin_term->term_id ), false );
+			}
 		}
 	}
 
@@ -511,90 +595,28 @@ class PGD_Content_Admin {
 	}
 
 	public function render_notices_page() {
+		$new_notice_url = admin_url( 'post-new.php?pgd_content_type=notice' );
 		?>
 		<div class="wrap">
 			<h1 class="wp-heading-inline">Quản lý thông báo</h1>
-			<a href="#" id="pgd-add-notice-btn" class="page-title-action">Thêm thông báo</a>
+			<a href="<?php echo esc_url( $new_notice_url ); ?>" id="pgd-add-notice-btn" class="page-title-action">Thêm thông báo</a>
 			<hr class="wp-header-end">
 			<div id="pgd-content-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 			<table class="wp-list-table widefat fixed striped table-view-list">
 				<thead>
 					<tr>
-						<th style="width:52px;">STT</th>
+						<th style="width:52px;text-align:center;">STT</th>
 						<th>Tiêu đề thông báo</th>
-						<th>Phân loại</th>
-						<th>Số văn bản</th>
-						<th>Người đăng</th>
-						<th>Trạng thái</th>
+						<th style="width:150px;">Phân loại</th>
+						<th style="width:160px;">Số văn bản</th>
+						<th style="width:180px;">Người đăng</th>
+						<th style="width:140px;">Trạng thái</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-notices-tbody">
 					<tr><td colspan="6">Đang tải dữ liệu...</td></tr>
 				</tbody>
 			</table>
-			<div id="pgd-notice-modal" class="pgd-modal" style="display:none;">
-				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog" style="max-width:780px;">
-					<div class="pgd-modal-header">
-						<h2>Soạn / Cập nhật thông báo</h2>
-						<button type="button" class="pgd-modal-close pgd-nt-close">&times;</button>
-					</div>
-					<form id="pgd-notice-form">
-						<input type="hidden" id="pgd-nt-id" value="">
-						<div class="pgd-modal-body">
-							<table class="form-table">
-								<tr>
-									<th><label for="pgd-nt-title">Tiêu đề thông báo</label></th>
-									<td><input type="text" id="pgd-nt-title" class="large-text" required></td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-slug">Đường dẫn (Slug)</label></th>
-									<td><input type="text" id="pgd-nt-slug" class="regular-text" placeholder="tu-dong-tao-neu-de-trong"></td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-priority">Mức độ</label></th>
-									<td>
-										<select id="pgd-nt-priority">
-											<option value="normal">Thông báo hành chính</option>
-											<option value="urgent">Tin khẩn</option>
-										</select>
-									</td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-docnum">Số văn bản</label></th>
-									<td><input type="text" id="pgd-nt-docnum" class="regular-text" placeholder="VD: 123/TB-UBND"></td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-author">Người đăng</label></th>
-									<td><input type="text" id="pgd-nt-author" class="regular-text" value="<?php echo esc_attr( wp_get_current_user()->display_name ); ?>"></td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-status">Trạng thái</label></th>
-									<td>
-										<select id="pgd-nt-status">
-											<option value="draft">Soạn thảo</option>
-											<option value="pending">Chờ duyệt</option>
-											<option value="published">Xuất bản</option>
-										</select>
-									</td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-summary">Tóm tắt</label></th>
-									<td><textarea id="pgd-nt-summary" rows="3" class="large-text"></textarea></td>
-								</tr>
-								<tr>
-									<th><label for="pgd-nt-content">Nội dung</label></th>
-									<td><?php wp_editor( '', 'pgd-nt-content', array( 'textarea_rows' => 10, 'media_buttons' => true, 'quicktags' => false ) ); ?></td>
-								</tr>
-							</table>
-						</div>
-						<div class="pgd-modal-footer">
-							<button type="button" class="button pgd-nt-close">Hủy</button>
-							<button type="submit" class="button button-primary">Lưu thông báo</button>
-						</div>
-					</form>
-				</div>
-			</div>
 			<?php $this->render_preview_modal(); ?>
 		</div>
 		<?php
