@@ -454,6 +454,27 @@ class PGD_Banner_Repository {
 				'sortOrder'     => 4,
 				'isActive'      => true,
 			),
+			array(
+				'position'      => 'hero_home',
+				'slideType'     => 'destination',
+				'name'          => 'KDL SUỐI RẠC & SUỐI RĂM',
+				'timelineLabel' => 'KDL SUỐI RẠC TÀ LÁCH',
+				'subName'       => 'Ốc đảo dã ngoại tắm suối',
+				'slogan'        => 'Trải nghiệm dòng suối đá tự nhiên trong lành giữa thiên nhiên tươi đẹp',
+				'badgeText'     => 'DU LỊCH SINH THÁI TỰ NHIÊN',
+				'description'   => 'Khu du lịch sinh thái Suối Rạc (Tà Lách) và Suối Răm tại Ấp Tân Thịnh, Xã Phú Giáo đưa du khách về với dòng suối đá tự nhiên trong vắt róc rách len lỏi qua ghềnh đá, không khí mát lành lý tưởng cho dã ngoại cuối tuần.',
+				'mediaType'     => 'image',
+				'image'         => '/images/destinations/suoi-rat-phu-giao.jpg',
+				'stats'         => array(
+					array( 'label' => 'Địa bàn', 'value' => 'Ấp Tân Thịnh' ),
+					array( 'label' => 'Hoạt động', 'value' => 'Tắm suối & Picnic' ),
+					array( 'label' => 'Thời gian', 'value' => 'Mở cửa cả ngày' ),
+					array( 'label' => 'Đánh giá', 'value' => '4.8 ★' ),
+				),
+				'highlights'    => array( 'Suối đá tự nhiên', 'Cắm trại dã ngoại', 'Cảnh quan hoang sơ' ),
+				'sortOrder'     => 5,
+				'isActive'      => true,
+			),
 		);
 
 		foreach ( $defaults as $item ) {
