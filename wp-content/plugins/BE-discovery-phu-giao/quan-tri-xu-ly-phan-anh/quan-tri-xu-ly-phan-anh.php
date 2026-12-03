@@ -29,13 +29,11 @@ require_once PGD_FEEDBACK_DIR . 'includes/class-pgd-feedback-admin.php';
 
 function pgd_feedback_activate_plugin() {
 	PGD_Feedback_DB::install();
-	PGD_Feedback_Repo::seed_defaults();
 }
 register_activation_hook( __FILE__, 'pgd_feedback_activate_plugin' );
 
 function pgd_feedback_init_plugin() {
 	PGD_Feedback_DB::maybe_upgrade();
-	PGD_Feedback_Repo::seed_defaults();
 
 	$rest = new PGD_Feedback_REST();
 	add_action( 'rest_api_init', array( $rest, 'register_routes' ) );

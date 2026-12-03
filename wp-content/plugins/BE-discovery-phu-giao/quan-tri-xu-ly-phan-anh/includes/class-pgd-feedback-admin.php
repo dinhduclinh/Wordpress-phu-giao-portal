@@ -124,8 +124,8 @@ class PGD_Feedback_Admin {
 										<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
 									<?php endforeach; ?>
 								</select>
-								<label>Địa bàn (Ấp / Khu phố)</label>
-								<input type="text" id="pgd-fb-area" placeholder="VD: Khu phố 2, Ấp 3..." />
+								<label>Địa chỉ</label>
+								<input type="text" id="pgd-fb-area" placeholder="Nhập địa chỉ, khu phố, ấp..." />
 								<label>Mức độ ưu tiên</label>
 								<select id="pgd-fb-priority">
 									<?php foreach ( PGD_Feedback_Repo::PRIORITY_LABELS as $k => $v ) : ?>

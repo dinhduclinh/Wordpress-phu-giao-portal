@@ -66,7 +66,7 @@
 				</td>
 				<td>
 					<div>${esc(item.fieldLabel)}</div>
-					<div class="description">Địa bàn: ${esc(item.area || 'Chưa rõ')}</div>
+					<div class="description">Địa chỉ: ${esc(item.area || 'Chưa rõ')}</div>
 					<span class="pgd-fb-badge ${prioCls}">${esc(item.priorityLabel)}</span>
 				</td>
 				<td>

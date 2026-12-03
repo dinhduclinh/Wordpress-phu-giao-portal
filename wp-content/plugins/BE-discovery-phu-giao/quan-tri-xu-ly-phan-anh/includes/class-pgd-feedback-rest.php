@@ -37,6 +37,16 @@ class PGD_Feedback_REST {
 
 		register_rest_route(
 			PGD_REST_NAMESPACE,
+			'/feedbacks/upload',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'upload_attachment' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		register_rest_route(
+			PGD_REST_NAMESPACE,
 			'/feedbacks/(?P<id>\d+)',
 			array(
 				array(
@@ -107,6 +117,45 @@ class PGD_Feedback_REST {
 	public function lookup_feedback( WP_REST_Request $req ) {
 		$code = (string) $req->get_param( 'code' );
 		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::lookup( $code ) ) );
+	}
+
+	public function upload_attachment( WP_REST_Request $req ) {
+		$files = $req->get_file_params();
+		if ( empty( $files['file'] ) || empty( $files['file']['tmp_name'] ) ) {
+			return new WP_Error( 'pgd_no_file', 'Không tìm thấy tệp tải lên.', array( 'status' => 400 ) );
+		}
+		$file = $files['file'];
+		if ( (int) ( $file['size'] ?? 0 ) > 10 * 1024 * 1024 ) {
+			return new WP_Error( 'pgd_file_too_large', 'Tệp vượt quá giới hạn 10MB.', array( 'status' => 400 ) );
+		}
+		$allowed_mimes = array(
+			'jpg|jpeg|jpe' => 'image/jpeg',
+			'png'          => 'image/png',
+			'gif'          => 'image/gif',
+			'webp'         => 'image/webp',
+			'pdf'          => 'application/pdf',
+			'doc'          => 'application/msword',
+			'docx'         => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+		);
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		$uploaded = wp_handle_upload(
+			$file,
+			array(
+				'test_form' => false,
+				'mimes'     => $allowed_mimes,
+			)
+		);
+		if ( isset( $uploaded['error'] ) ) {
+			return new WP_Error( 'pgd_upload_error', $uploaded['error'], array( 'status' => 400 ) );
+		}
+		return rest_ensure_response(
+			array(
+				'data' => array(
+					'name' => sanitize_file_name( $file['name'] ?? basename( $uploaded['file'] ) ),
+					'url'  => esc_url_raw( $uploaded['url'] ),
+				),
+			)
+		);
 	}
 
 	public function update_feedback( WP_REST_Request $req ) {
