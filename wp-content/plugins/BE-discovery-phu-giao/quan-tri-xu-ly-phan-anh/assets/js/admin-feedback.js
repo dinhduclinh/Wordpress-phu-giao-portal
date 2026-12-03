@@ -29,6 +29,20 @@
 		return /\.(jpe?g|png|gif|webp)(\?|$)/i.test(String(url || ''));
 	}
 
+	function isVideoUrl(url) {
+		return /\.(mp4|m4v|mov|webm|avi)(\?|$)/i.test(String(url || ''));
+	}
+
+	function renderThumbMedia(f) {
+		if (isImageUrl(f.url)) {
+			return `<img src="${esc(f.url)}" alt="${esc(f.name)}" />`;
+		}
+		if (isVideoUrl(f.url)) {
+			return '<div class="pgd-fb-thumb-file">&#9654; Video</div>';
+		}
+		return '<div class="pgd-fb-thumb-file">Tài liệu</div>';
+	}
+
 	let fbCache = [];
 	const pageState = { page: 1, perPage: 15 };
 
@@ -155,6 +169,8 @@
 			$('.pgd-fb-lb-next').prop('disabled', lbIndex >= lbList.length - 1);
 			if (isImageUrl(cur.url)) {
 				$('#pgd-fb-lb-stage').html(`<img src="${esc(cur.url)}" alt="${esc(cur.name)}" />`);
+			} else if (isVideoUrl(cur.url)) {
+				$('#pgd-fb-lb-stage').html(`<video src="${esc(cur.url)}" controls autoplay style="max-width:100%;max-height:75vh;border-radius:6px;background:#000;"></video>`);
 			} else if (/\.pdf(\?|$)/i.test(cur.url || '')) {
 				$('#pgd-fb-lb-stage').html(`<iframe src="${esc(cur.url)}" title="${esc(cur.name)}"></iframe>`);
 			} else {
@@ -169,12 +185,18 @@
 			renderLightbox();
 		}
 
-		$(document).on('click', '.pgd-fb-lb-close, .pgd-fb-lb-backdrop', () => $('#pgd-fb-lightbox').fadeOut(100));
+		function closeLightbox() {
+			$('#pgd-fb-lightbox').fadeOut(100, function () {
+				$('#pgd-fb-lb-stage').empty();
+			});
+		}
+
+		$(document).on('click', '.pgd-fb-lb-close, .pgd-fb-lb-backdrop', closeLightbox);
 		$(document).on('click', '.pgd-fb-lb-prev', () => { if (lbIndex > 0) { lbIndex--; renderLightbox(); } });
 		$(document).on('click', '.pgd-fb-lb-next', () => { if (lbIndex < lbList.length - 1) { lbIndex++; renderLightbox(); } });
 		$(document).on('keydown', (e) => {
 			if (!$('#pgd-fb-lightbox').is(':visible')) return;
-			if (e.key === 'Escape') $('#pgd-fb-lightbox').fadeOut(100);
+			if (e.key === 'Escape') closeLightbox();
 			if (e.key === 'ArrowLeft' && lbIndex > 0) { lbIndex--; renderLightbox(); }
 			if (e.key === 'ArrowRight' && lbIndex < lbList.length - 1) { lbIndex++; renderLightbox(); }
 		});
@@ -183,7 +205,7 @@
 			const html = evidenceDraft.map((f, idx) => `
 				<div class="pgd-fb-thumb-wrap">
 					<button type="button" class="pgd-fb-thumb pgd-fb-ev-preview" data-idx="${idx}" style="width:100%;">
-						${isImageUrl(f.url) ? `<img src="${esc(f.url)}" alt="${esc(f.name)}" />` : '<div class="pgd-fb-thumb-file">Tài liệu</div>'}
+						${renderThumbMedia(f)}
 						<span class="pgd-fb-thumb-name">${esc(f.name)}</span>
 					</button>
 					<button type="button" class="pgd-fb-thumb-del pgd-fb-ev-del" data-idx="${idx}" title="Xóa">&times;</button>
@@ -211,7 +233,7 @@
 				$('#pgd-fb-detail-att-wrap').show();
 				$('#pgd-fb-detail-att').html(citizenFiles.map((f, idx) => `
 					<button type="button" class="pgd-fb-thumb pgd-fb-att-thumb" data-idx="${idx}">
-						${isImageUrl(f.url) ? `<img src="${esc(f.url)}" alt="${esc(f.name)}" />` : '<div class="pgd-fb-thumb-file">Tài liệu</div>'}
+						${renderThumbMedia(f)}
 						<span class="pgd-fb-thumb-name">${esc(f.name)}</span>
 					</button>
 				`).join(''));

@@ -562,6 +562,14 @@ class PGD_Content_Admin {
 			return;
 		}
 		$current = sanitize_key( $_GET['pgd_content_type'] ?? '' );
+		$sort    = sanitize_key( $_GET['pgd_sort'] ?? 'asc' );
+		if ( ! in_array( $sort, array( 'asc', 'desc' ), true ) ) {
+			$sort = 'asc';
+		}
+		$next_sort  = 'asc' === $sort ? 'desc' : 'asc';
+		$sort_title = 'asc' === $sort
+			? 'Đang sắp xếp: Sớm nhất trước'
+			: 'Đang sắp xếp: Mới nhất trước';
 		?>
 		<select name="pgd_content_type">
 			<option value="">Tất cả loại tin</option>
@@ -569,12 +577,31 @@ class PGD_Content_Admin {
 			<option value="event" <?php selected( $current, 'event' ); ?>>Sự kiện</option>
 			<option value="notice" <?php selected( $current, 'notice' ); ?>>Thông báo</option>
 		</select>
+		<input type="hidden" name="pgd_sort" value="<?php echo esc_attr( $sort ); ?>" />
+		<button
+			type="button"
+			class="button pgd-sort-toggle"
+			title="<?php echo esc_attr( $sort_title ); ?>"
+			aria-label="<?php echo esc_attr( $sort_title ); ?>"
+			style="display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 8px;margin-right:4px;vertical-align:top;"
+			onclick="var f=this.form;if(f&&f.pgd_sort){f.pgd_sort.value='<?php echo esc_js( $next_sort ); ?>';f.submit();}"
+		>
+			<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+			</svg>
+			<span style="font-size:11px;font-weight:700;line-height:1;"><?php echo 'asc' === $sort ? '&uarr;' : '&darr;'; ?></span>
+		</button>
 		<?php
 	}
 
 	public function apply_type_filter_query( WP_Query $query ) {
 		if ( ! is_admin() || ! $query->is_main_query() || 'post' !== $query->get( 'post_type' ) ) {
 			return;
+		}
+		if ( empty( $_GET['orderby'] ) ) {
+			$sort = sanitize_key( $_GET['pgd_sort'] ?? 'asc' );
+			$query->set( 'orderby', 'date' );
+			$query->set( 'order', 'desc' === $sort ? 'DESC' : 'ASC' );
 		}
 		$ctype = sanitize_key( $_GET['pgd_content_type'] ?? '' );
 		if ( '' === $ctype ) {

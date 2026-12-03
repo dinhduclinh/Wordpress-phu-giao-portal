@@ -131,14 +131,22 @@ class PGD_Feedback_REST {
 			return new WP_Error( 'pgd_no_file', 'Không tìm thấy tệp tải lên.', array( 'status' => 400 ) );
 		}
 		$file = $files['file'];
-		if ( (int) ( $file['size'] ?? 0 ) > 10 * 1024 * 1024 ) {
-			return new WP_Error( 'pgd_file_too_large', 'Tệp vượt quá giới hạn 10MB.', array( 'status' => 400 ) );
+		$ext  = strtolower( pathinfo( (string) ( $file['name'] ?? '' ), PATHINFO_EXTENSION ) );
+		$is_video = in_array( $ext, array( 'mp4', 'm4v', 'mov', 'webm', 'avi' ), true );
+		$max_bytes = $is_video ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+		if ( (int) ( $file['size'] ?? 0 ) > $max_bytes ) {
+			$msg = $is_video ? 'Video vượt quá giới hạn 50MB.' : 'Tệp vượt quá giới hạn 10MB.';
+			return new WP_Error( 'pgd_file_too_large', $msg, array( 'status' => 400 ) );
 		}
 		$allowed_mimes = array(
 			'jpg|jpeg|jpe' => 'image/jpeg',
 			'png'          => 'image/png',
 			'gif'          => 'image/gif',
 			'webp'         => 'image/webp',
+			'mp4|m4v'      => 'video/mp4',
+			'mov'          => 'video/quicktime',
+			'webm'         => 'video/webm',
+			'avi'          => 'video/x-msvideo',
 			'pdf'          => 'application/pdf',
 			'doc'          => 'application/msword',
 			'docx'         => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
