@@ -224,7 +224,9 @@ class PGD_Feedback_Repo {
 		if ( false === $ok ) {
 			return new WP_Error( 'pgd_db_error', 'Không thể lưu phản ánh lúc này.', array( 'status' => 500 ) );
 		}
-		return self::get_by_id( (int) $wpdb->insert_id );
+		$created = self::get_by_id( (int) $wpdb->insert_id );
+		do_action( 'pgd_feedback_created', $created );
+		return $created;
 	}
 
 	public static function mark_received( $id ) {
@@ -239,7 +241,9 @@ class PGD_Feedback_Repo {
 				array( 'process_status' => 'received' ),
 				array( 'id' => absint( $id ) )
 			);
-			return self::get_by_id( $id );
+			$updated = self::get_by_id( $id );
+			do_action( 'pgd_feedback_updated', $updated, $existing );
+			return $updated;
 		}
 		return $existing;
 	}
@@ -306,7 +310,9 @@ class PGD_Feedback_Repo {
 		if ( ! empty( $fields ) ) {
 			$wpdb->update( PGD_Feedback_DB::table(), $fields, array( 'id' => absint( $id ) ) );
 		}
-		return self::get_by_id( $id );
+		$updated = self::get_by_id( $id );
+		do_action( 'pgd_feedback_updated', $updated, $existing );
+		return $updated;
 	}
 
 	public static function rate_satisfaction( $id, $rating, $note = '' ) {
