@@ -20,12 +20,20 @@
 	}
 
 	function showNotice(msg, type) {
-		const $n = $('#pgd-zalo-notice');
-		$n.removeClass('notice-success notice-error notice-warning')
-			.addClass(type === 'error' ? 'notice-error' : 'notice-success')
-			.find('p').text(msg);
-		$n.show();
-		window.scrollTo({ top: 0, behavior: 'smooth' });
+		if (!msg) return;
+		let $wrap = $('#pgd-toast-wrap');
+		if (!$wrap.length) {
+			$wrap = $('<div id="pgd-toast-wrap" class="pgd-toast-wrap"></div>').appendTo('body');
+		}
+		const $t = $('<div class="pgd-toast ' + (type === 'error' ? 'is-error' : '') + '"><span></span><button type="button" class="pgd-toast-close" aria-label="Đóng">&times;</button></div>');
+		$t.find('span').text(msg);
+		$t.find('.pgd-toast-close').on('click', function () {
+			$t.fadeOut(150, function () { $t.remove(); });
+		});
+		$wrap.append($t);
+		setTimeout(function () {
+			$t.fadeOut(200, function () { $t.remove(); });
+		}, 3500);
 	}
 
 	function errMsg(xhr, fallback) {
@@ -36,19 +44,27 @@
 	}
 
 	function renderPager($el, page, totalPages, total, onPage) {
-		if (total === 0) {
-			$el.html('<span>Không có dữ liệu.</span>');
+		if (!total) {
+			$el.hide();
 			return;
 		}
-		$el.html(
-			'<span>Tổng <strong>' + total + '</strong> bản ghi • Trang <strong>' + page + '/' + totalPages + '</strong></span>' +
-			'<span class="pgd-zalo-btn-row">' +
-			'<button type="button" class="button pgd-pg-prev" ' + (page <= 1 ? 'disabled' : '') + '>« Trước</button>' +
-			'<button type="button" class="button pgd-pg-next" ' + (page >= totalPages ? 'disabled' : '') + '>Sau »</button>' +
+		const prevDis = page <= 1 ? 'disabled' : '';
+		const nextDis = page >= totalPages ? 'disabled' : '';
+		$el.show().find('.tablenav-pages').html(
+			'<span class="displaying-num">' + total + ' mục</span>' +
+			'<span class="pagination-links">' +
+				'<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="1" ' + prevDis + '>&laquo;</button> ' +
+				'<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="' + (page - 1) + '" ' + prevDis + '>&lsaquo;</button> ' +
+				'<span class="paging-input"><span class="tablenav-paging-text">Trang ' + page + ' / <span class="total-pages">' + totalPages + '</span></span></span> ' +
+				'<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="' + (page + 1) + '" ' + nextDis + '>&rsaquo;</button> ' +
+				'<button type="button" class="tablenav-pages-navspan button pgd-pg-btn" data-p="' + totalPages + '" ' + nextDis + '>&raquo;</button>' +
 			'</span>'
 		);
-		$el.find('.pgd-pg-prev').on('click', function () { if (page > 1) onPage(page - 1); });
-		$el.find('.pgd-pg-next').on('click', function () { if (page < totalPages) onPage(page + 1); });
+		$el.off('click', '.pgd-pg-btn').on('click', '.pgd-pg-btn', function () {
+			if ($(this).prop('disabled')) return;
+			const target = parseInt($(this).data('p'), 10);
+			if (target && target !== page) onPage(target);
+		});
 	}
 
 	/* -------------------------------------------------------------------------
@@ -73,16 +89,16 @@
 				const tot = c.sent + c.failed;
 				const rate = tot > 0 ? Math.round((c.sent / tot) * 100) + '%' : '—';
 				return '<tr><td><strong>' + esc(c.label) + '</strong></td>' +
-					'<td><span class="pgd-zalo-pill is-success">' + c.sent + '</span></td>' +
-					'<td><span class="pgd-zalo-pill ' + (c.failed > 0 ? 'is-danger' : 'is-neutral') + '">' + c.failed + '</span></td>' +
+					'<td><span class="pgd-zalo-badge is-success">' + c.sent + '</span></td>' +
+					'<td><span class="pgd-zalo-badge ' + (c.failed > 0 ? 'is-danger' : 'is-neutral') + '">' + c.failed + '</span></td>' +
 					'<td>' + rate + '</td></tr>';
 			});
 			$('#pgd-zalo-cat-tbody').html(catRows.join('') || '<tr><td colspan="4">Chưa có dữ liệu.</td></tr>');
 
 			const dailyRows = (d.daily || []).map(function (r) {
 				return '<tr><td>' + esc(r.date) + '</td>' +
-					'<td><span class="pgd-zalo-pill is-success">' + r.sent + '</span></td>' +
-					'<td><span class="pgd-zalo-pill ' + (r.failed > 0 ? 'is-danger' : 'is-neutral') + '">' + r.failed + '</span></td></tr>';
+					'<td><span class="pgd-zalo-badge is-success">' + r.sent + '</span></td>' +
+					'<td><span class="pgd-zalo-badge ' + (r.failed > 0 ? 'is-danger' : 'is-neutral') + '">' + r.failed + '</span></td></tr>';
 			});
 			$('#pgd-zalo-daily-tbody').html(dailyRows.join('') || '<tr><td colspan="3">Chưa có lượt gửi trong 7 ngày qua.</td></tr>');
 		});
@@ -206,26 +222,38 @@
 			});
 		});
 
-		function loadFeedbacks(p) {
+		let fbCache = [];
+
+		function renderFeedbackPage(p) {
 			page = p || 1;
+			const total = fbCache.length;
+			const perPage = 10;
+			const totalPages = Math.max(1, Math.ceil(total / perPage));
+			page = Math.min(Math.max(1, page), totalPages);
+			const start = (page - 1) * perPage;
+			const items = fbCache.slice(start, start + perPage);
+			const rows = items.map(function (f, idx) {
+				return '<tr>' +
+					'<td style="text-align:center;">' + (start + idx + 1) + '</td>' +
+					'<td><strong>' + esc(f.ticketCode) + '</strong></td>' +
+					'<td><strong>' + esc(f.title) + '</strong>' +
+					'<div class="row-actions">' +
+					'<span><a href="#" class="fb-send-one" data-id="' + f.id + '" data-type="received">Gửi báo tiếp nhận</a> | </span>' +
+					'<span><a href="#" class="fb-send-one" data-id="' + f.id + '" data-type="resolved">Gửi báo kết quả</a></span>' +
+					'</div></td>' +
+					'<td>' + esc(f.senderName) + '<br><small>' + esc(f.senderPhone || 'Chưa có SĐT') + '</small></td>' +
+					'<td><span class="pgd-zalo-badge is-info">' + esc(f.processLabel || f.processStatus) + '</span></td>' +
+					'</tr>';
+			});
+			$('#pgd-zalo-fb-tbody').html(rows.join('') || '<tr><td colspan="5">Không có phản ánh nào.</td></tr>');
+			renderPager($('#pgd-zalo-fb-pager'), page, totalPages, total, renderFeedbackPage);
+		}
+
+		function loadFeedbacks(p) {
 			const q = encodeURIComponent($('#pgd-zalo-fb-search').val() || '');
-			api('/feedbacks?page=' + page + '&per_page=10&search=' + q).done(function (res) {
-				const d = res.data || {};
-				const items = d.items || [];
-				const rows = items.map(function (f) {
-					return '<tr>' +
-						'<td><strong>' + esc(f.ticketCode) + '</strong></td>' +
-						'<td><strong>' + esc(f.title) + '</strong>' +
-						'<div class="row-actions">' +
-						'<span><a href="#" class="fb-send-one" data-id="' + f.id + '" data-type="received">Gửi báo tiếp nhận</a> | </span>' +
-						'<span><a href="#" class="fb-send-one" data-id="' + f.id + '" data-type="resolved">Gửi báo kết quả</a></span>' +
-						'</div></td>' +
-						'<td>' + esc(f.senderName) + '<br><small>' + esc(f.senderPhone || 'Chưa có SĐT') + '</small></td>' +
-						'<td><span class="pgd-zalo-pill is-info">' + esc(f.processLabel || f.processStatus) + '</span></td>' +
-						'</tr>';
-				});
-				$('#pgd-zalo-fb-tbody').html(rows.join('') || '<tr><td colspan="4">Không có phản ánh nào.</td></tr>');
-				renderPager($('#pgd-zalo-fb-pager'), d.page || 1, d.totalPages || 1, d.total || 0, loadFeedbacks);
+			api('/feedbacks?include_all=1&search=' + q).done(function (res) {
+				fbCache = Array.isArray(res.data) ? res.data : ((res.data && res.data.items) || []);
+				renderFeedbackPage(p || 1);
 			});
 		}
 
@@ -258,20 +286,21 @@
 			const q = encodeURIComponent($('#tpl-filter-search').val() || '');
 			api('/zalo/templates?category=' + cat + '&search=' + q).done(function (res) {
 				allTemplates = res.data || [];
-				const rows = allTemplates.map(function (t) {
+				const rows = allTemplates.map(function (t, idx) {
 					const stClass = t.status === 'active' ? 'is-success' : (t.status === 'draft' ? 'is-warning' : 'is-neutral');
 					const stLabel = t.status === 'active' ? 'Đang dùng' : (t.status === 'draft' ? 'Nháp' : 'Tạm tắt');
 					return '<tr>' +
+						'<td style="text-align:center;">' + (idx + 1) + '</td>' +
 						'<td><code>' + esc(t.code) + '</code></td>' +
 						'<td><strong>' + esc(t.name) + '</strong><br><small>' + esc(t.content.slice(0, 90)) + '...</small>' +
 						'<div class="row-actions"><span><a href="#" class="tpl-edit" data-id="' + t.id + '">Sửa</a> | </span>' +
 						'<span class="delete"><a href="#" class="tpl-del" data-id="' + t.id + '">Xóa</a></span></div></td>' +
-						'<td><span class="pgd-zalo-pill is-info">' + esc(t.categoryLabel) + '</span></td>' +
+						'<td><span class="pgd-zalo-badge is-info">' + esc(t.categoryLabel) + '</span></td>' +
 						'<td>' + esc(t.channelLabel) + '</td>' +
-						'<td><span class="pgd-zalo-pill ' + stClass + '">' + stLabel + '</span></td>' +
+						'<td><span class="pgd-zalo-badge ' + stClass + '">' + stLabel + '</span></td>' +
 						'</tr>';
 				});
-				$('#pgd-zalo-tpl-tbody').html(rows.join('') || '<tr><td colspan="5">Chưa có mẫu thông báo.</td></tr>');
+				$('#pgd-zalo-tpl-tbody').html(rows.join('') || '<tr><td colspan="6">Chưa có mẫu thông báo.</td></tr>');
 			});
 		}
 
@@ -283,6 +312,17 @@
 			$('#tpl-status').val('active');
 			$('#tpl-form-title').text('Thêm mẫu thông báo');
 		}
+
+		$('#tpl-add-open-btn').on('click', function () {
+			resetForm();
+			$('#pgd-zalo-tpl-modal').fadeIn(120);
+		});
+
+		$('#pgd-zalo-tpl-modal').on('click', '.pgd-zalo-modal-close', function () {
+			$('#pgd-zalo-tpl-modal').fadeOut(120);
+		}).on('click', function (e) {
+			if (e.target === this) $('#pgd-zalo-tpl-modal').fadeOut(120);
+		});
 
 		$('#pgd-zalo-tpl-tbody').on('click', '.tpl-edit', function (e) {
 			e.preventDefault();
@@ -298,6 +338,7 @@
 			$('#tpl-content').val(t.content);
 			$('#tpl-status').val(t.status);
 			$('#tpl-form-title').text('Sửa mẫu: ' + t.name);
+			$('#pgd-zalo-tpl-modal').fadeIn(120);
 		}).on('click', '.tpl-del', function (e) {
 			e.preventDefault();
 			if (!confirm('Xóa mẫu thông báo này?')) return;
@@ -319,6 +360,7 @@
 				status: $('#tpl-status').val(),
 			};
 			api(id > 0 ? '/zalo/templates/' + id : '/zalo/templates', id > 0 ? 'PUT' : 'POST', payload).done(function () {
+				$('#pgd-zalo-tpl-modal').fadeOut(120);
 				showNotice('Đã lưu mẫu thông báo.');
 				resetForm();
 				loadTemplates();
@@ -352,7 +394,7 @@
 					formOpts.push('<option value="' + g.id + '">' + esc(g.name) + '</option>');
 					rows.push('<tr><td><strong>' + esc(g.name) + '</strong>' +
 						'<div class="row-actions"><span class="delete"><a href="#" class="grp-del" data-id="' + g.id + '">Xóa</a></span></div></td>' +
-						'<td><span class="pgd-zalo-pill is-info">' + g.memberCount + '</span></td></tr>');
+						'<td><span class="pgd-zalo-badge is-info">' + g.memberCount + '</span></td></tr>');
 				});
 				$('#rcp-filter-group').html(filterOpts.join(''));
 				$('#rcp-group').html(formOpts.join(''));
@@ -368,21 +410,23 @@
 			api('/zalo/recipients?page=' + page + '&per_page=10&group_id=' + grp + '&channel=' + ch + '&search=' + q).done(function (res) {
 				const d = res.data || {};
 				currentItems = d.items || [];
-				const rows = currentItems.map(function (r) {
+				const rows = currentItems.map(function (r, idx) {
 					const badges = [];
-					if (r.eligibleOa) badges.push('<span class="pgd-zalo-pill is-success">OA</span>');
-					if (r.eligibleZns) badges.push('<span class="pgd-zalo-pill is-info">ZNS</span>');
+					if (r.eligibleOa) badges.push('<span class="pgd-zalo-badge is-success">OA</span>');
+					if (r.eligibleZns) badges.push('<span class="pgd-zalo-badge is-info">ZNS</span>');
+					const stt = ((d.page || 1) - 1) * (d.perPage || 10) + idx + 1;
 					return '<tr>' +
+						'<td style="text-align:center;">' + stt + '</td>' +
 						'<td><strong>' + esc(r.displayName) + '</strong>' + (r.area ? '<br><small>' + esc(r.area) + '</small>' : '') +
 						'<div class="row-actions"><span><a href="#" class="rcp-edit" data-id="' + r.id + '">Sửa</a> | </span>' +
 						'<span class="delete"><a href="#" class="rcp-del" data-id="' + r.id + '">Xóa</a></span></div></td>' +
 						'<td>' + (r.phone ? esc(r.phone) + '<br>' : '') + (r.zaloUserId ? '<small><code>' + esc(r.zaloUserId) + '</code></small>' : '') + '</td>' +
 						'<td>' + esc(r.groupName || 'Chưa phân nhóm') + '</td>' +
-						'<td>' + (badges.join(' ') || '<span class="pgd-zalo-pill is-warning">Chưa đủ ĐK</span>') + '</td>' +
-						'<td><span class="pgd-zalo-pill ' + (r.status === 'active' ? 'is-success' : 'is-neutral') + '">' + (r.status === 'active' ? 'Hợp lệ' : esc(r.status)) + '</span></td>' +
+						'<td>' + (badges.join(' ') || '<span class="pgd-zalo-badge is-warning">Chưa đủ ĐK</span>') + '</td>' +
+						'<td><span class="pgd-zalo-badge ' + (r.status === 'active' ? 'is-success' : 'is-neutral') + '">' + (r.status === 'active' ? 'Hợp lệ' : esc(r.status)) + '</span></td>' +
 						'</tr>';
 				});
-				$('#pgd-zalo-rcp-tbody').html(rows.join('') || '<tr><td colspan="5">Chưa có người nhận. Bấm "Đồng bộ Follower OA & SĐT Phản ánh" để tải dữ liệu.</td></tr>');
+				$('#pgd-zalo-rcp-tbody').html(rows.join('') || '<tr><td colspan="6">Chưa có người nhận. Bấm "Đồng bộ Follower OA & SĐT Phản ánh" để tải dữ liệu.</td></tr>');
 				renderPager($('#pgd-zalo-rcp-pager'), d.page || 1, d.totalPages || 1, d.total || 0, loadRecipients);
 			});
 		}
@@ -410,6 +454,21 @@
 			});
 		});
 
+		$('#rcp-add-open-btn').on('click', function () {
+			resetForm();
+			$('#pgd-zalo-rcp-modal').fadeIn(120);
+		});
+
+		$('#grp-open-btn').on('click', function () {
+			$('#pgd-zalo-grp-modal').fadeIn(120);
+		});
+
+		$('#pgd-zalo-rcp-modal, #pgd-zalo-grp-modal').on('click', '.pgd-zalo-modal-close', function () {
+			$(this).closest('.pgd-zalo-modal').fadeOut(120);
+		}).on('click', function (e) {
+			if (e.target === this) $(this).fadeOut(120);
+		});
+
 		$('#pgd-zalo-rcp-tbody').on('click', '.rcp-edit', function (e) {
 			e.preventDefault();
 			const r = currentItems.find(function (x) { return x.id === $(e.currentTarget).data('id'); });
@@ -423,6 +482,7 @@
 			$('#rcp-follower').prop('checked', !!r.isFollower);
 			$('#rcp-zns').prop('checked', !!r.znsConsent);
 			$('#rcp-form-title').text('Sửa: ' + r.displayName);
+			$('#pgd-zalo-rcp-modal').fadeIn(120);
 		}).on('click', '.rcp-del', function (e) {
 			e.preventDefault();
 			if (!confirm('Xóa người nhận này?')) return;
@@ -444,6 +504,7 @@
 				isFollower: $('#rcp-follower').is(':checked'),
 				znsConsent: $('#rcp-zns').is(':checked'),
 			}).done(function () {
+				$('#pgd-zalo-rcp-modal').fadeOut(120);
 				showNotice('Đã lưu người nhận.');
 				resetForm();
 				loadGroups();
@@ -494,19 +555,21 @@
 			api('/zalo/logs?page=' + page + '&per_page=10&category=' + cat + '&status=' + st + '&channel=' + ch + '&search=' + q).done(function (res) {
 				const d = res.data || {};
 				const items = d.items || [];
-				const rows = items.map(function (l) {
+				const rows = items.map(function (l, idx) {
 					const ok = l.status === 'sent';
+					const stt = ((d.page || 1) - 1) * (d.perPage || 10) + idx + 1;
 					return '<tr>' +
-						'<td>' + esc(l.sentAt) + (l.isSandbox ? '<br><span class="pgd-zalo-pill is-warning">Sandbox</span>' : '') + '</td>' +
+						'<td style="text-align:center;">' + stt + '</td>' +
+						'<td>' + esc(l.sentAt) + (l.isSandbox ? '<br><span class="pgd-zalo-badge is-warning">Sandbox</span>' : '') + '</td>' +
 						'<td><strong>' + esc(l.campaignTitle) + '</strong>' + (l.feedbackTicket ? '<br><small>Mã PA: <code>' + esc(l.feedbackTicket) + '</code></small>' : '') +
 						'<div class="row-actions">' + (!ok ? '<span><a href="#" class="log-retry" data-id="' + l.id + '">Gửi lại</a></span>' : '<span style="color:#646970;">Msg ID: ' + esc(l.zaloMsgId || '—') + '</span>') + '</div></td>' +
 						'<td>' + esc(l.recipientName || 'Công dân') + '<br><small><code>' + esc(l.targetAddress) + '</code></small></td>' +
-						'<td><span class="pgd-zalo-pill is-info">' + esc(l.categoryLabel) + '</span><br><small>' + esc(l.channelLabel) + '</small></td>' +
-						'<td><span class="pgd-zalo-pill ' + (ok ? 'is-success' : 'is-danger') + '">' + (ok ? 'Thành công' : 'Thất bại') + '</span></td>' +
+						'<td><span class="pgd-zalo-badge is-info">' + esc(l.categoryLabel) + '</span><br><small>' + esc(l.channelLabel) + '</small></td>' +
+						'<td><span class="pgd-zalo-badge ' + (ok ? 'is-success' : 'is-danger') + '">' + (ok ? 'Thành công' : 'Thất bại') + '</span></td>' +
 						'<td>' + (ok ? '<small>Mã Zalo: ' + esc(l.zaloMsgId || 'OK') + '</small>' : '<strong style="color:#991b1b;">Lỗi ' + esc(l.errorCode) + ':</strong> <small>' + esc(l.errorMessage) + '</small>') + '</td>' +
 						'</tr>';
 				});
-				$('#pgd-zalo-log-tbody').html(rows.join('') || '<tr><td colspan="6">Chưa có lịch sử gửi nào.</td></tr>');
+				$('#pgd-zalo-log-tbody').html(rows.join('') || '<tr><td colspan="7">Chưa có lịch sử gửi nào.</td></tr>');
 				renderPager($('#pgd-zalo-log-pager'), d.page || 1, d.totalPages || 1, d.total || 0, loadLogs);
 			});
 		}
@@ -534,7 +597,7 @@
 		function renderStatus(s) {
 			const cls = s.last_connection_status === 'connected' ? 'is-success' : (s.last_connection_status === 'error' ? 'is-danger' : 'is-warning');
 			$('#cfg-status-box').html(
-				'<span class="pgd-zalo-pill ' + cls + '">' + esc(s.last_connection_status || 'sandbox') + '</span>' +
+				'<span class="pgd-zalo-badge ' + cls + '">' + esc(s.last_connection_status || 'sandbox') + '</span>' +
 				'<p style="margin:8px 0 4px;">' + esc(s.last_connection_message || '') + '</p>' +
 				'<small>Kiểm tra gần nhất: ' + esc(s.last_checked_at || 'Chưa kiểm tra') +
 				' • Hạn Access Token: ' + esc(s.token_expires_at || '—') + '</small>'
