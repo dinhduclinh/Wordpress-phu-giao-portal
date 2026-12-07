@@ -250,7 +250,130 @@
 		});
 	}
 	if ($('#pgd-places-tbody').length) {
+		let placeGallery = [];
+
+		function switchPlaceTab(tabName) {
+			$('#pgd-pl-tabs .pgd-modal-tab').removeClass('is-active').filter(`[data-tab="${tabName}"]`).addClass('is-active');
+			$('.pgd-pl-tab-pane').hide().filter(`[data-pane="${tabName}"]`).show();
+		}
+
+		function syncCategoryTabs() {
+			const cat = $('#pgd-pl-category').val();
+			$('#pgd-pl-tab-btn-medical').toggle(cat === 'medical');
+			$('#pgd-pl-tab-btn-school').toggle(cat === 'school');
+			const activeTab = $('#pgd-pl-tabs .pgd-modal-tab.is-active').data('tab');
+			if ((activeTab === 'medical' && cat !== 'medical') || (activeTab === 'school' && cat !== 'school')) {
+				switchPlaceTab('general');
+			}
+		}
+
+		function renderPlaceHeroPreview(url) {
+			const src = leaderImgUrl(url);
+			if (!src) {
+				$('#pgd-pl-hero-preview').html('');
+				return;
+			}
+			$('#pgd-pl-hero-preview').html(
+				`<div class="pgd-gallery-item" style="width:140px;height:94px;">
+					<img src="${esc(src)}" alt="" />
+					<button type="button" class="pgd-gallery-remove" id="pgd-pl-hero-clear" title="Gỡ ảnh đại diện">&times;</button>
+				</div>`
+			);
+		}
+
+		function renderPlaceGallery() {
+			const html = placeGallery.map((url, idx) => `
+				<div class="pgd-gallery-item">
+					<img src="${esc(leaderImgUrl(url))}" alt="" />
+					<button type="button" class="pgd-gallery-remove pgd-pl-gal-del" data-idx="${idx}" title="Xóa ảnh">&times;</button>
+				</div>
+			`).join('');
+			$('#pgd-pl-gallery-grid').html(html);
+		}
+
+		function updateGmapLink() {
+			const lng = $('#pgd-pl-lng').val().trim();
+			const lat = $('#pgd-pl-lat').val().trim();
+			$('#pgd-pl-gmap-link').attr('href', lng && lat ? `https://www.google.com/maps?q=${lat},${lng}` : '#');
+		}
+
+		function renderRepeater($list, items, mode, p1 = 'Tên mục', p2 = 'Mô tả / Quy mô') {
+			const rows = (Array.isArray(items) ? items : []).map((it) => {
+				const v1 = typeof it === 'string' ? it : (it.name || it.label || '');
+				const v2 = typeof it === 'string' ? '' : (it.description || it.capacity || '');
+				return buildRepeaterRow(mode, v1, v2, p1, p2);
+			});
+			$list.html(rows.join(''));
+		}
+
+		function buildRepeaterRow(mode, v1 = '', v2 = '', p1 = 'Tên mục', p2 = 'Mô tả / Quy mô') {
+			if (mode === 'single') {
+				return `<div class="pgd-repeater-row">
+					<input type="text" class="pgd-rep-v1" value="${esc(v1)}" placeholder="${esc(p1)}" />
+					<button type="button" class="button pgd-repeater-del" title="Xóa dòng">&times;</button>
+				</div>`;
+			}
+			return `<div class="pgd-repeater-row">
+				<input type="text" class="pgd-rep-v1" value="${esc(v1)}" placeholder="${esc(p1)}" style="flex:1.1;" />
+				<input type="text" class="pgd-rep-v2" value="${esc(v2)}" placeholder="${esc(p2)}" style="flex:1.4;" />
+				<button type="button" class="button pgd-repeater-del" title="Xóa dòng">&times;</button>
+			</div>`;
+		}
+
+		function readRepeater($list, mode) {
+			const out = [];
+			$list.find('.pgd-repeater-row').each(function () {
+				const v1 = ($(this).find('.pgd-rep-v1').val() || '').trim();
+				const v2 = ($(this).find('.pgd-rep-v2').val() || '').trim();
+				if (!v1) return;
+				if (mode === 'single') out.push(v1);
+				else out.push({ v1, v2 });
+			});
+			return out;
+		}
+
+		function setCustomEditor(html) {
+			const val = html || '';
+			$('#pgd_pl_custom_html').val(val);
+			if (window.tinymce && tinymce.get('pgd_pl_custom_html')) {
+				tinymce.get('pgd_pl_custom_html').setContent(val);
+			}
+		}
+
+		function getCustomEditor() {
+			if (window.tinymce && tinymce.get('pgd_pl_custom_html') && !tinymce.get('pgd_pl_custom_html').isHidden()) {
+				return tinymce.get('pgd_pl_custom_html').getContent();
+			}
+			return $('#pgd_pl_custom_html').val() || '';
+		}
+
 		loadPlaces();
+
+		$(document).on('click', '.pgd-rep-add', function () {
+			const $btn = $(this);
+			const $list = $($btn.data('target'));
+			$list.append(buildRepeaterRow($btn.data('mode'), '', '', $btn.data('p1'), $btn.data('p2')));
+		});
+		$(document).on('click', '.pgd-repeater-del', function () {
+			$(this).closest('.pgd-repeater-row').remove();
+		});
+
+		$('#pgd-pl-tabs').on('click', '.pgd-modal-tab', function () {
+			switchPlaceTab($(this).data('tab'));
+		});
+		$('#pgd-pl-category').on('change', syncCategoryTabs);
+		$('#pgd-pl-lng, #pgd-pl-lat').on('input', updateGmapLink);
+		$('#pgd-pl-image').on('input', function () { renderPlaceHeroPreview($(this).val().trim()); });
+		$('#pgd-pl-hero-preview').on('click', '#pgd-pl-hero-clear', function () {
+			$('#pgd-pl-image').val('');
+			renderPlaceHeroPreview('');
+		});
+		$('#pgd-pl-gallery-grid').on('click', '.pgd-pl-gal-del', function () {
+			const idx = Number($(this).data('idx'));
+			placeGallery.splice(idx, 1);
+			renderPlaceGallery();
+		});
+
 		$('.pgd-place-cat').on('click', function (e) {
 			e.preventDefault();
 			$('.pgd-place-cat').removeClass('current');
@@ -259,22 +382,61 @@
 			placesPageState.page = 1;
 			loadPlaces();
 		});
-		$('#pgd-add-place-btn').on('click', (e) => { e.preventDefault(); $('#pgd-place-form')[0].reset(); $('#pgd-pl-id').val(''); $('#pgd-pl-modal-title').text('Thêm địa điểm mới'); $('#pgd-place-modal').fadeIn(120); });
+		$('#pgd-add-place-btn').on('click', (e) => {
+			e.preventDefault();
+			$('#pgd-place-form')[0].reset();
+			$('#pgd-pl-id').val('');
+			$('#pgd-pl-modal-title').text('Thêm địa điểm mới');
+			placeGallery = [];
+			renderPlaceHeroPreview('');
+			renderPlaceGallery();
+			renderRepeater($('#pgd-pl-highlights-list'), [], 'single');
+			renderRepeater($('#pgd-med-caps-list'), [], 'single');
+			renderRepeater($('#pgd-med-services-list'), [], 'pair');
+			renderRepeater($('#pgd-med-facilities-list'), [], 'pair');
+			renderRepeater($('#pgd-sch-facilities-list'), [], 'pair');
+			setCustomEditor('');
+			if (placeCat !== 'all') $('#pgd-pl-category').val(placeCat);
+			syncCategoryTabs();
+			switchPlaceTab('general');
+			updateGmapLink();
+			$('#pgd-place-modal').fadeIn(120);
+		});
 		$(document).on('click', '.pgd-pl-close, #pgd-place-modal .pgd-modal-backdrop', () => $('#pgd-place-modal').fadeOut(120));
 		$('#pgd-pl-upload').on('click', () => {
-			const frame = wp.media({ title: 'Chọn ảnh địa điểm', library: { type: 'image' }, multiple: false });
-			frame.on('select', () => $('#pgd-pl-image').val(frame.state().get('selection').first().toJSON().url));
+			const frame = wp.media({ title: 'Chọn ảnh đại diện địa điểm', library: { type: 'image' }, multiple: false });
+			frame.on('select', () => {
+				const url = frame.state().get('selection').first().toJSON().url;
+				$('#pgd-pl-image').val(url);
+				renderPlaceHeroPreview(url);
+			});
+			frame.open();
+		});
+		$('#pgd-pl-gallery-add').on('click', () => {
+			const frame = wp.media({ title: 'Chọn ảnh cho thư viện', library: { type: 'image' }, multiple: true });
+			frame.on('select', () => {
+				frame.state().get('selection').each((att) => {
+					const u = att.toJSON().url;
+					if (u && !placeGallery.includes(u)) placeGallery.push(u);
+				});
+				renderPlaceGallery();
+			});
 			frame.open();
 		});
 		$(document).on('click', '.pgd-pl-edit', function (e) {
 			e.preventDefault();
 			const p = placesCache.find((x) => x.id === Number($(this).data('id')));
 			if (!p) return;
+			const d = p.details || {};
+			const md = d.medicalData || {};
+			const sd = d.schoolData || {};
+
 			$('#pgd-pl-id').val(p.id);
-			$('#pgd-pl-modal-title').text(`Chỉnh sửa ${p.title}`);
+			$('#pgd-pl-modal-title').text(`Chỉnh sửa: ${p.title}`);
 			$('#pgd-pl-title').val(p.title);
 			$('#pgd-pl-category').val(p.category);
 			$('#pgd-pl-featured').prop('checked', p.isFeatured);
+			$('#pgd-pl-badge').val(p.badgeText || '');
 			$('#pgd-pl-address').val(p.address || '');
 			$('#pgd-pl-hamlet').val(p.hamletName || '');
 			$('#pgd-pl-lng').val(p.lng);
@@ -282,7 +444,42 @@
 			$('#pgd-pl-image').val(p.heroImage || '');
 			$('#pgd-pl-hours').val(p.openHours || '');
 			$('#pgd-pl-phone').val(p.phone || '');
-			$('#pgd-pl-desc').val(p.description || '');
+			renderRepeater($('#pgd-pl-highlights-list'), p.highlights || [], 'single', 'VD: Không gian sạch sẽ, thoáng mát');
+
+			placeGallery = Array.isArray(p.galleryImages) ? [...p.galleryImages] : [];
+			renderPlaceHeroPreview(p.heroImage || '');
+			renderPlaceGallery();
+			setCustomEditor(p.description || d.customContent || '');
+
+			// Medical tab
+			$('#pgd-med-standard').val(md.standardBadge || '');
+			$('#pgd-med-services-count').val(md.approvedServicesCount || '');
+			$('#pgd-med-parent').val(md.parentUnit || '');
+			$('#pgd-med-area').val(md.area || '');
+			$('#pgd-med-staff').val(md.staffCount || '');
+			$('#pgd-med-pic-name').val(md.personInCharge?.name || '');
+			$('#pgd-med-pic-title').val(md.personInCharge?.title || '');
+			$('#pgd-med-pic-phone').val(md.personInCharge?.phone || '');
+			$('#pgd-med-summary').val(md.summaryText || '');
+			renderRepeater($('#pgd-med-caps-list'), (md.capabilities || []).map((c) => typeof c === 'string' ? c : c.label).filter(Boolean), 'single', 'VD: Tư vấn sử dụng thuốc an toàn');
+			renderRepeater($('#pgd-med-services-list'), d.medicalServices || [], 'pair', 'Tên dịch vụ', 'Mô tả ngắn');
+			renderRepeater($('#pgd-med-facilities-list'), d.facilities || [], 'pair', 'Tên hạng mục', 'Quy mô / Mô tả');
+
+			// School tab
+			$('#pgd-sch-rank').val(sd.standardRank || '');
+			$('#pgd-sch-type').val(sd.schoolTypeNote || '');
+			$('#pgd-sch-classes').val(sd.totalClasses || '');
+			$('#pgd-sch-students').val(sd.totalStudents || '');
+			$('#pgd-sch-staff').val(sd.totalStaff || '');
+			$('#pgd-sch-area').val(sd.totalArea || '');
+			$('#pgd-sch-pic-name').val(sd.principal?.name || '');
+			$('#pgd-sch-pic-title').val(sd.principal?.title || '');
+			$('#pgd-sch-pic-phone').val(sd.principal?.phone || '');
+			renderRepeater($('#pgd-sch-facilities-list'), d.facilities || [], 'pair', 'Tên hạng mục', 'Quy mô / Mô tả');
+
+			syncCategoryTabs();
+			switchPlaceTab('general');
+			updateGmapLink();
 			$('#pgd-place-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-pl-del', function (e) {
@@ -293,18 +490,72 @@
 		$('#pgd-place-form').on('submit', function (e) {
 			e.preventDefault();
 			const id = $('#pgd-pl-id').val();
+			const cat = $('#pgd-pl-category').val();
+			const $hmOpt = $('#pgd-pl-hamlet option:selected');
+			const hamletName = $('#pgd-pl-hamlet').val() || '';
+			const hamletSlug = $hmOpt.data('slug') || '';
+			const highlights = readRepeater($('#pgd-pl-highlights-list'), 'single');
+			const richDesc = getCustomEditor().trim();
+
+			const details = {};
+			if (cat === 'medical') {
+				const caps = readRepeater($('#pgd-med-caps-list'), 'single').map((label) => ({
+					label,
+					bgClass: 'bg-[#087443]',
+					textClass: 'text-white',
+				}));
+				details.medicalData = {
+					standardBadge: $('#pgd-med-standard').val().trim(),
+					insuranceBadge: '',
+					summaryText: $('#pgd-med-summary').val().trim(),
+					capabilities: caps,
+					parentUnit: $('#pgd-med-parent').val().trim(),
+					area: $('#pgd-med-area').val().trim(),
+					staffCount: $('#pgd-med-staff').val().trim(),
+					approvedServicesCount: $('#pgd-med-services-count').val().trim(),
+					personInCharge: {
+						name: $('#pgd-med-pic-name').val().trim(),
+						title: $('#pgd-med-pic-title').val().trim(),
+						phone: $('#pgd-med-pic-phone').val().trim(),
+					},
+				};
+				details.medicalServices = readRepeater($('#pgd-med-services-list'), 'pair').map((x) => ({ name: x.v1, description: x.v2 }));
+				details.facilities = readRepeater($('#pgd-med-facilities-list'), 'pair').map((x) => ({ name: x.v1, capacity: x.v2 }));
+			} else if (cat === 'school') {
+				details.schoolData = {
+					standardRank: $('#pgd-sch-rank').val().trim(),
+					schoolTypeNote: $('#pgd-sch-type').val().trim(),
+					totalClasses: $('#pgd-sch-classes').val().trim(),
+					totalStudents: $('#pgd-sch-students').val().trim(),
+					totalStaff: $('#pgd-sch-staff').val().trim(),
+					totalArea: $('#pgd-sch-area').val().trim(),
+					branches: [],
+					principal: {
+						name: $('#pgd-sch-pic-name').val().trim(),
+						title: $('#pgd-sch-pic-title').val().trim(),
+						phone: $('#pgd-sch-pic-phone').val().trim(),
+					},
+				};
+				details.facilities = readRepeater($('#pgd-sch-facilities-list'), 'pair').map((x) => ({ name: x.v1, capacity: x.v2 }));
+			}
+
 			api(id ? `/places/${id}` : '/places', id ? 'PUT' : 'POST', {
 				title: $('#pgd-pl-title').val().trim(),
-				category: $('#pgd-pl-category').val(),
+				category: cat,
+				badgeText: $('#pgd-pl-badge').val().trim(),
 				isFeatured: $('#pgd-pl-featured').is(':checked'),
 				address: $('#pgd-pl-address').val().trim(),
-				hamletName: $('#pgd-pl-hamlet').val().trim(),
+				hamletId: hamletSlug,
+				hamletName,
 				lng: Number($('#pgd-pl-lng').val() || 106.793477),
 				lat: Number($('#pgd-pl-lat').val() || 11.287678),
 				heroImage: $('#pgd-pl-image').val().trim(),
+				galleryImages: placeGallery,
 				openHours: $('#pgd-pl-hours').val().trim(),
 				phone: $('#pgd-pl-phone').val().trim(),
-				description: $('#pgd-pl-desc').val().trim(),
+				description: richDesc,
+				highlights,
+				details,
 			}).done(() => { $('#pgd-place-modal').fadeOut(120); showNotice('Đã lưu địa điểm.'); loadPlaces(); })
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu địa điểm.', 'error'));
 		});
@@ -547,6 +798,196 @@
 			e.preventDefault();
 			api(`/places/${$(this).data('id')}/approve`, 'PATCH', { approvalStatus: $(this).data('status') })
 				.done(() => { showNotice('Đã cập nhật trạng thái kiểm duyệt.'); loadModeration(); });
+		});
+	}
+
+	/* ── UC 8: Ban lãnh đạo xã ── */
+	const GROUP_LABELS = {
+		dang: 'Khối Đảng ủy',
+		ubnd: 'Khối UBND',
+		mttq: 'Khối MTTQ & Đoàn thể',
+		su_nghiep: 'Đơn vị sự nghiệp',
+		llvt: 'Lực lượng vũ trang',
+		hdnd: 'Hội đồng nhân dân',
+	};
+	const SECTION_LABELS = {
+		hero: 'Người đứng đầu khối',
+		thuong_truc: 'Thường trực khối',
+		co_quan_giup_viec: 'Cơ quan giúp việc Đảng ủy',
+		llvt_van_phong: 'LLVT & Văn phòng HĐND-UBND',
+		don_vi_truc_thuoc: 'Phòng CM & Đơn vị trực thuộc',
+		pho_chu_tich: 'Ban Thường trực MTTQ & Đoàn thể',
+	};
+	let leaderGroupFilter = 'all';
+	let leaderListCache = [];
+	const leaderPageState = { page: 1, items: [], query: '' };
+
+	function leaderImgUrl(url) {
+		if (!url) return '';
+		if (url.startsWith('/images/')) {
+			return 'http://localhost:3000' + url;
+		}
+		return url;
+	}
+
+	function loadLeaders() {
+		api(`/leaders?include_all=1&group=${encodeURIComponent(leaderGroupFilter)}`).done((res) => {
+			leaderListCache = res.data || [];
+			paginateTable('#pgd-leaders-tbody', leaderListCache, (l) => {
+				const imgSrc = leaderImgUrl(l.avatar);
+				const thumb = imgSrc ? `<img src="${esc(imgSrc)}" alt="" style="width:40px;height:50px;object-fit:cover;border-radius:3px;border:1px solid #ddd;" />` : '—';
+				const statusHtml = l.isActive
+					? '<span class="pgd-status-pill pgd-pill-green">Hiển thị</span>'
+					: '<span class="pgd-status-pill pgd-pill-red">Đang ẩn</span>';
+				return `
+				<tr>
+					<td style="text-align:center;"><strong>${l.sortOrder}</strong></td>
+					<td>${thumb}</td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong><a href="#" class="row-title pgd-edit-leader" data-dbid="${l.dbId}">${esc(l.name)}</a></strong>
+						<div class="description">${esc(l.primaryRole)}${l.department ? ' • ' + esc(l.department) : ''}</div>
+						<div class="row-actions">
+							<span class="edit"><a href="#" class="pgd-edit-leader" data-dbid="${l.dbId}">Chỉnh sửa</a> | </span>
+							<span class="trash"><a href="#" class="submitdelete pgd-del-leader" data-dbid="${l.dbId}">Xóa</a></span>
+						</div>
+					</td>
+					<td>
+						<div><strong>${esc(GROUP_LABELS[l.group] || l.group)}</strong></div>
+						<div class="description">${esc(SECTION_LABELS[l.displaySection] || l.displaySection || '')}</div>
+					</td>
+					<td>
+						<div>${l.phone ? 'SĐT: ' + esc(l.phone) : '—'}</div>
+						<div class="description">${esc(l.email || '')}</div>
+					</td>
+					<td>${statusHtml}</td>
+				</tr>`;
+			}, '<tr><td colspan="6">Chưa có cán bộ lãnh đạo nào.</td></tr>', leaderPageState, 15);
+		});
+	}
+
+	function setLeaderAvatarPreview(url) {
+		const imgSrc = leaderImgUrl(url);
+		if (!imgSrc) {
+			$('#pgd-ld-avatar-preview').html('');
+			return;
+		}
+		$('#pgd-ld-avatar-preview').html(
+			`<div style="position:relative;display:inline-block;margin-top:4px;">
+				<img src="${esc(imgSrc)}" style="max-height:96px;border-radius:4px;border:1px solid #ddd;display:block;" />
+				<button type="button" id="pgd-ld-remove-avatar" title="Gỡ ảnh hiện tại" aria-label="Gỡ ảnh hiện tại" style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;color:#dc2626;font-size:15px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,0.18);">&times;</button>
+			</div>`
+		);
+	}
+
+	if ($('#pgd-leaders-tbody').length) {
+		loadLeaders();
+
+		$('#pgd-ld-avatar-preview').on('click', '#pgd-ld-remove-avatar', function (e) {
+			e.preventDefault();
+			$('#pgd-ld-avatar').val('');
+			setLeaderAvatarPreview('');
+		});
+
+		$('#pgd-ld-avatar').on('input', function () {
+			setLeaderAvatarPreview($(this).val().trim());
+		});
+
+		$('#pgd-leader-modal').on('click', '.pgd-modal-close, .pgd-modal-backdrop', function (e) {
+			e.preventDefault();
+			$('#pgd-leader-modal').fadeOut(150);
+		});
+
+		$('.pgd-leader-filter').on('click', function (e) {
+			e.preventDefault();
+			$('.pgd-leader-filter').removeClass('current');
+			$(this).addClass('current');
+			leaderGroupFilter = $(this).data('group');
+			leaderPageState.page = 1;
+			loadLeaders();
+		});
+
+		$('#pgd-add-leader-btn').on('click', function (e) {
+			e.preventDefault();
+			$('#pgd-leader-modal-title').text('Thêm cán bộ lãnh đạo');
+			$('#pgd-leader-form')[0].reset();
+			$('#pgd-ld-dbid').val('');
+			$('#pgd-ld-active').prop('checked', true);
+			setLeaderAvatarPreview('');
+			$('#pgd-leader-modal').fadeIn(150);
+		});
+
+		$(document).on('click', '.pgd-edit-leader', function (e) {
+			e.preventDefault();
+			const dbId = Number($(this).data('dbid'));
+			const l = leaderListCache.find((x) => Number(x.dbId) === dbId);
+			if (!l) return;
+			$('#pgd-leader-modal-title').text('Chỉnh sửa: ' + l.name);
+			$('#pgd-ld-dbid').val(l.dbId);
+			$('#pgd-ld-name').val(l.name || '');
+			$('#pgd-ld-order').val(l.sortOrder ?? 0);
+			$('#pgd-ld-primary-role').val(l.primaryRole || '');
+			$('#pgd-ld-party-role').val(l.partyRole || '');
+			$('#pgd-ld-group').val(l.group || 'ubnd');
+			$('#pgd-ld-section').val(l.displaySection || 'don_vi_truc_thuoc');
+			$('#pgd-ld-dept').val(l.department || '');
+			$('#pgd-ld-phone').val(l.phone || '');
+			$('#pgd-ld-email').val(l.email || '');
+			$('#pgd-ld-room').val(l.room || '');
+			$('#pgd-ld-avatar').val(l.avatar || '');
+			setLeaderAvatarPreview(l.avatar || '');
+			$('#pgd-ld-bio').val(l.bio || '');
+			$('#pgd-ld-active').prop('checked', l.isActive !== false);
+			$('#pgd-leader-modal').fadeIn(150);
+		});
+
+		$('#pgd-ld-upload-btn').on('click', function (e) {
+			e.preventDefault();
+			if (typeof wp === 'undefined' || !wp.media) return;
+			const frame = wp.media({ title: 'Chọn ảnh chân dung cán bộ', multiple: false, library: { type: 'image' } });
+			frame.on('select', function () {
+				const att = frame.state().get('selection').first().toJSON();
+				$('#pgd-ld-avatar').val(att.url);
+				setLeaderAvatarPreview(att.url);
+			});
+			frame.open();
+		});
+
+		$('#pgd-leader-form').on('submit', function (e) {
+			e.preventDefault();
+			const dbId = $('#pgd-ld-dbid').val();
+			const payload = {
+				name: $('#pgd-ld-name').val().trim(),
+				sortOrder: Number($('#pgd-ld-order').val() || 0),
+				primaryRole: $('#pgd-ld-primary-role').val().trim(),
+				partyRole: $('#pgd-ld-party-role').val().trim(),
+				group: $('#pgd-ld-group').val(),
+				displaySection: $('#pgd-ld-section').val(),
+				department: $('#pgd-ld-dept').val().trim(),
+				phone: $('#pgd-ld-phone').val().trim(),
+				email: $('#pgd-ld-email').val().trim(),
+				room: $('#pgd-ld-room').val().trim(),
+				avatar: $('#pgd-ld-avatar').val().trim(),
+				bio: $('#pgd-ld-bio').val().trim(),
+				isActive: $('#pgd-ld-active').is(':checked'),
+			};
+			const req = dbId ? api(`/leaders/${dbId}`, 'PUT', payload) : api('/leaders', 'POST', payload);
+			req.done(() => {
+				$('#pgd-leader-modal').fadeOut(150);
+				showNotice(dbId ? 'Đã cập nhật thông tin cán bộ.' : 'Đã thêm cán bộ lãnh đạo mới.');
+				loadLeaders();
+			}).fail((xhr) => {
+				showNotice(xhr.responseJSON?.message || 'Không thể lưu thông tin.', 'error');
+			});
+		});
+
+		$(document).on('click', '.pgd-del-leader', function (e) {
+			e.preventDefault();
+			if (!confirm('Xóa cán bộ lãnh đạo này khỏi danh sách?')) return;
+			const dbId = $(this).data('dbid');
+			api(`/leaders/${dbId}`, 'DELETE').done(() => {
+				showNotice('Đã xóa cán bộ lãnh đạo.');
+				loadLeaders();
+			});
 		});
 	}
 })(jQuery);

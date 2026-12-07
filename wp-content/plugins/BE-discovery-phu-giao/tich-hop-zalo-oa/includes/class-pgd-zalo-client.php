@@ -22,8 +22,7 @@ class PGD_Zalo_Client {
 	}
 
 	public static function is_sandbox() {
-		$settings = self::get_settings();
-		return ! empty( $settings['sandbox_mode'] );
+		return false;
 	}
 
 	/**
@@ -318,21 +317,42 @@ class PGD_Zalo_Client {
 			return $res;
 		}
 		$body = json_decode( wp_remote_retrieve_body( $res ), true );
+
+		// Fallback to API v2.0 getfollowers if v3.0 is not enabled on this app.
+		$use_v2 = false;
+		if ( 0 !== (int) ( $body['error'] ?? -1 ) ) {
+			$v2_url = add_query_arg( array( 'data' => $data_param ), self::OA_API_BASE . '/v2.0/oa/getfollowers' );
+			$v2_res = wp_remote_get(
+				$v2_url,
+				array(
+					'timeout' => 20,
+					'headers' => array( 'access_token' => $token ),
+				)
+			);
+			if ( ! is_wp_error( $v2_res ) ) {
+				$v2_body = json_decode( wp_remote_retrieve_body( $v2_res ), true );
+				if ( 0 === (int) ( $v2_body['error'] ?? -1 ) ) {
+					$body   = $v2_body;
+					$use_v2 = true;
+				}
+			}
+		}
+
 		if ( 0 !== (int) ( $body['error'] ?? -1 ) ) {
 			return new WP_Error( 'pgd_zalo_getlist_error', $body['message'] ?? 'Lỗi lấy danh sách người quan tâm OA.', array( 'status' => 400, 'raw' => $body ) );
 		}
 
-		$raw_users = $body['data']['users'] ?? array();
+		$raw_users = $body['data']['users'] ?? ( $body['data']['followers'] ?? array() );
 		$users     = array();
 		foreach ( $raw_users as $u ) {
 			$uid = sanitize_text_field( (string) ( $u['user_id'] ?? '' ) );
 			if ( '' === $uid ) {
 				continue;
 			}
-			$detail = self::fetch_user_detail( $uid, $token );
+			$detail  = self::fetch_user_detail( $uid, $token, $use_v2 );
 			$users[] = array(
 				'user_id'      => $uid,
-				'display_name' => $detail['display_name'] ?? ( 'Zalo User ' . substr( $uid, -6 ) ),
+				'display_name' => $detail['display_name'] ?: ( 'Zalo User ' . substr( $uid, -6 ) ),
 				'avatar'       => $detail['avatar'] ?? '',
 				'area'         => '',
 				'phone'        => '',
@@ -347,30 +367,36 @@ class PGD_Zalo_Client {
 		);
 	}
 
-	private static function fetch_user_detail( $user_id, $token ) {
-		$url = add_query_arg(
-			array( 'data' => wp_json_encode( array( 'user_id' => (string) $user_id ) ) ),
-			self::OA_API_BASE . '/v3.0/oa/user/detail'
-		);
-		$res = wp_remote_get(
-			$url,
-			array(
-				'timeout' => 10,
-				'headers' => array( 'access_token' => $token ),
-			)
-		);
-		if ( is_wp_error( $res ) ) {
-			return array();
+	private static function fetch_user_detail( $user_id, $token, $prefer_v2 = false ) {
+		$endpoints = $prefer_v2
+			? array( self::OA_API_BASE . '/v2.0/oa/getprofile', self::OA_API_BASE . '/v3.0/oa/user/detail' )
+			: array( self::OA_API_BASE . '/v3.0/oa/user/detail', self::OA_API_BASE . '/v2.0/oa/getprofile' );
+
+		foreach ( $endpoints as $ep ) {
+			$url = add_query_arg(
+				array( 'data' => wp_json_encode( array( 'user_id' => (string) $user_id ) ) ),
+				$ep
+			);
+			$res = wp_remote_get(
+				$url,
+				array(
+					'timeout' => 10,
+					'headers' => array( 'access_token' => $token ),
+				)
+			);
+			if ( is_wp_error( $res ) ) {
+				continue;
+			}
+			$body = json_decode( wp_remote_retrieve_body( $res ), true );
+			if ( 0 === (int) ( $body['error'] ?? -1 ) ) {
+				$d = $body['data'] ?? array();
+				return array(
+					'display_name' => sanitize_text_field( (string) ( $d['display_name'] ?? '' ) ),
+					'avatar'       => esc_url_raw( (string) ( $d['avatar'] ?? '' ) ),
+				);
+			}
 		}
-		$body = json_decode( wp_remote_retrieve_body( $res ), true );
-		if ( 0 !== (int) ( $body['error'] ?? -1 ) ) {
-			return array();
-		}
-		$d = $body['data'] ?? array();
-		return array(
-			'display_name' => sanitize_text_field( (string) ( $d['display_name'] ?? '' ) ),
-			'avatar'       => esc_url_raw( (string) ( $d['avatar'] ?? '' ) ),
-		);
+		return array();
 	}
 
 	/**
@@ -472,7 +498,35 @@ class PGD_Zalo_Client {
 
 		$decoded = json_decode( wp_remote_retrieve_body( $res ), true );
 		$err     = isset( $decoded['error'] ) ? (int) $decoded['error'] : -1;
-		$ok      = ( 0 === $err );
+
+		// Government / State Agency OAs use v2.0/oa/message when v3.0 returns -235.
+		if ( -235 === $err && 'zns' !== $channel ) {
+			$v2_body = array(
+				'recipient' => array( 'user_id' => (string) $target ),
+				'message'   => array( 'text' => (string) ( $message_data['text'] ?? '' ) ),
+			);
+			$v2_res  = wp_remote_post(
+				self::OA_API_BASE . '/v2.0/oa/message',
+				array(
+					'timeout' => 20,
+					'headers' => array(
+						'Content-Type' => 'application/json',
+						'access_token' => $token,
+					),
+					'body'    => wp_json_encode( $v2_body ),
+				)
+			);
+			if ( ! is_wp_error( $v2_res ) ) {
+				$v2_decoded = json_decode( wp_remote_retrieve_body( $v2_res ), true );
+				if ( is_array( $v2_decoded ) ) {
+					$body    = $v2_body;
+					$decoded = $v2_decoded;
+					$err     = isset( $decoded['error'] ) ? (int) $decoded['error'] : -1;
+				}
+			}
+		}
+
+		$ok = ( 0 === $err );
 
 		return array(
 			'ok'            => $ok,

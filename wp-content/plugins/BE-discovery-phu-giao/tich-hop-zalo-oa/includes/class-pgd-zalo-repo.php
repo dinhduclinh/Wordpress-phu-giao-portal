@@ -12,8 +12,8 @@ class PGD_Zalo_Repo {
 	);
 
 	const CHANNEL_LABELS = array(
-		'oa_cs'        => 'Zalo OA (Tin tư vấn)',
-		'oa_broadcast' => 'Zalo OA (Broadcast)',
+		'oa_cs'        => 'Zalo OA (Gửi trực tiếp)',
+		'oa_broadcast' => 'Zalo OA (Gửi hàng loạt)',
 		'zns'          => 'Zalo ZNS (Theo SĐT)',
 	);
 
@@ -371,7 +371,7 @@ class PGD_Zalo_Repo {
 	public static function save_template( array $data, $id = 0 ) {
 		global $wpdb;
 		$name    = sanitize_text_field( (string) ( $data['name'] ?? '' ) );
-		$content = sanitize_textarea_field( (string) ( $data['content'] ?? '' ) );
+		$content = self::html_to_zalo_text( (string) ( $data['content'] ?? '' ) );
 		if ( '' === $name || '' === $content ) {
 			return new WP_Error( 'pgd_zalo_invalid', 'Tên mẫu và nội dung không được để trống.', array( 'status' => 400 ) );
 		}
@@ -426,12 +426,41 @@ class PGD_Zalo_Repo {
 		return false !== $wpdb->delete( PGD_Zalo_DB::templates_table(), array( 'id' => absint( $id ) ) );
 	}
 
+	public static function html_to_zalo_text( $raw ) {
+		$s = (string) $raw;
+		if ( false !== strpos( $s, '<' ) ) {
+			$s = preg_replace( '/<li[^>]*>/i', "\n- ", $s );
+			$s = preg_replace( '/<\/(p|div|li|h[1-6])>/i', "\n", $s );
+			$s = preg_replace( '/<br\s*\/?>/i', "\n", $s );
+			$s = wp_strip_all_tags( $s );
+			$s = html_entity_decode( $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			$s = preg_replace( "/\n{3,}/", "\n\n", $s );
+		}
+		return trim( $s );
+	}
+
 	public static function render_template_text( $content, array $vars ) {
+		$content = self::html_to_zalo_text( $content );
+		$friendly_map = array(
+			'ten_nguoi_nhan' => '[Tên người nhận]',
+			'tieu_de'        => '[Tiêu đề]',
+			'thoi_gian'      => '[Thời gian]',
+			'dia_diem'       => '[Địa điểm]',
+			'noi_dung'       => '[Nội dung]',
+			'ma_ho_so'       => '[Mã hồ sơ]',
+			'trang_thai'     => '[Trạng thái]',
+			'ket_qua'        => '[Kết quả]',
+			'link_tra_cuu'   => '[Link tra cứu]',
+		);
 		$search  = array();
 		$replace = array();
 		foreach ( $vars as $k => $v ) {
 			$search[]  = '{{' . $k . '}}';
 			$replace[] = (string) $v;
+			if ( isset( $friendly_map[ $k ] ) ) {
+				$search[]  = $friendly_map[ $k ];
+				$replace[] = (string) $v;
+			}
 		}
 		return str_replace( $search, $replace, (string) $content );
 	}
@@ -447,7 +476,7 @@ class PGD_Zalo_Repo {
 		$channel     = sanitize_key( (string) ( $data['channel'] ?? 'oa_cs' ) );
 		$template_id = absint( $data['templateId'] ?? 0 );
 		$group_id    = absint( $data['groupId'] ?? 0 );
-		$custom_msg  = sanitize_textarea_field( (string) ( $data['customContent'] ?? '' ) );
+		$custom_msg  = self::html_to_zalo_text( (string) ( $data['customContent'] ?? '' ) );
 		$vars_input  = is_array( $data['variables'] ?? null ) ? $data['variables'] : array();
 		$manual_list = array_filter( array_map( 'absint', (array) ( $data['recipientIds'] ?? array() ) ) );
 
@@ -593,11 +622,16 @@ class PGD_Zalo_Repo {
 	}
 
 	public static function send_feedback_notification( array $feedback, $event_type = 'received', $template_id = 0 ) {
+		global $wpdb;
 		$phone = trim( (string) ( $feedback['senderPhone'] ?? '' ) );
 		if ( '' === $phone ) {
 			return new WP_Error( 'pgd_zalo_no_phone', 'Phản ánh này chưa có số điện thoại người gửi.', array( 'status' => 400 ) );
 		}
 
+		if ( $template_id <= 0 ) {
+			$code        = 'received' === $event_type ? 'TPL_PA_RECEIVED' : 'TPL_PA_RESOLVED';
+			$template_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . PGD_Zalo_DB::templates_table() . ' WHERE code = %s LIMIT 1', $code ) );
+		}
 		$tpl     = $template_id > 0 ? self::get_template_by_id( $template_id ) : null;
 		$channel = $tpl['channel'] ?? 'zns';
 		if ( 'zns' !== $channel ) {
@@ -605,28 +639,68 @@ class PGD_Zalo_Repo {
 		}
 
 		$status_label = 'resolved' === ( $feedback['processStatus'] ?? '' ) ? 'Đã giải quyết' : ( 'rejected' === ( $feedback['processStatus'] ?? '' ) ? 'Đã từ chối' : 'Đã tiếp nhận' );
-		$resp_plain   = wp_strip_all_tags( (string) ( $feedback['responseContent'] ?? '' ) );
-		$vars         = array(
+		$resp_plain   = self::html_to_zalo_text( (string) ( $feedback['responseContent'] ?? '' ) );
+		$short_result = '' !== $resp_plain ? mb_substr( $resp_plain, 0, 120, 'UTF-8' ) . ( mb_strlen( $resp_plain, 'UTF-8' ) > 120 ? '...' : '' ) : 'Đã có kết quả xử lý.';
+
+		$sys_cfg = class_exists( 'PGD_Sys_Repo' ) ? PGD_Sys_Repo::get_system_settings() : array();
+		$fe_base = trim( (string) ( $sys_cfg['frontend_url'] ?? '' ) );
+		if ( '' === $fe_base ) {
+			$fe_base = trim( (string) get_option( 'pgd_frontend_url', '' ) );
+		}
+		if ( '' === $fe_base ) {
+			$wp_home = home_url();
+			$host    = (string) wp_parse_url( $wp_home, PHP_URL_HOST );
+			$is_loc  = '' === $host || false !== strpos( $host, 'localhost' ) || false !== strpos( $host, '.local' ) || '127.0.0.1' === $host;
+			$fe_base = $is_loc ? 'http://localhost:3000' : $wp_home;
+		}
+		$fe_base    = rtrim( (string) apply_filters( 'pgd_frontend_url', $fe_base ), '/' );
+		$lookup_url = $fe_base . '/phan-anh';
+
+		$vars = array(
 			'ten_nguoi_nhan' => $feedback['senderName'] ?? 'Quý công dân',
 			'ma_ho_so'       => $feedback['ticketCode'] ?? '',
 			'tieu_de'        => $feedback['title'] ?? '',
 			'trang_thai'     => $status_label,
-			'ket_qua'        => '' !== $resp_plain ? mb_substr( $resp_plain, 0, 180, 'UTF-8' ) : 'Đang được bộ phận chuyên môn xử lý.',
-			'link_tra_cuu'   => '/phan-anh',
+			'ket_qua'        => $short_result,
+			'link_tra_cuu'   => $lookup_url,
 		);
 
 		$default_msg = 'received' === $event_type
-			? "Phản ánh mã {{ma_ho_so}} (\"{{tieu_de}}\") của bạn đã được UBND Xã Phú Giáo tiếp nhận."
-			: "Phản ánh mã {{ma_ho_so}} đã có kết quả ({{trang_thai}}): {{ket_qua}}";
+			? "THÔNG BÁO TIẾP NHẬN PHẢN ÁNH - UBND XÃ PHÚ GIÁO\nChào [Tên người nhận], phản ánh mã [Mã hồ sơ] (\"[Tiêu đề]\") đã được tiếp nhận xử lý.\nTra cứu tiến độ tại: [Link tra cứu]"
+			: "THÔNG BÁO KẾT QUẢ XỬ LÝ PHẢN ÁNH - UBND XÃ PHÚ GIÁO\nChào [Tên người nhận], phản ánh mã [Mã hồ sơ] (\"[Tiêu đề]\") đã có kết quả ([Trạng thái]).\nVui lòng xem chi tiết kết quả và tài liệu đính kèm tại: [Link tra cứu]";
 		$text = self::render_template_text( $tpl['content'] ?? $default_msg, $vars );
+
+		// If this citizen phone is also an active OA follower, prefer free OA message; otherwise send ZNS by phone.
+		$r_tbl   = PGD_Zalo_DB::recipients_table();
+		$zalo_uid = (string) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT zalo_user_id FROM {$r_tbl} WHERE phone = %s AND is_follower = 1 AND zalo_user_id <> '' AND status = 'active' LIMIT 1",
+				$phone
+			)
+		);
+		if ( '' !== $zalo_uid ) {
+			$channel = 'oa_cs';
+			$target  = $zalo_uid;
+		} else {
+			$target = $phone;
+		}
+
+		$zns_data = array(
+			'ten_nguoi_nhan' => mb_substr( (string) $vars['ten_nguoi_nhan'], 0, 30, 'UTF-8' ),
+			'ma_ho_so'       => mb_substr( (string) $vars['ma_ho_so'], 0, 30, 'UTF-8' ),
+			'tieu_de'        => mb_substr( (string) $vars['tieu_de'], 0, 100, 'UTF-8' ),
+			'trang_thai'     => mb_substr( (string) $vars['trang_thai'], 0, 30, 'UTF-8' ),
+			'ket_qua'        => mb_substr( (string) $vars['ket_qua'], 0, 120, 'UTF-8' ),
+			'link_tra_cuu'   => $lookup_url,
+		);
 
 		$res = PGD_Zalo_Client::send_message(
 			$channel,
-			$phone,
+			$target,
 			array(
 				'text'             => $text,
 				'zalo_template_id' => $tpl['zaloTemplateId'] ?? ( 'received' === $event_type ? 'ZNS_PA_RECEIVED_DEMO' : 'ZNS_PA_RESOLVED_DEMO' ),
-				'template_data'    => $vars,
+				'template_data'    => $zns_data,
 				'tracking_id'      => $feedback['ticketCode'] ?? '',
 			)
 		);

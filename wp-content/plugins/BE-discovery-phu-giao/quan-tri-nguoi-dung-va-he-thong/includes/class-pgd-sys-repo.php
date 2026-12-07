@@ -506,6 +506,7 @@ class PGD_Sys_Repo {
 		$clean = array(
 			'site_name'       => sanitize_text_field( (string) ( $data['site_name'] ?? $cur['site_name'] ) ),
 			'commune_name'    => sanitize_text_field( (string) ( $data['commune_name'] ?? $cur['commune_name'] ) ),
+			'frontend_url'    => esc_url_raw( rtrim( (string) ( $data['frontend_url'] ?? $cur['frontend_url'] ), '/' ) ),
 			'slogan'          => sanitize_text_field( (string) ( $data['slogan'] ?? $cur['slogan'] ) ),
 			'logo_url'        => esc_url_raw( (string) ( $data['logo_url'] ?? $cur['logo_url'] ) ),
 			'address'         => sanitize_text_field( (string) ( $data['address'] ?? $cur['address'] ) ),

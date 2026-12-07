@@ -17,6 +17,11 @@ class PGD_Local_DB {
 		return $wpdb->prefix . 'pgd_places';
 	}
 
+	public static function leaders_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_leaders';
+	}
+
 	public static function install() {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -24,6 +29,7 @@ class PGD_Local_DB {
 		$charset_collate = $wpdb->get_charset_collate();
 		$hamlets_table   = self::hamlets_table();
 		$places_table    = self::places_table();
+		$leaders_table   = self::leaders_table();
 
 		$sql_hamlets = "CREATE TABLE {$hamlets_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -70,6 +76,7 @@ class PGD_Local_DB {
 			phone varchar(60) NOT NULL DEFAULT '',
 			description text NULL,
 			highlights_json longtext NULL,
+			details_json longtext NULL,
 			is_featured tinyint(1) NOT NULL DEFAULT 0,
 			approval_status varchar(20) NOT NULL DEFAULT 'approved',
 			review_note varchar(500) NOT NULL DEFAULT '',
@@ -81,8 +88,35 @@ class PGD_Local_DB {
 			KEY idx_hamlet (hamlet_slug)
 		) {$charset_collate};";
 
+		$sql_leaders = "CREATE TABLE {$leaders_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			slug varchar(120) NOT NULL,
+			name varchar(255) NOT NULL,
+			sort_order int(11) NOT NULL DEFAULT 0,
+			gender varchar(20) NOT NULL DEFAULT 'Nam',
+			primary_role varchar(255) NOT NULL DEFAULT '',
+			party_role varchar(255) NOT NULL DEFAULT '',
+			tier varchar(20) NOT NULL DEFAULT 'tier3',
+			tier_label varchar(120) NOT NULL DEFAULT '',
+			department varchar(255) NOT NULL DEFAULT '',
+			leader_group varchar(40) NOT NULL DEFAULT 'ubnd',
+			display_section varchar(40) NOT NULL DEFAULT '',
+			phone varchar(60) NOT NULL DEFAULT '',
+			email varchar(120) NOT NULL DEFAULT '',
+			room varchar(255) NOT NULL DEFAULT '',
+			avatar varchar(1000) NOT NULL DEFAULT '',
+			bio text NULL,
+			duties_json longtext NULL,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			UNIQUE KEY idx_slug (slug),
+			KEY idx_group_order (leader_group, sort_order)
+		) {$charset_collate};";
+
 		dbDelta( $sql_hamlets );
 		dbDelta( $sql_places );
+		dbDelta( $sql_leaders );
 		update_option( 'pgd_local_db_version', PGD_LOCAL_DB_VERSION );
 	}
 

@@ -71,6 +71,7 @@ class PGD_Sys_DB {
 		return array(
 			'site_name'       => get_bloginfo( 'name' ) ?: 'Cổng thông tin điện tử Xã Phú Giáo',
 			'commune_name'    => 'UBND Xã Phú Giáo',
+			'frontend_url'    => '',
 			'slogan'          => 'Minh bạch • Gần dân • Phục vụ',
 			'logo_url'        => '',
 			'address'         => 'Trung tâm Hành chính Xã Phú Giáo, TP. Hồ Chí Minh',

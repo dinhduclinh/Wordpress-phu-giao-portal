@@ -126,17 +126,85 @@ class PGD_Industry_Repo {
 			return;
 		}
 		$defaults = array(
-			array( 'slug' => 'nong-nghiep-cong-nghe-cao', 'name' => 'Nông nghiệp công nghệ cao', 'color' => '#16a34a', 'description' => 'Trồng trọt hữu cơ, nhà màng, xuất khẩu' ),
-			array( 'slug' => 'cong-nghiep-che-bien', 'name' => 'Công nghiệp & Chế biến', 'color' => '#475569', 'description' => 'Cụm công nghiệp, chế biến mủ cao su, sản xuất' ),
-			array( 'slug' => 'thuong-mai-dich-vu', 'name' => 'Thương mại & Dịch vụ', 'color' => '#0284c7', 'description' => 'Bán lẻ, tài chính ngân hàng, dịch vụ' ),
-			array( 'slug' => 'am-thuc-nha-hang', 'name' => 'Ẩm thực & Nhà hàng', 'color' => '#f97316', 'description' => 'Quán ăn, nhà hàng, đặc sản địa phương' ),
-			array( 'slug' => 'y-te-nha-thuoc', 'name' => 'Y tế & Nhà thuốc', 'color' => '#dc2626', 'description' => 'Phòng khám, nhà thuốc, chăm sóc sức khỏe' ),
+			array( 'slug' => 'nong-nghiep', 'name' => 'Nông nghiệp', 'color' => '#16a34a', 'description' => 'Trồng trọt, chăn nuôi, cao su, nông nghiệp công nghệ cao' ),
+			array( 'slug' => 'thuong-mai', 'name' => 'Thương mại', 'color' => '#0284c7', 'description' => 'Siêu thị, cửa hàng, xăng dầu, vật liệu xây dựng' ),
+			array( 'slug' => 'dich-vu', 'name' => 'Dịch vụ', 'color' => '#7c3aed', 'description' => 'Ngân hàng, bưu chính, truyền thông, dịch vụ công ích' ),
+			array( 'slug' => 'cong-nghiep', 'name' => 'Công nghiệp', 'color' => '#475569', 'description' => 'Khu/cụm công nghiệp, sản xuất, chế biến, khai khoáng, xây dựng' ),
+			array( 'slug' => 'du-lich', 'name' => 'Du lịch', 'color' => '#f97316', 'description' => 'Du lịch sinh thái, nghỉ dưỡng, ẩm thực địa phương' ),
 		);
 		foreach ( $defaults as $idx => $item ) {
 			$item['sortOrder'] = $idx + 1;
 			self::create( $item );
 		}
 		update_option( 'pgd_industries_seeded', 1 );
+	}
+
+	public static function sync_uc_industries_v1() {
+		global $wpdb;
+		if ( get_option( 'pgd_industries_uc_v1' ) ) {
+			return;
+		}
+		$ind_table = PGD_Biz_DB::industries_table();
+		$biz_table = PGD_Biz_DB::businesses_table();
+		$piv_table = PGD_Biz_DB::business_industries_table();
+
+		$uc_industries = array(
+			1 => array( 'slug' => 'nong-nghiep', 'name' => 'Nông nghiệp', 'color' => '#16a34a', 'description' => 'Trồng trọt, chăn nuôi, cao su, nông nghiệp công nghệ cao', 'sort_order' => 1 ),
+			2 => array( 'slug' => 'thuong-mai', 'name' => 'Thương mại', 'color' => '#0284c7', 'description' => 'Siêu thị, cửa hàng, xăng dầu, vật liệu xây dựng', 'sort_order' => 2 ),
+			3 => array( 'slug' => 'dich-vu', 'name' => 'Dịch vụ', 'color' => '#7c3aed', 'description' => 'Ngân hàng, bưu chính, truyền thông, dịch vụ công ích', 'sort_order' => 3 ),
+			4 => array( 'slug' => 'cong-nghiep', 'name' => 'Công nghiệp', 'color' => '#475569', 'description' => 'Khu/cụm công nghiệp, sản xuất, chế biến, khai khoáng, xây dựng', 'sort_order' => 4 ),
+			5 => array( 'slug' => 'du-lich', 'name' => 'Du lịch', 'color' => '#f97316', 'description' => 'Du lịch sinh thái, nghỉ dưỡng, ẩm thực địa phương', 'sort_order' => 5 ),
+		);
+
+		foreach ( $uc_industries as $id => $row ) {
+			$exists = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$ind_table} WHERE id = %d", $id ) );
+			if ( $exists ) {
+				$wpdb->update( $ind_table, $row, array( 'id' => $id ) );
+			} else {
+				$wpdb->insert( $ind_table, array_merge( array( 'id' => $id, 'is_active' => 1 ), $row ) );
+			}
+		}
+
+		// Phân loại lại toàn bộ doanh nghiệp hiện có vào đúng 5 ngành nghề chuẩn UC
+		$businesses = $wpdb->get_results( "SELECT id, name FROM {$biz_table}", ARRAY_A );
+		if ( is_array( $businesses ) ) {
+			$wpdb->query( "TRUNCATE TABLE {$piv_table}" );
+			foreach ( $businesses as $b ) {
+				$bid   = (int) $b['id'];
+				$lower = mb_strtolower( (string) $b['name'], 'UTF-8' );
+
+				if ( preg_match( '/unifarm|nông nghiệp|cao su|yến sào|vật tư cao su/u', $lower ) ) {
+					$ind_id = 1; // Nông nghiệp
+				} elseif ( preg_match( '/điện máy|xăng dầu|vật liệu xây dựng|vàng/u', $lower ) ) {
+					$ind_id = 2; // Thương mại
+				} elseif ( preg_match( '/ngân hàng|agribank|vietcombank|viettel|cấp nước|hút hầm|quảng cáo|sự kiện|media|xí nghiệp ctcc|hội doanh nghiệp/u', $lower ) ) {
+					$ind_id = 3; // Dịch vụ
+				} elseif ( preg_match( '/du lịch|nghỉ dưỡng|khách sạn|homestay|ẩm thực|nhà hàng/u', $lower ) ) {
+					$ind_id = 5; // Du lịch
+				} else {
+					$ind_id = 4; // Công nghiệp (KCN, CCN, nhà máy, mỏ đá, xây dựng, SX...)
+				}
+
+				$ind_name = $uc_industries[ $ind_id ]['name'];
+				$wpdb->update(
+					$biz_table,
+					array(
+						'industry_id'   => $ind_id,
+						'industry_name' => $ind_name,
+					),
+					array( 'id' => $bid )
+				);
+				$wpdb->insert(
+					$piv_table,
+					array(
+						'business_id' => $bid,
+						'industry_id' => $ind_id,
+					)
+				);
+			}
+		}
+
+		update_option( 'pgd_industries_uc_v1', 1 );
 	}
 }
 

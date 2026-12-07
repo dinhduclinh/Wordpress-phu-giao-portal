@@ -31,6 +31,7 @@ function pgd_biz_activate_plugin() {
 	PGD_Biz_DB::install();
 	PGD_Industry_Repo::seed_defaults_if_empty();
 	PGD_Business_Repo::seed_defaults_if_empty();
+	PGD_Industry_Repo::sync_uc_industries_v1();
 	PGD_Project_Repo::seed_defaults_if_empty();
 }
 register_activation_hook( __FILE__, 'pgd_biz_activate_plugin' );
@@ -39,6 +40,7 @@ function pgd_biz_init_plugin() {
 	PGD_Biz_DB::maybe_upgrade();
 	PGD_Industry_Repo::seed_defaults_if_empty();
 	PGD_Business_Repo::seed_defaults_if_empty();
+	PGD_Industry_Repo::sync_uc_industries_v1();
 	PGD_Project_Repo::seed_defaults_if_empty();
 
 	$rest = new PGD_Biz_REST();

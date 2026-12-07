@@ -248,6 +248,7 @@ class PGD_Sys_Admin {
 				<table class="form-table">
 					<tr><th><label for="cfg-site-name">Tên Cổng thông tin</label></th><td><input type="text" id="cfg-site-name" class="regular-text" /></td></tr>
 					<tr><th><label for="cfg-commune-name">Tên đơn vị / Xã</label></th><td><input type="text" id="cfg-commune-name" class="regular-text" /></td></tr>
+					<tr><th><label for="cfg-frontend-url">Địa chỉ Website cổng thông tin</label></th><td><input type="url" id="cfg-frontend-url" class="regular-text" placeholder="https://phugiao.gov.vn" /></td></tr>
 					<tr><th><label for="cfg-slogan">Khẩu hiệu</label></th><td><input type="text" id="cfg-slogan" class="regular-text" /></td></tr>
 					<tr>
 						<th><label for="cfg-logo-url">Logo đơn vị</label></th>

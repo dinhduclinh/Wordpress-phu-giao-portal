@@ -49,13 +49,13 @@ class PGD_Zalo_Admin {
 	}
 
 	private function render_shell_start( $page_id, $title ) {
-		$settings   = PGD_Zalo_Client::get_settings();
-		$is_sandbox = ! empty( $settings['sandbox_mode'] );
+		$settings     = PGD_Zalo_Client::get_settings();
+		$is_connected = 'connected' === ( $settings['last_connection_status'] ?? '' ) && ! empty( $settings['access_token'] );
 		?>
 		<div class="wrap pgd-zalo-wrap" id="<?php echo esc_attr( $page_id ); ?>">
 			<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
-			<span class="pgd-zalo-badge <?php echo $is_sandbox ? 'is-warning' : 'is-success'; ?>" style="margin-left:8px;vertical-align:middle;">
-				<?php echo $is_sandbox ? 'Chế độ Giả lập (Sandbox)' : 'Zalo OA Trực tuyến'; ?>
+			<span class="pgd-zalo-badge <?php echo $is_connected ? 'is-success' : 'is-warning'; ?>" style="margin-left:8px;vertical-align:middle;">
+				<?php echo $is_connected ? 'Đã kết nối: ' . esc_html( $settings['oa_name'] ?: 'Zalo OA' ) : 'Chưa kết nối OA'; ?>
 			</span>
 			<hr class="wp-header-end">
 			<div id="pgd-zalo-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
@@ -111,10 +111,6 @@ class PGD_Zalo_Admin {
 				<h2>Soạn thông báo gửi đi</h2>
 				<table class="form-table">
 					<tr>
-						<th><label for="send-title">Tiêu đề chiến dịch</label></th>
-						<td><input type="text" id="send-title" class="regular-text" placeholder="VD: Thông báo lịch tiếp công dân tháng 12" /></td>
-					</tr>
-					<tr>
 						<th><label for="send-category">Nhóm thông báo</label></th>
 						<td>
 							<select id="send-category">
@@ -125,12 +121,12 @@ class PGD_Zalo_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th><label for="send-channel">Kênh gửi Zalo</label></th>
+						<th><label for="send-channel">Hình thức gửi</label></th>
 						<td>
 							<select id="send-channel">
-								<option value="oa_cs">Zalo OA (Tin tư vấn - miễn phí cho follower)</option>
-								<option value="oa_broadcast">Zalo OA (Broadcast - gửi hàng loạt)</option>
-								<option value="zns">Zalo ZNS (Gửi theo SĐT đã đồng ý)</option>
+								<option value="oa_cs">Gửi trực tiếp qua Zalo OA (người đã Quan tâm &amp; có tương tác)</option>
+								<option value="oa_broadcast">Gửi bản tin hàng loạt qua Zalo OA (người đã Quan tâm)</option>
+								<option value="zns">Gửi qua số điện thoại ZNS (không cần Quan tâm OA)</option>
 							</select>
 						</td>
 					</tr>
@@ -140,21 +136,51 @@ class PGD_Zalo_Admin {
 					</tr>
 					<tr>
 						<th><label for="send-group">Nhóm đối tượng nhận</label></th>
-						<td><select id="send-group"><option value="0">Tất cả đối tượng hợp lệ theo kênh</option></select></td>
+						<td><select id="send-group"><option value="0">Tất cả đối tượng hợp lệ theo kênh</option><option value="single">Gửi riêng từng người</option></select></td>
+					</tr>
+					<tr id="send-single-row" style="display:none;">
+						<th><label for="rcp-picker-trigger">Gửi riêng 1 người</label></th>
+						<td>
+							<input type="hidden" id="send-recipient" value="0" />
+							<div class="pgd-zalo-rcp-picker" id="pgd-send-rcp-picker">
+								<button type="button" id="rcp-picker-trigger" class="pgd-rcp-trigger">
+									<span id="rcp-picker-label">-- Chọn người nhận --</span>
+									<span class="dashicons dashicons-arrow-down-alt2"></span>
+								</button>
+								<div id="rcp-picker-panel" class="pgd-rcp-panel" style="display:none;">
+									<div class="pgd-rcp-search-wrap">
+										<input type="search" id="rcp-picker-search" placeholder="Tìm tên, SĐT, Zalo UID..." autocomplete="off" />
+									</div>
+									<div id="rcp-picker-list" class="pgd-rcp-list"></div>
+								</div>
+							</div>
+						</td>
 					</tr>
 					<tr>
 						<th><label for="send-content">Nội dung tin nhắn</label></th>
 						<td>
-							<textarea id="send-content" rows="5" class="large-text" placeholder="Có thể dùng biến {{ten_nguoi_nhan}}, {{thoi_gian}}, {{dia_diem}}..."></textarea>
-							<p class="description">Hệ thống tự lọc chỉ gửi cho người nhận đáp ứng đúng điều kiện OA/ZNS.</p>
-						</td>
-					</tr>
-					<tr>
-						<th>Biến bổ sung</th>
-						<td class="pgd-zalo-inline-vars">
-							<input type="text" id="var-thoi-gian" placeholder="{{thoi_gian}} (VD: 08:00 ngày 10/12)" />
-							<input type="text" id="var-dia-diem" placeholder="{{dia_diem}} (VD: Hội trường UBND xã)" />
-							<input type="text" id="var-noi-dung" placeholder="{{noi_dung}} (nếu dùng mẫu)" />
+							<div class="pgd-zalo-editor-wrap" data-target="send-content">
+								<div class="pgd-zalo-var-bar">
+									<span>Chèn nhanh:</span>
+									<button type="button" class="pgd-var-chip" data-var="[Tên người nhận]">+ Tên người nhận</button>
+								</div>
+								<?php
+								wp_editor(
+									'',
+									'send-content',
+									array(
+										'textarea_name' => 'send-content',
+										'media_buttons' => false,
+										'quicktags'     => false,
+										'textarea_rows' => 12,
+										'tinymce'       => array(
+											'toolbar1' => 'bold,italic,underline,bullist,numlist,link,unlink,removeformat,undo,redo',
+											'toolbar2' => '',
+										),
+									)
+								);
+								?>
+							</div>
 						</td>
 					</tr>
 				</table>
@@ -178,11 +204,9 @@ class PGD_Zalo_Admin {
 		?>
 		<div class="pgd-zalo-card" style="margin-top:14px;">
 			<h2>Cấu hình tự động gửi khi xử lý phản ánh</h2>
-			<div class="pgd-zalo-fb-config-grid">
+			<div style="display:flex;flex-direction:column;gap:10px;">
 				<label><input type="checkbox" id="fb-auto-received" /> Tự động gửi Zalo khi phản ánh chuyển sang <strong>Đã tiếp nhận / Đã duyệt</strong></label>
-				<select id="fb-tpl-received"><option value="0">-- Mẫu tiếp nhận mặc định --</option></select>
 				<label><input type="checkbox" id="fb-auto-resolved" /> Tự động gửi Zalo khi phản ánh có <strong>Kết quả giải quyết / Từ chối</strong></label>
-				<select id="fb-tpl-resolved"><option value="0">-- Mẫu kết quả mặc định --</option></select>
 			</div>
 			<p style="margin:12px 0 0;"><button type="button" id="pgd-zalo-save-fb-cfg" class="button button-primary">Lưu cấu hình tự động</button></p>
 		</div>
@@ -253,7 +277,7 @@ class PGD_Zalo_Admin {
 					<div class="pgd-zalo-modal-body">
 						<input type="hidden" id="tpl-id" value="0" />
 						<div class="pgd-zalo-form-grid">
-							<p><label for="tpl-code">Mã mẫu</label><input type="text" id="tpl-code" class="widefat" placeholder="TPL_HC_02" /></p>
+							<p><label for="tpl-code">Mã mẫu</label><input type="text" id="tpl-code" class="widefat" placeholder="Mã mẫu thông báo" /></p>
 							<p><label for="tpl-name">Tên mẫu *</label><input type="text" id="tpl-name" class="widefat" placeholder="Tên mẫu thông báo" /></p>
 							<p>
 								<label for="tpl-category">Nhóm thông báo</label>
@@ -265,14 +289,14 @@ class PGD_Zalo_Admin {
 								</select>
 							</p>
 							<p>
-								<label for="tpl-channel">Kênh gửi</label>
+								<label for="tpl-channel">Hình thức gửi</label>
 								<select id="tpl-channel" class="widefat">
-									<option value="oa_cs">Zalo OA (Tin tư vấn)</option>
-									<option value="oa_broadcast">Zalo OA (Broadcast)</option>
-									<option value="zns">Zalo ZNS (Theo SĐT)</option>
+									<option value="oa_cs">Gửi trực tiếp qua Zalo OA</option>
+									<option value="oa_broadcast">Gửi hàng loạt qua Zalo OA</option>
+									<option value="zns">Gửi qua số điện thoại ZNS</option>
 								</select>
 							</p>
-							<p><label for="tpl-zalo-id">ZNS Template ID (nếu gửi ZNS)</label><input type="text" id="tpl-zalo-id" class="widefat" placeholder="VD: 285123" /></p>
+							<p><label for="tpl-zalo-id">Mã mẫu ZNS</label><input type="text" id="tpl-zalo-id" class="widefat" placeholder="VD: 285123" /></p>
 							<p>
 								<label for="tpl-status">Trạng thái</label>
 								<select id="tpl-status" class="widefat">
@@ -282,7 +306,36 @@ class PGD_Zalo_Admin {
 								</select>
 							</p>
 						</div>
-						<p><label for="tpl-content">Nội dung mẫu *</label><textarea id="tpl-content" rows="4" class="widefat" placeholder="Dùng {{ten_nguoi_nhan}}, {{ma_ho_so}}..."></textarea></p>
+						<p>
+							<label for="tpl-content">Nội dung mẫu *</label>
+							<div class="pgd-zalo-editor-wrap" data-target="tpl-content">
+								<div class="pgd-zalo-var-bar">
+									<span>Chèn nhanh:</span>
+									<button type="button" class="pgd-var-chip" data-var="[Tên người nhận]">+ Tên người nhận</button>
+									<button type="button" class="pgd-var-chip" data-var="[Tiêu đề]">+ Tiêu đề</button>
+									<button type="button" class="pgd-var-chip" data-var="[Mã hồ sơ]">+ Mã hồ sơ</button>
+									<button type="button" class="pgd-var-chip" data-var="[Trạng thái]">+ Trạng thái</button>
+									<button type="button" class="pgd-var-chip" data-var="[Kết quả]">+ Kết quả</button>
+									<button type="button" class="pgd-var-chip" data-var="[Link tra cứu]">+ Link tra cứu</button>
+								</div>
+								<?php
+								wp_editor(
+									'',
+									'tpl-content',
+									array(
+										'textarea_name' => 'tpl-content',
+										'media_buttons' => false,
+										'quicktags'     => false,
+										'textarea_rows' => 8,
+										'tinymce'       => array(
+											'toolbar1' => 'bold,italic,underline,bullist,numlist,link,unlink,removeformat,undo,redo',
+											'toolbar2' => '',
+										),
+									)
+								);
+								?>
+							</div>
+						</p>
 					</div>
 					<div class="pgd-zalo-modal-foot">
 						<button type="button" class="button pgd-zalo-modal-close">Hủy</button>
@@ -439,15 +492,8 @@ class PGD_Zalo_Admin {
 			<div class="pgd-zalo-card">
 				<h2>Thông số kết nối Zalo OA &amp; App</h2>
 				<table class="form-table">
-					<tr>
-						<th>Chế độ chạy</th>
-						<td>
-							<label><input type="checkbox" id="cfg-sandbox" /> <strong>Bật chế độ Giả lập (Sandbox)</strong></label>
-							<p class="description">Bật khi chưa có OA xác thực để test toàn bộ 7 chức năng. Tắt đi khi gắn OA thật của xã.</p>
-						</td>
-					</tr>
-					<tr><th><label for="cfg-oa-id">Zalo OA ID</label></th><td><input type="text" id="cfg-oa-id" class="regular-text" placeholder="VD: 1234567890123456789" /></td></tr>
-					<tr><th><label for="cfg-oa-name">Tên OA hiển thị</label></th><td><input type="text" id="cfg-oa-name" class="regular-text" placeholder="UBND Xã Phú Giáo" /></td></tr>
+					<tr><th><label for="cfg-oa-id">Zalo OA ID</label></th><td><input type="text" id="cfg-oa-id" class="regular-text" placeholder="3486916052383479726" /></td></tr>
+					<tr><th><label for="cfg-oa-name">Tên OA hiển thị</label></th><td><input type="text" id="cfg-oa-name" class="regular-text" placeholder="Ủy ban nhân dân xã Phú Giáo" /></td></tr>
 					<tr><th><label for="cfg-app-id">Zalo App ID</label></th><td><input type="text" id="cfg-app-id" class="regular-text" placeholder="4270310599160019901" /></td></tr>
 					<tr><th><label for="cfg-app-secret">App Secret Key</label></th><td><input type="password" id="cfg-app-secret" class="regular-text" autocomplete="new-password" /></td></tr>
 					<tr><th><label for="cfg-oa-secret">OA Secret Key (Webhook)</label></th><td><input type="password" id="cfg-oa-secret" class="regular-text" autocomplete="new-password" /></td></tr>
@@ -458,19 +504,17 @@ class PGD_Zalo_Admin {
 					<button type="button" id="cfg-save-btn" class="button button-primary">Lưu cấu hình</button>
 					<button type="button" id="cfg-test-btn" class="button">Kiểm tra kết nối</button>
 					<button type="button" id="cfg-refresh-btn" class="button">Làm mới Token</button>
-					<button type="button" id="cfg-oauth-btn" class="button">Ủy quyền OAuth v4</button>
 				</p>
 			</div>
 
 			<div class="pgd-zalo-card">
-				<h2>Trạng thái &amp; URL cấu hình trên Zalo Developers</h2>
+				<h2>Trạng thái &amp; Đường dẫn cấu hình</h2>
 				<div id="cfg-status-box" class="pgd-zalo-status-box">Đang tải trạng thái...</div>
-				<p style="margin-top:14px;"><strong>Official Account Callback URL:</strong><br/><code><?php echo esc_html( $callback ); ?></code></p>
-				<p><strong>Webhook URL (nhận sự kiện follow/unfollow):</strong><br/><code><?php echo esc_html( $webhook ); ?></code></p>
+				<p style="margin-top:14px;"><strong>Đường dẫn nhận sự kiện tự động (Webhook):</strong><br/><code><?php echo esc_html( $webhook ); ?></code></p>
 				<ol class="pgd-zalo-guide">
-					<li>Vào <code>developers.zalo.me</code> → App của bạn → mục <strong>Official Account</strong> → liên kết với OA của xã và dán <strong>Callback URL</strong> ở trên.</li>
-					<li>Vào mục <strong>Webhook</strong> → dán <strong>Webhook URL</strong> (domain HTTPS public) và bật sự kiện <code>follow</code>, <code>unfollow</code>.</li>
-					<li>Nhập <strong>App ID</strong>, <strong>App Secret Key</strong> rồi bấm <strong>Ủy quyền OAuth v4</strong> (hoặc dán Token từ API Explorer), sau đó tắt Sandbox để gửi thật.</li>
+					<li>Liên kết ứng dụng với Zalo OA của xã trên trang quản trị Zalo Developers.</li>
+					<li>Khai báo đường dẫn nhận sự kiện ở trên (khi chạy trên tên miền HTTPS công khai) để tự động cập nhật người quan tâm.</li>
+					<li>Điền đầy đủ <strong>Zalo OA ID</strong>, <strong>Zalo App ID</strong>, <strong>App Secret Key</strong>, <strong>Access Token</strong>, <strong>Refresh Token</strong> rồi bấm <strong>Lưu cấu hình</strong> và <strong>Kiểm tra kết nối</strong>.</li>
 				</ol>
 			</div>
 		</div>

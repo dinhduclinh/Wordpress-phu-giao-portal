@@ -550,6 +550,29 @@ class PGD_Place_Repo {
 		$lng = (float) ( $data['lng'] ?? $data['coords'][0] ?? 106.793477 );
 		$lat = (float) ( $data['lat'] ?? $data['coords'][1] ?? 11.287678 );
 
+		$details = isset( $data['details'] ) && is_array( $data['details'] ) ? $data['details'] : array();
+		if ( isset( $details['customContent'] ) ) {
+			$details['customContent'] = wp_kses_post( (string) $details['customContent'] );
+		}
+		$gallery = array();
+		if ( is_array( $data['galleryImages'] ?? null ) ) {
+			foreach ( $data['galleryImages'] as $img ) {
+				$clean_url = esc_url_raw( (string) $img );
+				if ( '' !== $clean_url ) {
+					$gallery[] = $clean_url;
+				}
+			}
+		}
+		$highlights = array();
+		if ( is_array( $data['highlights'] ?? null ) ) {
+			foreach ( $data['highlights'] as $hl ) {
+				$clean_hl = sanitize_text_field( (string) $hl );
+				if ( '' !== $clean_hl ) {
+					$highlights[] = $clean_hl;
+				}
+			}
+		}
+
 		return array(
 			'slug'            => sanitize_title( $data['slug'] ?? $title ),
 			'title'           => $title,
@@ -562,19 +585,28 @@ class PGD_Place_Repo {
 			'lng'             => $lng,
 			'lat'             => $lat,
 			'hero_image'      => esc_url_raw( $data['heroImage'] ?? '' ),
-			'gallery_json'    => wp_json_encode( is_array( $data['galleryImages'] ?? null ) ? $data['galleryImages'] : array() ),
+			'gallery_json'    => wp_json_encode( $gallery ),
 			'rating'          => (float) ( $data['rating'] ?? 4.8 ),
 			'reviews_count'   => absint( $data['reviewsCount'] ?? 0 ),
 			'open_hours'      => sanitize_text_field( $data['openHours'] ?? '' ),
 			'phone'           => sanitize_text_field( $data['phone'] ?? '' ),
-			'description'     => sanitize_textarea_field( $data['description'] ?? '' ),
-			'highlights_json' => wp_json_encode( is_array( $data['highlights'] ?? null ) ? $data['highlights'] : array(), JSON_UNESCAPED_UNICODE ),
+			'description'     => wp_kses_post( (string) ( $data['description'] ?? '' ) ),
+			'highlights_json' => wp_json_encode( $highlights, JSON_UNESCAPED_UNICODE ),
+			'details_json'    => wp_json_encode( $details, JSON_UNESCAPED_UNICODE ),
 			'is_featured'     => filter_var( $data['isFeatured'] ?? false, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
 			'approval_status' => $approval,
 		);
 	}
 
+	public static function get_by_slug( $slug ) {
+		global $wpdb;
+		$table = PGD_Local_DB::places_table();
+		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE slug = %s LIMIT 1", sanitize_title( $slug ) ), ARRAY_A );
+		return $row ? self::format_row( $row ) : null;
+	}
+
 	private static function format_row( array $row ) {
+		$details = json_decode( (string) ( $row['details_json'] ?? '{}' ), true );
 		return array(
 			'id'             => (int) $row['id'],
 			'slug'           => $row['slug'],
@@ -596,6 +628,7 @@ class PGD_Place_Repo {
 			'phone'          => $row['phone'],
 			'description'    => (string) ( $row['description'] ?? '' ),
 			'highlights'     => json_decode( (string) ( $row['highlights_json'] ?? '[]' ), true ) ?: array(),
+			'details'        => is_array( $details ) ? $details : array(),
 			'isFeatured'     => (bool) $row['is_featured'],
 			'approvalStatus' => $row['approval_status'],
 			'reviewNote'     => $row['review_note'],
@@ -659,5 +692,248 @@ class PGD_Place_Repo {
 		}
 		update_option( 'pgd_places_seeded_v2', 1 );
 		update_option( 'pgd_places_seeded', 1 );
+	}
+
+	public static function sync_school_medical_v1() {
+		global $wpdb;
+		if ( get_option( 'pgd_places_school_medical_v6' ) ) {
+			return;
+		}
+		$json_file = PGD_LOCAL_DIR . 'assets/data/phu-giao-places.json';
+		if ( ! file_exists( $json_file ) ) {
+			return;
+		}
+		$items = json_decode( (string) file_get_contents( $json_file ), true );
+		if ( ! is_array( $items ) || empty( $items ) ) {
+			return;
+		}
+		$table = PGD_Local_DB::places_table();
+		$wpdb->query( "DELETE FROM {$table} WHERE category IN ('school', 'medical')" );
+		foreach ( $items as $item ) {
+			$cat = $item['category'] ?? '';
+			if ( 'school' === $cat || 'medical' === $cat ) {
+				self::create( $item );
+			}
+		}
+		update_option( 'pgd_places_school_medical_v6', 1 );
+	}
+}
+
+/* ── UC 8: Quản lý Ban lãnh đạo xã ── */
+class PGD_Leader_Repo {
+
+	public static function get_all( array $args = array() ) {
+		global $wpdb;
+		$table  = PGD_Local_DB::leaders_table();
+		$where  = array( '1=1' );
+		$params = array();
+
+		if ( ! empty( $args['only_active'] ) ) {
+			$where[] = 'is_active = 1';
+		}
+		if ( ! empty( $args['group'] ) && 'all' !== $args['group'] ) {
+			$where[]  = 'leader_group = %s';
+			$params[] = sanitize_key( $args['group'] );
+		}
+
+		$sql = "SELECT * FROM {$table} WHERE " . implode( ' AND ', $where ) . ' ORDER BY sort_order ASC, id ASC';
+		if ( ! empty( $params ) ) {
+			$sql = $wpdb->prepare( $sql, $params );
+		}
+		$rows = $wpdb->get_results( $sql, ARRAY_A );
+		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+	}
+
+	public static function get_by_id( $id ) {
+		global $wpdb;
+		$table = PGD_Local_DB::leaders_table();
+		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ), ARRAY_A );
+		return $row ? self::format_row( $row ) : null;
+	}
+
+	public static function create( array $data ) {
+		global $wpdb;
+		$table = PGD_Local_DB::leaders_table();
+		$clean = self::sanitize( $data );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		if ( empty( $clean['sort_order'] ) ) {
+			$clean['sort_order'] = (int) $wpdb->get_var( "SELECT MAX(sort_order) FROM {$table}" ) + 1;
+		}
+		$clean['slug'] = self::unique_slug( $clean['slug'] ?: $clean['name'] );
+
+		$ok = $wpdb->insert( $table, $clean );
+		if ( false === $ok ) {
+			return new WP_Error( 'pgd_db_error', 'Không thể thêm cán bộ lãnh đạo: ' . $wpdb->last_error, array( 'status' => 500 ) );
+		}
+		return self::get_by_id( $wpdb->insert_id );
+	}
+
+	public static function update( $id, array $data ) {
+		global $wpdb;
+		$table = PGD_Local_DB::leaders_table();
+		$cur   = self::get_by_id( $id );
+		if ( ! $cur ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy cán bộ lãnh đạo.', array( 'status' => 404 ) );
+		}
+		$clean = self::sanitize( $data, $cur );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		$wpdb->update( $table, $clean, array( 'id' => absint( $id ) ) );
+		return self::get_by_id( $id );
+	}
+
+	public static function delete( $id ) {
+		global $wpdb;
+		$table = PGD_Local_DB::leaders_table();
+		return (bool) $wpdb->delete( $table, array( 'id' => absint( $id ) ), array( '%d' ) );
+	}
+
+	private static function sanitize( array $d, $existing = null ) {
+		$name = sanitize_text_field( $d['name'] ?? ( $existing['name'] ?? '' ) );
+		if ( '' === $name ) {
+			return new WP_Error( 'pgd_invalid', 'Họ và tên cán bộ không được để trống.', array( 'status' => 400 ) );
+		}
+
+		$allowed_groups = array( 'dang', 'hdnd', 'ubnd', 'mttq', 'su_nghiep', 'llvt' );
+		$group          = sanitize_key( $d['group'] ?? ( $existing['group'] ?? 'ubnd' ) );
+		if ( ! in_array( $group, $allowed_groups, true ) ) {
+			$group = 'ubnd';
+		}
+
+		$allowed_tiers = array( 'tier1', 'tier2', 'tier3', 'tier4' );
+		$tier          = sanitize_key( $d['tier'] ?? ( $existing['tier'] ?? 'tier3' ) );
+		if ( ! in_array( $tier, $allowed_tiers, true ) ) {
+			$tier = 'tier3';
+		}
+
+		$duties = $d['duties'] ?? ( $existing['duties'] ?? array() );
+		if ( is_string( $duties ) ) {
+			$duties = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $duties ) ) ) );
+		} elseif ( ! is_array( $duties ) ) {
+			$duties = array();
+		} else {
+			$duties = array_values( array_filter( array_map( 'sanitize_text_field', $duties ) ) );
+		}
+
+		$section = sanitize_key( $d['displaySection'] ?? ( $existing['displaySection'] ?? self::infer_section( $group, (int) ( $d['sortOrder'] ?? ( $existing['sortOrder'] ?? 99 ) ) ) ) );
+
+		return array(
+			'slug'            => sanitize_title( $d['slug'] ?? ( $existing['slug'] ?? $name ) ),
+			'name'            => $name,
+			'sort_order'      => (int) ( $d['sortOrder'] ?? ( $existing['sortOrder'] ?? 0 ) ),
+			'gender'          => sanitize_text_field( $d['gender'] ?? ( $existing['gender'] ?? 'Nam' ) ),
+			'primary_role'    => sanitize_text_field( $d['primaryRole'] ?? ( $existing['primaryRole'] ?? '' ) ),
+			'party_role'      => sanitize_text_field( $d['partyRole'] ?? ( $existing['partyRole'] ?? '' ) ),
+			'tier'            => $tier,
+			'tier_label'      => sanitize_text_field( $d['tierLabel'] ?? ( $existing['tierLabel'] ?? '' ) ),
+			'department'      => sanitize_text_field( $d['department'] ?? ( $existing['department'] ?? '' ) ),
+			'leader_group'    => $group,
+			'display_section' => $section,
+			'phone'           => sanitize_text_field( $d['phone'] ?? ( $existing['phone'] ?? '' ) ),
+			'email'           => sanitize_email( $d['email'] ?? ( $existing['email'] ?? '' ) ),
+			'room'            => sanitize_text_field( $d['room'] ?? ( $existing['room'] ?? '' ) ),
+			'avatar'          => esc_url_raw( $d['avatar'] ?? ( $existing['avatar'] ?? '' ) ),
+			'bio'             => sanitize_textarea_field( $d['bio'] ?? ( $existing['bio'] ?? '' ) ),
+			'duties_json'     => wp_json_encode( $duties, JSON_UNESCAPED_UNICODE ),
+			'is_active'       => isset( $d['isActive'] ) ? ( $d['isActive'] ? 1 : 0 ) : ( isset( $existing['isActive'] ) ? ( $existing['isActive'] ? 1 : 0 ) : 1 ),
+		);
+	}
+
+	private static function infer_section( $group, $sort_order ) {
+		if ( 'dang' === $group ) {
+			if ( 1 === $sort_order ) {
+				return 'hero';
+			}
+			if ( 2 === $sort_order ) {
+				return 'thuong_truc';
+			}
+			return 'co_quan_giup_viec';
+		}
+		if ( 'mttq' === $group ) {
+			return 6 === $sort_order ? 'hero' : 'pho_chu_tich';
+		}
+		if ( 3 === $sort_order ) {
+			return 'hero';
+		}
+		if ( in_array( $sort_order, array( 8, 9 ), true ) ) {
+			return 'thuong_truc';
+		}
+		if ( in_array( $sort_order, array( 10, 11, 13, 27, 28, 37 ), true ) ) {
+			return 'llvt_van_phong';
+		}
+		return 'don_vi_truc_thuoc';
+	}
+
+	private static function unique_slug( $base ) {
+		global $wpdb;
+		$table = PGD_Local_DB::leaders_table();
+		$slug  = sanitize_title( $base ) ?: 'can-bo-' . wp_rand( 100, 999 );
+		$try   = $slug;
+		$i     = 2;
+		while ( $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE slug = %s", $try ) ) ) {
+			$try = $slug . '-' . $i;
+			++$i;
+		}
+		return $try;
+	}
+
+	private static function format_row( array $row ) {
+		$duties = json_decode( (string) ( $row['duties_json'] ?? '[]' ), true );
+		return array(
+			'dbId'           => (int) $row['id'],
+			'id'             => $row['slug'],
+			'slug'           => $row['slug'],
+			'name'           => $row['name'],
+			'sortOrder'      => (int) $row['sort_order'],
+			'gender'         => $row['gender'],
+			'primaryRole'    => $row['primary_role'],
+			'partyRole'      => $row['party_role'],
+			'tier'           => $row['tier'],
+			'tierLabel'      => $row['tier_label'],
+			'department'     => $row['department'],
+			'group'          => $row['leader_group'],
+			'displaySection' => $row['display_section'],
+			'phone'          => $row['phone'],
+			'email'          => $row['email'],
+			'room'           => $row['room'],
+			'avatar'         => $row['avatar'],
+			'bio'            => (string) ( $row['bio'] ?? '' ),
+			'duties'         => is_array( $duties ) ? $duties : array(),
+			'isActive'       => (bool) $row['is_active'],
+		);
+	}
+
+	public static function seed_defaults_if_empty() {
+		global $wpdb;
+		if ( get_option( 'pgd_leaders_seeded_v1' ) ) {
+			return;
+		}
+		$table = PGD_Local_DB::leaders_table();
+		if ( (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ) > 0 ) {
+			update_option( 'pgd_leaders_seeded_v1', 1 );
+			return;
+		}
+
+		$seed_file = PGD_LOCAL_DIR . 'assets/data/phu-giao-leaders.json';
+		if ( ! file_exists( $seed_file ) ) {
+			return;
+		}
+		$items = json_decode( (string) file_get_contents( $seed_file ), true );
+		if ( ! is_array( $items ) || empty( $items ) ) {
+			return;
+		}
+
+		foreach ( $items as $item ) {
+			$group      = $item['group'] ?? 'ubnd';
+			$sort_order = (int) ( $item['sortOrder'] ?? 0 );
+			$item['slug']           = $item['id'] ?? '';
+			$item['displaySection'] = self::infer_section( $group, $sort_order );
+			$item['isActive']       = true;
+			self::create( $item );
+		}
+		update_option( 'pgd_leaders_seeded_v1', 1 );
 	}
 }

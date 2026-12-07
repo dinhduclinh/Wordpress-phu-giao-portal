@@ -107,6 +107,14 @@ class PGD_Local_REST {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => function ( WP_REST_Request $r ) {
+						$slug = sanitize_title( (string) $r->get_param( 'slug' ) );
+						if ( '' !== $slug ) {
+							$item = PGD_Place_Repo::get_by_slug( $slug );
+							if ( ! $item ) {
+								return new WP_Error( 'pgd_not_found', 'Không tìm thấy địa điểm.', array( 'status' => 404 ) );
+							}
+							return rest_ensure_response( array( 'data' => $item ) );
+						}
 						$include_all = filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN ) && current_user_can( 'manage_options' );
 						$items       = PGD_Place_Repo::get_all(
 							array(
@@ -222,6 +230,59 @@ class PGD_Local_REST {
 					return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
 				},
 				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
+
+		// UC 8: Ban lãnh đạo xã
+		register_rest_route(
+			$ns,
+			'/leaders',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$include_all = filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN ) && current_user_can( 'manage_options' );
+						$items       = PGD_Leader_Repo::get_all(
+							array(
+								'only_active' => ! $include_all,
+								'group'       => $r->get_param( 'group' ) ?: 'all',
+							)
+						);
+						return rest_ensure_response( array( 'data' => $items ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Leader_Repo::create( (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : new WP_REST_Response( array( 'data' => $res ), 201 );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/leaders/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Leader_Repo::update( $r->get_param( 'id' ), (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						PGD_Leader_Repo::delete( $r->get_param( 'id' ) );
+						return rest_ensure_response( array( 'data' => array( 'deleted' => true ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
 			)
 		);
 	}

@@ -400,6 +400,7 @@
 			const s = res.data || {};
 			$('#cfg-site-name').val(s.site_name || '');
 			$('#cfg-commune-name').val(s.commune_name || '');
+			$('#cfg-frontend-url').val(s.frontend_url || '');
 			$('#cfg-slogan').val(s.slogan || '');
 			$('#cfg-logo-url').val(s.logo_url || '');
 			$('#cfg-address').val(s.address || '');
@@ -426,6 +427,7 @@
 			api('/system/settings', 'POST', {
 				site_name: $('#cfg-site-name').val(),
 				commune_name: $('#cfg-commune-name').val(),
+				frontend_url: $('#cfg-frontend-url').val(),
 				slogan: $('#cfg-slogan').val(),
 				logo_url: $('#cfg-logo-url').val(),
 				address: $('#cfg-address').val(),

@@ -67,6 +67,63 @@
 		});
 	}
 
+	function htmlToZaloPlain(html) {
+		const s = String(html || '');
+		if (s.indexOf('<') === -1) return s.trim();
+		const normalized = s
+			.replace(/<li[^>]*>/gi, '\n- ')
+			.replace(/<\/(p|div|li|h[1-6])>/gi, '\n')
+			.replace(/<br\s*\/?>/gi, '\n');
+		return $('<div>').html(normalized).text().replace(/\n{3,}/g, '\n\n').trim();
+	}
+
+	function getEditorText(id) {
+		if (window.tinymce) {
+			const ed = window.tinymce.get(id);
+			if (ed && !ed.isHidden()) {
+				return htmlToZaloPlain(ed.getContent());
+			}
+		}
+		return String($('#' + id).val() || '').trim();
+	}
+
+	function setEditorText(id, plainText) {
+		const text = String(plainText || '');
+		$('#' + id).val(text);
+		if (window.tinymce) {
+			const ed = window.tinymce.get(id);
+			if (ed) {
+				const html = text ? esc(text).replace(/\n/g, '<br>') : '';
+				ed.setContent(html);
+			}
+		}
+		$('#' + id).trigger('input');
+	}
+
+	function initEditors() {
+		$(document).on('click', '.pgd-var-chip', function () {
+			const $wrap = $(this).closest('.pgd-zalo-editor-wrap');
+			const id = $wrap.data('target');
+			const val = $(this).data('var') || '';
+			if (window.tinymce) {
+				const ed = window.tinymce.get(id);
+				if (ed && !ed.isHidden()) {
+					ed.focus();
+					ed.execCommand('mceInsertContent', false, esc(val));
+					ed.fire('change');
+					return;
+				}
+			}
+			const ta = document.getElementById(id);
+			if (!ta) return;
+			const start = ta.selectionStart || 0;
+			const end = ta.selectionEnd || 0;
+			ta.value = ta.value.slice(0, start) + val + ta.value.slice(end);
+			ta.selectionStart = ta.selectionEnd = start + val.length;
+			$(ta).trigger('input').trigger('focus');
+		});
+	}
+
 	/* -------------------------------------------------------------------------
 	 * 1. THỐNG KÊ TƯƠNG TÁC
 	 * ---------------------------------------------------------------------- */
@@ -117,14 +174,20 @@
 		let templates = [];
 
 		function updatePreview() {
-			let txt = $('#send-content').val() || 'Nhập nội dung hoặc chọn mẫu để xem trước...';
-			txt = txt.replace(/\{\{ten_nguoi_nhan\}\}/g, 'Nguyễn Văn An')
-				.replace(/\{\{tieu_de\}\}/g, $('#send-title').val() || 'Thông báo từ UBND Xã')
-				.replace(/\{\{thoi_gian\}\}/g, $('#var-thoi-gian').val() || '08:00 ngày 10/12')
-				.replace(/\{\{dia_diem\}\}/g, $('#var-dia-diem').val() || 'Hội trường UBND Xã')
-				.replace(/\{\{noi_dung\}\}/g, $('#var-noi-dung').val() || 'Nội dung thông báo chi tiết...');
+			let txt = getEditorText('send-content') || 'Nhập nội dung hoặc chọn mẫu để xem trước...';
+			const singleName = parseInt($('#send-recipient').val(), 10) > 0
+				? ($('#send-recipient').data('name') || 'Quý công dân')
+				: 'Nguyễn Văn An';
+			txt = txt.replace(/\{\{ten_nguoi_nhan\}\}|\[Tên người nhận\]/g, singleName);
 			$('#pgd-zalo-preview-text').text(txt);
 		}
+
+		// Sync live preview when typing inside TinyMCE wp_editor.
+		setTimeout(function () {
+			if (window.tinymce && window.tinymce.get('send-content')) {
+				window.tinymce.get('send-content').on('input change keyup', updatePreview);
+			}
+		}, 400);
 
 		api('/zalo/templates?status=active').done(function (res) {
 			templates = res.data || [];
@@ -138,11 +201,108 @@
 		});
 
 		api('/zalo/groups').done(function (res) {
-			const opts = ['<option value="0">Tất cả đối tượng hợp lệ theo kênh</option>'];
+			const opts = [
+				'<option value="0">Tất cả đối tượng hợp lệ theo kênh</option>',
+				'<option value="single">Gửi riêng từng người</option>'
+			];
 			(res.data || []).forEach(function (g) {
 				opts.push('<option value="' + g.id + '">' + esc(g.name) + ' (' + g.memberCount + ')</option>');
 			});
 			$('#send-group').html(opts.join(''));
+		});
+
+		$('#send-group').on('change', function () {
+			if ($(this).val() === 'single') {
+				$('#send-single-row').show();
+			} else {
+				$('#send-single-row').hide();
+				$('#rcp-picker-panel').hide();
+				$('#send-recipient').val('0').data('name', '').trigger('change');
+				$('#rcp-picker-label').text('-- Chọn người nhận --');
+			}
+		});
+
+		const rcpState = { page: 1, totalPages: 1, loading: false, search: '', timer: null };
+
+		function loadPickerPage(reset) {
+			if (rcpState.loading) return;
+			if (!reset && rcpState.page >= rcpState.totalPages) return;
+			rcpState.loading = true;
+			const nextPage = reset ? 1 : (rcpState.page + 1);
+			const ch = $('#send-channel').val() || 'all';
+			const $list = $('#rcp-picker-list');
+			if (reset) {
+				$list.html('<div class="pgd-rcp-status">Đang tải...</div>');
+			} else {
+				$list.find('.pgd-rcp-status').remove();
+				$list.append('<div class="pgd-rcp-status">Đang tải thêm...</div>');
+			}
+			api('/zalo/recipients?page=' + nextPage + '&per_page=5&status=active&channel=' + encodeURIComponent(ch) + '&search=' + encodeURIComponent(rcpState.search)).done(function (res) {
+				const d = res.data || {};
+				const items = d.items || [];
+				rcpState.page = d.page || nextPage;
+				rcpState.totalPages = d.totalPages || 1;
+				$list.find('.pgd-rcp-status').remove();
+				const curId = parseInt($('#send-recipient').val(), 10) || 0;
+				items.forEach(function (r) {
+					const sub = r.zaloUserId ? ('UID: ' + r.zaloUserId) : (r.phone || '');
+					const $it = $('<div class="pgd-rcp-item' + (r.id === curId ? ' is-active' : '') + '"></div>')
+						.attr('data-id', r.id)
+						.attr('data-name', r.displayName)
+						.append($('<strong></strong>').text(r.displayName))
+						.append(sub ? $('<small></small>').text(sub) : '');
+					$list.append($it);
+				});
+				if (!items.length && reset) {
+					$list.append('<div class="pgd-rcp-status">Không tìm thấy người nhận phù hợp.</div>');
+				}
+			}).always(function () {
+				rcpState.loading = false;
+			});
+		}
+
+		$('#rcp-picker-trigger').on('click', function (e) {
+			e.stopPropagation();
+			const $panel = $('#rcp-picker-panel');
+			if ($panel.is(':visible')) {
+				$panel.hide();
+			} else {
+				$panel.show();
+				$('#rcp-picker-search').trigger('focus');
+				if ($('#rcp-picker-list .pgd-rcp-item').length <= 1) {
+					loadPickerPage(true);
+				}
+			}
+		});
+
+		$('#rcp-picker-search').on('input', function () {
+			clearTimeout(rcpState.timer);
+			rcpState.search = $(this).val() || '';
+			rcpState.timer = setTimeout(function () {
+				loadPickerPage(true);
+			}, 250);
+		});
+
+		$('#rcp-picker-list').on('scroll', function () {
+			if (this.scrollTop + this.clientHeight >= this.scrollHeight - 20) {
+				loadPickerPage(false);
+			}
+		}).on('click', '.pgd-rcp-item', function () {
+			const id = parseInt($(this).attr('data-id'), 10) || 0;
+			const name = $(this).attr('data-name') || '';
+			$('#send-recipient').val(id).data('name', name).trigger('change');
+			$('#rcp-picker-label').text(id > 0 ? name : '-- Chọn người nhận --');
+			$('#rcp-picker-panel').hide();
+		});
+
+		$('#send-channel').on('change', function () {
+			loadPickerPage(true);
+		});
+
+		$(document).on('click', function (e) {
+			if (!$(e.target).closest('#pgd-send-rcp-picker').length) {
+				$('#rcp-picker-panel').hide();
+			}
 		});
 
 		$('#send-template').on('change', function () {
@@ -151,28 +311,36 @@
 			if (tpl) {
 				$('#send-category').val(tpl.category);
 				$('#send-channel').val(tpl.channel);
-				$('#send-content').val(tpl.content);
-				if (!$('#send-title').val()) $('#send-title').val(tpl.title || tpl.name);
+				setEditorText('send-content', tpl.content);
 			}
 			updatePreview();
 		});
 
-		$('#send-title, #send-content, #var-thoi-gian, #var-dia-diem, #var-noi-dung').on('input', updatePreview);
+		$('#send-content, #send-recipient').on('input change', updatePreview);
 
 		$('#pgd-zalo-send-btn').on('click', function () {
+			const rawContent = getEditorText('send-content');
+			if (!rawContent) {
+				showNotice('Vui lòng nhập nội dung tin nhắn trước khi gửi.', 'error');
+				return;
+			}
+			const groupVal = $('#send-group').val();
+			const singleRcp = parseInt($('#send-recipient').val(), 10) || 0;
+			if (groupVal === 'single' && singleRcp === 0) {
+				showNotice('Vui lòng chọn người nhận cụ thể.', 'error');
+				return;
+			}
+			const firstLine = rawContent.split('\n')[0].trim().slice(0, 80);
 			const $btn = $(this).prop('disabled', true).text('Đang gửi...');
 			api('/zalo/send', 'POST', {
-				campaignTitle: $('#send-title').val(),
+				campaignTitle: firstLine || 'Thông báo Zalo OA',
 				category: $('#send-category').val(),
 				channel: $('#send-channel').val(),
 				templateId: parseInt($('#send-template').val(), 10) || 0,
-				groupId: parseInt($('#send-group').val(), 10) || 0,
-				customContent: $('#send-content').val(),
-				variables: {
-					thoi_gian: $('#var-thoi-gian').val(),
-					dia_diem: $('#var-dia-diem').val(),
-					noi_dung: $('#var-noi-dung').val(),
-				},
+				groupId: singleRcp > 0 ? 0 : (parseInt($('#send-group').val(), 10) || 0),
+				recipientIds: singleRcp > 0 ? [singleRcp] : [],
+				customContent: rawContent,
+				variables: {},
 			}).done(function (res) {
 				const d = res.data || {};
 				$('#pgd-zalo-send-result').show().html(
@@ -197,26 +365,16 @@
 		if (!$('#pgd-zalo-feedback-root').length) return;
 		let page = 1;
 
-		$.when(api('/zalo/templates?category=feedback'), api('/zalo/settings')).done(function (tRes, sRes) {
-			const tpls = tRes[0].data || [];
-			const st = sRes[0].data || {};
-			const opts = ['<option value="0">-- Mặc định hệ thống --</option>'];
-			tpls.forEach(function (t) {
-				opts.push('<option value="' + t.id + '">' + esc(t.name) + '</option>');
-			});
-			$('#fb-tpl-received, #fb-tpl-resolved').html(opts.join(''));
+		api('/zalo/settings').done(function (res) {
+			const st = res.data || {};
 			$('#fb-auto-received').prop('checked', !!st.auto_notify_feedback_received);
 			$('#fb-auto-resolved').prop('checked', !!st.auto_notify_feedback_resolved);
-			$('#fb-tpl-received').val(st.feedback_received_template_id || 0);
-			$('#fb-tpl-resolved').val(st.feedback_resolved_template_id || 0);
 		});
 
 		$('#pgd-zalo-save-fb-cfg').on('click', function () {
 			api('/zalo/settings', 'POST', {
 				auto_notify_feedback_received: $('#fb-auto-received').is(':checked') ? 1 : 0,
 				auto_notify_feedback_resolved: $('#fb-auto-resolved').is(':checked') ? 1 : 0,
-				feedback_received_template_id: parseInt($('#fb-tpl-received').val(), 10) || 0,
-				feedback_resolved_template_id: parseInt($('#fb-tpl-resolved').val(), 10) || 0,
 			}).done(function () {
 				showNotice('Đã lưu cấu hình tự động thông báo phản ánh.');
 			});
@@ -261,8 +419,7 @@
 			e.preventDefault();
 			const id = $(this).data('id');
 			const type = $(this).data('type');
-			const tplId = type === 'received' ? (parseInt($('#fb-tpl-received').val(), 10) || 0) : (parseInt($('#fb-tpl-resolved').val(), 10) || 0);
-			api('/zalo/feedback-notify', 'POST', { feedbackId: id, eventType: type, templateId: tplId }).done(function (res) {
+			api('/zalo/feedback-notify', 'POST', { feedbackId: id, eventType: type }).done(function (res) {
 				const ok = res.data && res.data.ok;
 				showNotice(ok ? 'Đã gửi thông báo Zalo cho người gửi phản ánh.' : 'Gửi thất bại: ' + (res.data.result.error_message || ''), ok ? 'success' : 'error');
 			}).fail(function (xhr) {
@@ -306,7 +463,8 @@
 
 		function resetForm() {
 			$('#tpl-id').val(0);
-			$('#tpl-code, #tpl-name, #tpl-zalo-id, #tpl-content').val('');
+			$('#tpl-code, #tpl-name, #tpl-zalo-id').val('');
+			setEditorText('tpl-content', '');
 			$('#tpl-category').val('admin');
 			$('#tpl-channel').val('oa_cs');
 			$('#tpl-status').val('active');
@@ -335,7 +493,7 @@
 			$('#tpl-category').val(t.category);
 			$('#tpl-channel').val(t.channel);
 			$('#tpl-zalo-id').val(t.zaloTemplateId);
-			$('#tpl-content').val(t.content);
+			setEditorText('tpl-content', t.content);
 			$('#tpl-status').val(t.status);
 			$('#tpl-form-title').text('Sửa mẫu: ' + t.name);
 			$('#pgd-zalo-tpl-modal').fadeIn(120);
@@ -356,7 +514,7 @@
 				category: $('#tpl-category').val(),
 				channel: $('#tpl-channel').val(),
 				zaloTemplateId: $('#tpl-zalo-id').val(),
-				content: $('#tpl-content').val(),
+				content: getEditorText('tpl-content'),
 				status: $('#tpl-status').val(),
 			};
 			api(id > 0 ? '/zalo/templates/' + id : '/zalo/templates', id > 0 ? 'PUT' : 'POST', payload).done(function () {
@@ -596,8 +754,9 @@
 
 		function renderStatus(s) {
 			const cls = s.last_connection_status === 'connected' ? 'is-success' : (s.last_connection_status === 'error' ? 'is-danger' : 'is-warning');
+			const label = s.last_connection_status === 'connected' ? 'Đã kết nối' : (s.last_connection_status === 'error' ? 'Lỗi kết nối' : 'Chưa kết nối');
 			$('#cfg-status-box').html(
-				'<span class="pgd-zalo-badge ' + cls + '">' + esc(s.last_connection_status || 'sandbox') + '</span>' +
+				'<span class="pgd-zalo-badge ' + cls + '">' + esc(label) + '</span>' +
 				'<p style="margin:8px 0 4px;">' + esc(s.last_connection_message || '') + '</p>' +
 				'<small>Kiểm tra gần nhất: ' + esc(s.last_checked_at || 'Chưa kiểm tra') +
 				' • Hạn Access Token: ' + esc(s.token_expires_at || '—') + '</small>'
@@ -606,7 +765,6 @@
 
 		api('/zalo/settings').done(function (res) {
 			const s = res.data || {};
-			$('#cfg-sandbox').prop('checked', !!s.sandbox_mode);
 			$('#cfg-oa-id').val(s.oa_id || '');
 			$('#cfg-oa-name').val(s.oa_name || '');
 			$('#cfg-app-id').val(s.app_id || '');
@@ -619,7 +777,7 @@
 
 		function collectSettings() {
 			return {
-				sandbox_mode: $('#cfg-sandbox').is(':checked') ? 1 : 0,
+				sandbox_mode: 0,
 				oa_id: $('#cfg-oa-id').val(),
 				oa_name: $('#cfg-oa-name').val(),
 				app_id: $('#cfg-app-id').val(),
@@ -660,21 +818,10 @@
 				showNotice(errMsg(xhr), 'error');
 			});
 		});
-
-		$('#cfg-oauth-btn').on('click', function () {
-			api('/zalo/settings', 'POST', collectSettings()).then(function () {
-				return api('/zalo/oauth-url', 'GET');
-			}).done(function (res) {
-				if (res.data && res.data.url) {
-					window.open(res.data.url, '_blank');
-				}
-			}).fail(function (xhr) {
-				showNotice(errMsg(xhr), 'error');
-			});
-		});
 	}
 
 	$(function () {
+		initEditors();
 		initStats();
 		initSend();
 		initFeedbackNotify();

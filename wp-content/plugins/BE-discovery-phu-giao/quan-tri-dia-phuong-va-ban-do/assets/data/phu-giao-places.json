@@ -1,243 +1,5 @@
 [
   {
-    "slug": "thpt-phuoc-vinh",
-    "title": "Trường THPT Phước Vĩnh",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Chuẩn Quốc Gia Mức Độ II",
-    "address": "Đường Trần Quang Diệu, Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.793477,
-    "lat": 11.287678,
-    "heroImage": "/images/schools/cong-truong.jpg",
-    "galleryImages": [
-      "/images/schools/cong-truong.jpg",
-      "/images/schools/san-truong.jpg",
-      "/images/schools/lop-hoc.jpg",
-      "/images/schools/thu-vien.jpg",
-      "/images/schools/san-the-thao.jpg"
-    ],
-    "rating": 4.8,
-    "reviewsCount": 142,
-    "openHours": "07:00 - 17:30 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 2235",
-    "description": "Trường THPT Phước Vĩnh là một trong những lá cờ đầu của ngành giáo dục địa phương, đạt chuẩn quốc gia mức độ II với cơ sở vật chất hiện đại, khuôn viên rợp bóng cây xanh và thành tích dạy tốt học tốt nhiều năm liền.",
-    "highlights": [
-      "Đạt chuẩn Quốc gia Mức độ II với khuôn viên rộng trên 20.000m²",
-      "Đầy đủ phòng học thông minh, thư viện số và khu thực hành bộ môn",
-      "Nhà thi đấu đa năng và sân bóng đá mini phục vụ rèn luyện thể chất",
-      "Đội ngũ giáo viên giàu kinh nghiệm, tỷ lệ tốt nghiệp đạt 99.8%"
-    ],
-    "isFeatured": true
-  },
-  {
-    "slug": "thpt-nguyen-trai",
-    "title": "Trường THPT Nguyễn Trãi",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Trường Công Lập Đạt Chuẩn",
-    "address": "Khu liên ấp phía Bắc, Ấp Bình Tiến, Xã Phú Giáo",
-    "hamletId": "ap-binh-tien",
-    "hamletName": "Ấp Bình Tiến",
-    "lng": 106.8159,
-    "lat": 11.3434,
-    "heroImage": "/images/schools/san-truong.jpg",
-    "galleryImages": [
-      "/images/schools/san-truong.jpg",
-      "/images/schools/cong-truong.jpg",
-      "/images/schools/lop-hoc.jpg",
-      "/images/schools/thu-vien.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 98,
-    "openHours": "07:00 - 17:00 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 3120",
-    "description": "Trường THPT Nguyễn Trãi đóng vai trò trung tâm đào tạo cho con em các ấp phía Bắc xã Phú Giáo, tích cực đổi mới phương pháp giảng dạy và phong trào thi đua.",
-    "highlights": [
-      "Khuôn viên xanh, sạch, đẹp với đầy đủ cây xanh bóng mát",
-      "Phòng vi tính kết nối Internet tốc độ cao cho học tập trực tuyến",
-      "Nhiều câu lạc bộ ngoại khóa kỹ năng sống và văn nghệ, thể thao",
-      "Tỷ lệ đỗ đại học tăng đều qua từng niên khóa"
-    ],
-    "isFeatured": true
-  },
-  {
-    "slug": "thcs-tran-hung-dao",
-    "title": "Trường THCS Trần Hưng Đạo",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Trường THCS Trung Tâm",
-    "address": "Đường Trần Hưng Đạo, Ấp 2, Xã Phú Giáo",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.793594,
-    "lat": 11.296212,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-      "/images/schools/thcs-tran-hung-dao-hoat-dong-1.jpg",
-      "/images/schools/thcs-tran-hung-dao-hoat-dong-2.jpg",
-      "/images/schools/thcs-tran-hung-dao-hoat-dong-3.jpg"
-    ],
-    "rating": 4.9,
-    "reviewsCount": 115,
-    "openHours": "06:45 - 17:15 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 1189",
-    "description": "Nằm ngay khu vực trung tâm Ấp 2, trường THCS Trần Hưng Đạo là điểm tựa chất lượng cao cho giáo dục cấp 2, trang bị hệ thống phòng lab, thực hành vật lý - hóa sinh đạt chuẩn.",
-    "highlights": [
-      "Hệ thống phòng lab tiếng Anh chuẩn quốc tế",
-      "Sân chơi bóng rổ, cầu lông rèn luyện thể chất",
-      "Đội tuyển học sinh giỏi cấp huyện và tỉnh đạt nhiều giải cao",
-      "Chương trình giáo dục STEM thực nghiệm phong phú"
-    ],
-    "isFeatured": true
-  },
-  {
-    "slug": "tieu-hoc-phuoc-vinh-a",
-    "title": "Trường Tiểu Học Phước Vĩnh A",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Tiểu Học Đạt Chuẩn",
-    "address": "Đường Độc Lập, Ấp 2, Xã Phú Giáo",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.79838,
-    "lat": 11.29408,
-    "heroImage": "/images/schools/san-the-thao.jpg",
-    "galleryImages": [
-      "/images/schools/san-the-thao.jpg",
-      "/images/schools/lop-hoc.jpg",
-      "/images/schools/cong-truong.jpg"
-    ],
-    "rating": 4.8,
-    "reviewsCount": 76,
-    "openHours": "07:00 - 16:30 (Thứ 2 - Thứ 6)",
-    "phone": "0274 367 2108",
-    "description": "Trường tiểu học trọng điểm với hệ thống bán trú chất lượng cao, phục vụ bữa ăn dinh dưỡng an toàn cho học sinh.",
-    "highlights": [
-      "Bán trú chuẩn dinh dưỡng",
-      "Phòng học máy chiếu thông minh",
-      "Khu vui chơi vận động thiếu nhi"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "thcs-nguyen-tat-thanh",
-    "title": "Trường THCS Nguyễn Tất Thành",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Trường THCS Công Lập",
-    "address": "Ấp Tam Lập, Xã Phú Giáo",
-    "hamletId": "ap-tam-lap",
-    "hamletName": "Ấp Tam Lập",
-    "lng": 106.879,
-    "lat": 11.288,
-    "heroImage": "/images/schools/cong-truong.jpg",
-    "galleryImages": [
-      "/images/schools/cong-truong.jpg",
-      "/images/schools/san-truong.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 54,
-    "openHours": "07:00 - 17:00 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 5210",
-    "description": "Trường phục vụ địa bàn ấp Tam Lập, khuôn viên yên bình giữa rừng cao su bạt ngàn.",
-    "highlights": [
-      "Khuôn viên xanh mát",
-      "Thầy cô tận tâm",
-      "Phong trào văn nghệ năng nổ"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "trung-tam-y-te-phu-giao",
-    "title": "Trung Tâm Y Tế Xã Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Y tế",
-    "badgeText": "Bệnh Viện Đa Khoa Hạng II",
-    "address": "Số 02 Đường Trần Quang Diệu, Ấp 9, Xã Phú Giáo",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.797559,
-    "lat": 11.289436,
-    "heroImage": "/images/medical/benh-vien-phu-giao.jpg",
-    "galleryImages": [
-      "/images/medical/benh-vien-phu-giao.jpg",
-      "/images/medical/khoa-kham.jpg",
-      "/images/medical/bac-si-kham.jpg",
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 210,
-    "openHours": "Cấp cứu 24/7 • 07:00 - 17:00",
-    "phone": "0274 367 2115",
-    "description": "Trung tâm Y tế xã Phú Giáo là đơn vị y tế tuyến đầu trên địa bàn, quy mô trên 150 giường bệnh nội trú, được đầu tư đồng bộ máy chụp cắt lớp CT, máy siêu âm màu 4D, hệ thống xét nghiệm tự động và phòng mổ vô khuẩn hiện đại.",
-    "highlights": [
-      "Hệ thống cấp cứu 115 hoạt động 24/24 sẵn sàng ứng phó mọi tình huống",
-      "Đầy đủ các chuyên khoa: Cấp cứu - Hồi sức, Ngoại khoa, Nội khoa, Sản, Nhi",
-      "Áp dụng số hóa hồ sơ bệnh án điện tử và thanh toán BHYT thông minh",
-      "Đội ngũ y bác sĩ chuyên khoa sâu, thường xuyên hội chẩn cùng bệnh viện tuyến trên"
-    ],
-    "isFeatured": true
-  },
-  {
-    "slug": "tram-y-te-trung-tam",
-    "title": "Trạm Y Tế Trung Tâm (Phước Vĩnh)",
-    "category": "medical",
-    "categoryLabel": "Y tế",
-    "badgeText": "Y Tế Dự Phòng Cơ Sở",
-    "address": "Đường Độc Lập, Ấp 2, Xã Phú Giáo",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.7965,
-    "lat": 11.2935,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg",
-      "/images/medical/khoa-kham.jpg",
-      "/images/medical/bac-si-kham.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 89,
-    "openHours": "07:30 - 17:00 (T2 - T6) • Trực đêm",
-    "phone": "0274 367 2320",
-    "description": "Trạm y tế phụ trách chăm sóc sức khỏe ban đầu, tiêm chủng mở rộng cho trẻ em, theo dõi bệnh không lây nhiễm và khám sơ cứu ban đầu cho người dân khu vực trung tâm.",
-    "highlights": [
-      "Điểm tiêm chủng mở rộng an toàn và tư vấn dinh dưỡng cho mẹ và bé",
-      "Quản lý hồ sơ sức khỏe điện tử toàn dân trên địa bàn ấp",
-      "Cấp phát thuốc định kỳ cho bệnh nhân cao huyết áp, tiểu đường"
-    ],
-    "isFeatured": true
-  },
-  {
-    "slug": "tram-y-te-tam-lap",
-    "title": "Trạm Y Tế Cơ Sở Tam Lập",
-    "category": "medical",
-    "categoryLabel": "Y tế",
-    "badgeText": "Y Tế Cơ Sở",
-    "address": "Đường ĐH502, Ấp Tam Lập, Xã Phú Giáo",
-    "hamletId": "ap-tam-lap",
-    "hamletName": "Ấp Tam Lập",
-    "lng": 106.879,
-    "lat": 11.288,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg",
-      "/images/medical/bac-si-kham.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 42,
-    "openHours": "07:30 - 17:00 (Thứ 2 - Thứ 6)",
-    "phone": "0274 367 5122",
-    "description": "Chăm sóc sức khỏe công nhân nông trường cao su và bà con nhân dân vùng Tam Lập.",
-    "highlights": [
-      "Trực sơ cứu công nhân nông trường",
-      "Tiêm chủng mở rộng định kỳ"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "dinh-tinh-truong-phuoc-thanh",
     "title": "Di Tích Lịch Sử Dinh Tỉnh Trưởng Phước Thành",
     "category": "culture",
@@ -698,195 +460,6 @@
     "isFeatured": true
   },
   {
-    "slug": "thpt-tay-son",
-    "title": "Trường THPT Tây Sơn",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Trường THPT Đạt Chuẩn",
-    "address": "Tỉnh lộ ĐT 741, Ấp Bình An, Xã Phú Giáo",
-    "hamletId": "ap-binh-an",
-    "hamletName": "Ấp Bình An",
-    "lng": 106.674352,
-    "lat": 11.326333,
-    "heroImage": "/images/schools/san-truong.jpg",
-    "galleryImages": [
-      "/images/schools/san-truong.jpg",
-      "/images/schools/lop-hoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 82,
-    "openHours": "07:00 - 17:00 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 3222",
-    "description": "Trường THPT Tây Sơn đào tạo con em khu vực An Bình - Bình An, đẩy mạnh phong trào học tập và thể dục thể thao.",
-    "highlights": [
-      "Cơ sở vật chất khang trang",
-      "Đội ngũ thầy cô tận tụy"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "thcs-bui-thi-xuan",
-    "title": "Trường THCS Bùi Thị Xuân",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Trường THCS Đạt Chuẩn",
-    "address": "Ấp Bình An, Xã Phú Giáo",
-    "hamletId": "ap-binh-an",
-    "hamletName": "Ấp Bình An",
-    "lng": 106.825,
-    "lat": 11.356,
-    "heroImage": "/images/schools/lop-hoc.jpg",
-    "galleryImages": [
-      "/images/schools/lop-hoc.jpg",
-      "/images/schools/thu-vien.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 65,
-    "openHours": "07:00 - 17:00 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 3344",
-    "description": "Trường THCS đạt chuẩn với trang thiết bị thực hành và thư viện đạt chuẩn.",
-    "highlights": [
-      "Phòng tin học kết nối mạng",
-      "Thư viện thân thiện"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "thcs-vinh-hoa",
-    "title": "Trường THCS Vĩnh Hòa",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Trường THCS Công Lập",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.8179,
-    "lat": 11.3345,
-    "heroImage": "/images/schools/cong-truong.jpg",
-    "galleryImages": [
-      "/images/schools/cong-truong.jpg",
-      "/images/schools/san-the-thao.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 58,
-    "openHours": "07:00 - 17:00 (Thứ 2 - Thứ 7)",
-    "phone": "0274 367 3555",
-    "description": "Trường đào tạo liên cấp 2 cho các ấp Bình Thắng, Bình Tiến.",
-    "highlights": [
-      "Sân bóng đá cỏ nhân tạo",
-      "CLB tiếng Anh tích cực"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tieu-hoc-phuoc-vinh-b",
-    "title": "Trường Tiểu Học Phước Vĩnh B",
-    "category": "school",
-    "categoryLabel": "Trường học",
-    "badgeText": "Tiểu Học Đạt Chuẩn",
-    "address": "Ấp 6, Xã Phú Giáo",
-    "hamletId": "ap-6",
-    "hamletName": "Ấp 6",
-    "lng": 106.803235,
-    "lat": 11.296017,
-    "heroImage": "/images/schools/san-truong.jpg",
-    "galleryImages": [
-      "/images/schools/san-truong.jpg",
-      "/images/schools/lop-hoc.jpg"
-    ],
-    "rating": 4.8,
-    "reviewsCount": 70,
-    "openHours": "07:00 - 16:30 (Thứ 2 - Thứ 6)",
-    "phone": "0274 367 2555",
-    "description": "Cơ sở tiểu học khang trang với sân chơi an toàn cho trẻ em.",
-    "highlights": [
-      "Bán trú chất lượng cao",
-      "Lớp học máy lạnh"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-y-te-an-binh",
-    "title": "Trạm Y Tế Cơ Sở An Bình",
-    "category": "medical",
-    "categoryLabel": "Y tế",
-    "badgeText": "Y Tế Xã Đạt Chuẩn",
-    "address": "Ấp Bình An, Xã Phú Giáo",
-    "hamletId": "ap-binh-an",
-    "hamletName": "Ấp Bình An",
-    "lng": 106.821386,
-    "lat": 11.32794,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg",
-      "/images/medical/khoa-kham.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 45,
-    "openHours": "07:30 - 17:00 (Thứ 2 - Thứ 6)",
-    "phone": "0274 367 3119",
-    "description": "Trạm y tế chăm sóc sức khỏe ban đầu cho cộng đồng dân cư khu vực Bình An.",
-    "highlights": [
-      "Khám BHYT ban đầu",
-      "Tiêm chủng định kỳ"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-y-te-vinh-hoa",
-    "title": "Trạm Y Tế Cơ Sở Vĩnh Hòa",
-    "category": "medical",
-    "categoryLabel": "Y tế",
-    "badgeText": "Y Tế Dự Phòng Cơ Sở",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.8179,
-    "lat": 11.3345,
-    "heroImage": "/images/medical/khoa-kham.jpg",
-    "galleryImages": [
-      "/images/medical/khoa-kham.jpg",
-      "/images/medical/bac-si-kham.jpg"
-    ],
-    "rating": 4.5,
-    "reviewsCount": 38,
-    "openHours": "07:30 - 16:30 (Thứ 2 - Thứ 6)",
-    "phone": "0274 367 3666",
-    "description": "Cơ sở chăm sóc y tế dự phòng và sơ cứu cơ sở tại Ấp Bình Thắng.",
-    "highlights": [
-      "Tư vấn sức khỏe sinh sản",
-      "Chăm sóc người cao tuổi"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-y-te-bau-tru",
-    "title": "Trạm Y Tế Cơ Sở Bàu Trứ",
-    "category": "medical",
-    "categoryLabel": "Y tế",
-    "badgeText": "Y Tế Điểm Cửa Ngõ",
-    "address": "Ấp Bàu Trứ, Xã Phú Giáo",
-    "hamletId": "ap-bau-tru",
-    "hamletName": "Ấp Bàu Trứ",
-    "lng": 106.8206,
-    "lat": 11.3766,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg",
-      "/images/medical/bac-si-kham.jpg"
-    ],
-    "rating": 4.6,
-    "reviewsCount": 35,
-    "openHours": "07:30 - 16:30 (Thứ 2 - Thứ 6)",
-    "phone": "0274 367 3888",
-    "description": "Phục vụ người dân vùng đồi gò cửa ngõ phía Bắc xã Phú Giáo.",
-    "highlights": [
-      "Tủ thuốc BHYT đầy đủ",
-      "Cấp cứu sơ bộ kịp thời"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "chua-co-buu-phuoc",
     "title": "Chùa Cổ Bửu Phước (Năm 1908)",
     "category": "culture",
@@ -1185,60 +758,6 @@
     "isFeatured": false
   },
   {
-    "slug": "chu-dau-tu-du-an-fc-truong-an",
-    "title": "chủ đầu tư dự an fc trường an",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 6, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-6",
-    "hamletName": "Ấp 6",
-    "lng": 106.816866,
-    "lat": 11.312629,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "chủ đầu tư dự an fc trường an tọa lạc tại Ấp 6, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "chủ đầu tư dự an fc trường an",
-      "Tọa độ GPS: [106.816866, 11.312629]",
-      "Ấp 6"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "5f-stella-fc-truong-an-tt-phuoc-vinh-phu-giao-lck6-78",
-    "title": "5F STELLA (FC Trường An) TT Phước Vĩnh, Phú Giáo, LCK6-78",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 6, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-6",
-    "hamletName": "Ấp 6",
-    "lng": 106.817837,
-    "lat": 11.313383,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "5F STELLA (FC Trường An) TT Phước Vĩnh, Phú Giáo, LCK6-78 tọa lạc tại Ấp 6, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "5F STELLA (FC Trường An) TT Phước Vĩnh, Phú Giáo, LCK6-78",
-      "Tọa độ GPS: [106.817837, 11.313383]",
-      "Ấp 6"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "golden-water-church",
     "title": "Golden Water Church",
     "category": "culture",
@@ -1482,222 +1001,6 @@
     "isFeatured": false
   },
   {
-    "slug": "tram-y-te-xa-phu-giao",
-    "title": "Trạm Y tế xã Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.821386,
-    "lat": 11.32794,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Trạm Y tế xã Phú Giáo tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trạm Y tế xã Phú Giáo",
-      "Tọa độ GPS: [106.821386, 11.32794]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "diem-y-te-1-tram-y-te-phu-giao-tp-hcm",
-    "title": "Điểm Y tế 1- Trạm Y Tế Phú Giáo, Tp HCM",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.803018,
-    "lat": 11.297255,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Điểm Y tế 1- Trạm Y Tế Phú Giáo, Tp HCM tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Điểm Y tế 1- Trạm Y Tế Phú Giáo, Tp HCM",
-      "Tọa độ GPS: [106.803018, 11.297255]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "trung-tam-gdnn-phu-giao",
-    "title": "Trung Tâm GDNN Phú Giáo",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-nuoc-vang",
-    "hamletName": "Ấp Nước Vàng",
-    "lng": 106.83178,
-    "lat": 11.307737,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trung Tâm GDNN Phú Giáo tọa lạc tại Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trung Tâm GDNN Phú Giáo",
-      "Tọa độ GPS: [106.83178, 11.307737]",
-      "Ấp Nước Vàng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thpt-phuoc-vinh",
-    "title": "Trường THPT Phước Vĩnh",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-3",
-    "hamletName": "Ấp 3",
-    "lng": 106.793477,
-    "lat": 11.287678,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường THPT Phước Vĩnh tọa lạc tại Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường THPT Phước Vĩnh",
-      "Tọa độ GPS: [106.793477, 11.287678]",
-      "Ấp 3"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-tieu-hoc-an-binh-a",
-    "title": "Trường tiểu học An Bình A",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.820944,
-    "lat": 11.328927,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường tiểu học An Bình A tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường tiểu học An Bình A",
-      "Tọa độ GPS: [106.820944, 11.328927]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thcs-nguyen-trai-phu-giao",
-    "title": "Trường THCS Nguyễn Trãi - Phú Giáo",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.812676,
-    "lat": 11.292905,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường THCS Nguyễn Trãi - Phú Giáo tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường THCS Nguyễn Trãi - Phú Giáo",
-      "Tọa độ GPS: [106.812676, 11.292905]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thcs-an-binh",
-    "title": "Trường THCS An Bình",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.82236,
-    "lat": 11.329023,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường THCS An Bình tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường THCS An Bình",
-      "Tọa độ GPS: [106.82236, 11.329023]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-tieu-hoc-an-binh-b",
-    "title": "Trường Tiểu Học An Bình B",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-tien",
-    "hamletName": "Ấp Bình Tiến",
-    "lng": 106.819188,
-    "lat": 11.349873,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Tiểu Học An Bình B tọa lạc tại Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Tiểu Học An Bình B",
-      "Tọa độ GPS: [106.819188, 11.349873]",
-      "Ấp Bình Tiến"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "dinh-tinh-truong-tinh-phuoc-thanh",
     "title": "Dinh tỉnh trưởng tỉnh Phước Thành",
     "category": "culture",
@@ -1914,60 +1217,6 @@
     "isFeatured": false
   },
   {
-    "slug": "thi-cong-vach-ngan-compact-hpl-tai-phu-giao-binh-duong-truong-thinh",
-    "title": "Thi công vách ngăn Compact HPL Trường Thịnh - Xã Phú Giáo",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.796214,
-    "lat": 11.291596,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Thi công vách ngăn Compact HPL Trường Thịnh - Xã Phú Giáo tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Thi công vách ngăn Compact HPL Trường Thịnh - Xã Phú Giáo",
-      "Tọa độ GPS: [106.796214, 11.291596]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-chan-nuoi-thu-y-phu-giao",
-    "title": "Trạm Chăn Nuôi Thú Y Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.7962,
-    "lat": 11.294871,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Trạm Chăn Nuôi Thú Y Phú Giáo tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trạm Chăn Nuôi Thú Y Phú Giáo",
-      "Tọa độ GPS: [106.7962, 11.294871]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "cong-vien-doc-lap-phu-giao",
     "title": "Công viên Độc Lập - Phú Giáo",
     "category": "nature",
@@ -2130,33 +1379,6 @@
     "isFeatured": false
   },
   {
-    "slug": "benh-vien-da-khoa-phu-giao",
-    "title": "Bệnh viện đa khoa Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-3",
-    "hamletName": "Ấp 3",
-    "lng": 106.797559,
-    "lat": 11.289436,
-    "heroImage": "/images/medical/benh-vien-phu-giao.jpg",
-    "galleryImages": [
-      "/images/medical/benh-vien-phu-giao.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Bệnh viện đa khoa Phú Giáo tọa lạc tại Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Bệnh viện đa khoa Phú Giáo",
-      "Tọa độ GPS: [106.797559, 11.289436]",
-      "Ấp 3"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "hoi-truong-huyen-uy-phu-giao",
     "title": "Hội Trường Đảng Ủy Xã Phú Giáo",
     "category": "admin",
@@ -2288,303 +1510,6 @@
       "HTX Nông nghiệp Xã Phú Giáo",
       "Tọa độ GPS: [106.831923, 11.359673]",
       "Ấp Bình An"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-ban-271",
-    "title": "Trường bắn 271",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.788902,
-    "lat": 11.308661,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường bắn 271 tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường bắn 271",
-      "Tọa độ GPS: [106.788902, 11.308661]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thcs-an-binh-phu-giao",
-    "title": "Trường THCS An Bình, Phú Giáo",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.82236,
-    "lat": 11.329023,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường THCS An Bình, Phú Giáo tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường THCS An Bình, Phú Giáo",
-      "Tọa độ GPS: [106.82236, 11.329023]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-tieu-hoc-phuoc-vinh-b",
-    "title": "Trường Tiểu Học Phước Vĩnh B",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.803235,
-    "lat": 11.296017,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Tiểu Học Phước Vĩnh B tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Tiểu Học Phước Vĩnh B",
-      "Tọa độ GPS: [106.803235, 11.296017]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-tieu-hoc-phuoc-vinh",
-    "title": "Trường Tiểu Học Phước Vĩnh",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.793526,
-    "lat": 11.292142,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Tiểu Học Phước Vĩnh tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Tiểu Học Phước Vĩnh",
-      "Tọa độ GPS: [106.793526, 11.292142]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-mam-non-hoa-mi",
-    "title": "Trường mầm non Hoạ Mi",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Bình An, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-an",
-    "hamletName": "Ấp Bình An",
-    "lng": 106.826958,
-    "lat": 11.348893,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường mầm non Hoạ Mi tọa lạc tại Ấp Bình An, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường mầm non Hoạ Mi",
-      "Tọa độ GPS: [106.826958, 11.348893]",
-      "Ấp Bình An"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-mam-non-phuoc-vinh",
-    "title": "Trường Mầm Non Phước Vĩnh",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-1",
-    "hamletName": "Ấp 1",
-    "lng": 106.79018,
-    "lat": 11.292318,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Mầm Non Phước Vĩnh tọa lạc tại Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Mầm Non Phước Vĩnh",
-      "Tọa độ GPS: [106.79018, 11.292318]",
-      "Ấp 1"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "trung-tam-ngoai-ngu-dai-bac-au",
-    "title": "Trung Tâm Ngoại Ngữ Đại Bắc Âu",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.794176,
-    "lat": 11.291589,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trung Tâm Ngoại Ngữ Đại Bắc Âu tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trung Tâm Ngoại Ngữ Đại Bắc Âu",
-      "Tọa độ GPS: [106.794176, 11.291589]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thcs-tran-hung-dao",
-    "title": "Trường THCS Trần Hưng Đạo",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.793594,
-    "lat": 11.296212,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường THCS Trần Hưng Đạo tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường THCS Trần Hưng Đạo",
-      "Tọa độ GPS: [106.793594, 11.296212]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-tieu-hoc-trung-hoc-co-so-tam-lap",
-    "title": "Trường Tiểu học - Trung Học Cơ Sở Tam Lập",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-tam-lap",
-    "hamletName": "Ấp Tam Lập",
-    "lng": 106.85618,
-    "lat": 11.283006,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Tiểu học - Trung Học Cơ Sở Tam Lập tọa lạc tại Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Tiểu học - Trung Học Cơ Sở Tam Lập",
-      "Tọa độ GPS: [106.85618, 11.283006]",
-      "Ấp Tam Lập"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-mam-non-tam-lap",
-    "title": "Trường mầm non Tam lập",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-tam-lap",
-    "hamletName": "Ấp Tam Lập",
-    "lng": 106.831958,
-    "lat": 11.285189,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường mầm non Tam lập tọa lạc tại Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường mầm non Tam lập",
-      "Tọa độ GPS: [106.831958, 11.285189]",
-      "Ấp Tam Lập"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-mau-giao-tam-lap",
-    "title": "Trường Mẫu Giáo Tam Lập",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-tam-lap",
-    "hamletName": "Ấp Tam Lập",
-    "lng": 106.831448,
-    "lat": 11.285055,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Mẫu Giáo Tam Lập tọa lạc tại Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Mẫu Giáo Tam Lập",
-      "Tọa độ GPS: [106.831448, 11.285055]",
-      "Ấp Tam Lập"
     ],
     "isFeatured": false
   },
@@ -3098,519 +2023,6 @@
       "Viện Kiểm Sát Nhân Dân Xã Phú Giáo",
       "Tọa độ GPS: [106.795649, 11.292854]",
       "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-y-te-huyen-phu-giao",
-    "title": "Phòng Y Tế Xã Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.794358,
-    "lat": 11.289128,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Y Tế Xã Phú Giáo tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Y Tế Xã Phú Giáo",
-      "Tọa độ GPS: [106.794358, 11.289128]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-da-khoa-truong-an-sai-gon",
-    "title": "PHÒNG KHÁM ĐA KHOA TRƯỜNG AN SÀI GÒN",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.794544,
-    "lat": 11.289339,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "PHÒNG KHÁM ĐA KHOA TRƯỜNG AN SÀI GÒN tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "PHÒNG KHÁM ĐA KHOA TRƯỜNG AN SÀI GÒN",
-      "Tọa độ GPS: [106.794544, 11.289339]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-nhi-dong-sai-gon-cn-phu-giao",
-    "title": "Phòng Khám Nhi Đồng Sài Gòn - CN Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.794226,
-    "lat": 11.290963,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Khám Nhi Đồng Sài Gòn - CN Phú Giáo tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Khám Nhi Đồng Sài Gòn - CN Phú Giáo",
-      "Tọa độ GPS: [106.794226, 11.290963]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-huy-mai",
-    "title": "Nhà Thuốc Huy Mai",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.79212,
-    "lat": 11.289846,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Huy Mai tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Huy Mai",
-      "Tọa độ GPS: [106.79212, 11.289846]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-fpt-long-chau",
-    "title": "Nhà Thuốc FPT Long Châu",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-1",
-    "hamletName": "Ấp 1",
-    "lng": 106.791886,
-    "lat": 11.289782,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc FPT Long Châu tọa lạc tại Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc FPT Long Châu",
-      "Tọa độ GPS: [106.791886, 11.289782]",
-      "Ấp 1"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-fpt-long-chau-239",
-    "title": "Nhà Thuốc FPT Long Châu",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-tien",
-    "hamletName": "Ấp Bình Tiến",
-    "lng": 106.82393,
-    "lat": 11.34006,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc FPT Long Châu tọa lạc tại Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc FPT Long Châu",
-      "Tọa độ GPS: [106.82393, 11.34006]",
-      "Ấp Bình Tiến"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-huy-mai-3",
-    "title": "Nhà thuốc Huy Mai 3",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-tien",
-    "hamletName": "Ấp Bình Tiến",
-    "lng": 106.824279,
-    "lat": 11.340446,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà thuốc Huy Mai 3 tọa lạc tại Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà thuốc Huy Mai 3",
-      "Tọa độ GPS: [106.824279, 11.340446]",
-      "Ấp Bình Tiến"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "quay-thuoc-tay-le-nguyen",
-    "title": "Quầy Thuốc Tây Lê Nguyễn",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-tien",
-    "hamletName": "Ấp Bình Tiến",
-    "lng": 106.824036,
-    "lat": 11.345412,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Quầy Thuốc Tây Lê Nguyễn tọa lạc tại Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Quầy Thuốc Tây Lê Nguyễn",
-      "Tọa độ GPS: [106.824036, 11.345412]",
-      "Ấp Bình Tiến"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-tuan-thuy",
-    "title": "Nhà Thuốc Tuấn Thúy",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.82426,
-    "lat": 11.339875,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Tuấn Thúy tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Tuấn Thúy",
-      "Tọa độ GPS: [106.82426, 11.339875]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-minh-tam",
-    "title": "Nhà Thuốc Minh Tâm",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-1",
-    "hamletName": "Ấp 1",
-    "lng": 106.792081,
-    "lat": 11.289435,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Minh Tâm tọa lạc tại Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Minh Tâm",
-      "Tọa độ GPS: [106.792081, 11.289435]",
-      "Ấp 1"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "quay-thuoc-phuoc-ninh",
-    "title": "Quầy thuốc Phước Ninh",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-nuoc-vang",
-    "hamletName": "Ấp Nước Vàng",
-    "lng": 106.822941,
-    "lat": 11.32009,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Quầy thuốc Phước Ninh tọa lạc tại Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Quầy thuốc Phước Ninh",
-      "Tọa độ GPS: [106.822941, 11.32009]",
-      "Ấp Nước Vàng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-loc-thanh",
-    "title": "Nhà Thuốc Lộc Thành",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.792897,
-    "lat": 11.288684,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Lộc Thành tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Lộc Thành",
-      "Tọa độ GPS: [106.792897, 11.288684]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-101",
-    "title": "Nhà Thuốc 101",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.798889,
-    "lat": 11.28957,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc 101 tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc 101",
-      "Tọa độ GPS: [106.798889, 11.28957]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-vinh-hoa-duong",
-    "title": "Nhà Thuốc Vĩnh Hòa Đường",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-1",
-    "hamletName": "Ấp 1",
-    "lng": 106.792058,
-    "lat": 11.288167,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Vĩnh Hòa Đường tọa lạc tại Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Vĩnh Hòa Đường",
-      "Tọa độ GPS: [106.792058, 11.288167]",
-      "Ấp 1"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-hanh-hoa-duong",
-    "title": "Nhà Thuốc Hạnh Hòa Đường",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.792734,
-    "lat": 11.28906,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Hạnh Hòa Đường tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Hạnh Hòa Đường",
-      "Tọa độ GPS: [106.792734, 11.28906]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-tuan-thuy-250",
-    "title": "Nhà Thuốc Tuấn Thủy",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Cây Cam, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-cay-cam",
-    "hamletName": "Ấp Cây Cam",
-    "lng": 106.832747,
-    "lat": 11.369095,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Tuấn Thủy tọa lạc tại Ấp Cây Cam, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Tuấn Thủy",
-      "Tọa độ GPS: [106.832747, 11.369095]",
-      "Ấp Cây Cam"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "lop-mau-giao-tu-thuc-tuoi-tho-2",
-    "title": "Lớp Mẫu Giáo Tư Thục Tuổi Thơ 2",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-nuoc-vang",
-    "hamletName": "Ấp Nước Vàng",
-    "lng": 106.822367,
-    "lat": 11.319768,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Lớp Mẫu Giáo Tư Thục Tuổi Thơ 2 tọa lạc tại Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Lớp Mẫu Giáo Tư Thục Tuổi Thơ 2",
-      "Tọa độ GPS: [106.822367, 11.319768]",
-      "Ấp Nước Vàng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-mam-non-hoa-dao",
-    "title": "TRƯỜNG MẦM NON HOA ĐÀO",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Cây Cam, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-cay-cam",
-    "hamletName": "Ấp Cây Cam",
-    "lng": 106.824956,
-    "lat": 11.360951,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "TRƯỜNG MẦM NON HOA ĐÀO tọa lạc tại Ấp Cây Cam, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "TRƯỜNG MẦM NON HOA ĐÀO",
-      "Tọa độ GPS: [106.824956, 11.360951]",
-      "Ấp Cây Cam"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-mam-non-hoa-mai",
-    "title": "Trường Mầm Non Hoa Mai",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp Cây Cam, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-cay-cam",
-    "hamletName": "Ấp Cây Cam",
-    "lng": 106.833523,
-    "lat": 11.368142,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường Mầm Non Hoa Mai tọa lạc tại Ấp Cây Cam, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường Mầm Non Hoa Mai",
-      "Tọa độ GPS: [106.833523, 11.368142]",
-      "Ấp Cây Cam"
     ],
     "isFeatured": false
   },
@@ -4637,789 +3049,6 @@
       "Trung Tâm Văn Hóa Thể Dục Thể Thao Xã Phú Giáo",
       "Tọa độ GPS: [106.80604, 11.296372]",
       "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-benh",
-    "title": "Phòng Khám Bệnh",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.829637,
-    "lat": 11.338793,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Khám Bệnh tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Khám Bệnh",
-      "Tọa độ GPS: [106.829637, 11.338793]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-hoi-xuan-duong-chuyen-khoa-y-hoc-co-truyen",
-    "title": "Phòng Khám Hồi Xuân Đường - Chuyên Khoa Y Học Cổ Truyền",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-tien",
-    "hamletName": "Ấp Bình Tiến",
-    "lng": 106.824132,
-    "lat": 11.34568,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Khám Hồi Xuân Đường - Chuyên Khoa Y Học Cổ Truyền tọa lạc tại Ấp Bình Tiến, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Khám Hồi Xuân Đường - Chuyên Khoa Y Học Cổ Truyền",
-      "Tọa độ GPS: [106.824132, 11.34568]",
-      "Ấp Bình Tiến"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-bac-si-hieu",
-    "title": "Phòng Khám Bác sĩ Hiếu",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.800089,
-    "lat": 11.294376,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Khám Bác sĩ Hiếu tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Khám Bác sĩ Hiếu",
-      "Tọa độ GPS: [106.800089, 11.294376]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-san-phu-khoa-bs-nga",
-    "title": "Phòng khám sản phụ khoa Bs Nga",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-3",
-    "hamletName": "Ấp 3",
-    "lng": 106.796725,
-    "lat": 11.285451,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng khám sản phụ khoa Bs Nga tọa lạc tại Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng khám sản phụ khoa Bs Nga",
-      "Tọa độ GPS: [106.796725, 11.285451]",
-      "Ấp 3"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-khoa-sai-gon-6-phu-giao",
-    "title": "Nha Khoa Sài Gòn 6 - Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.793703,
-    "lat": 11.288383,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nha Khoa Sài Gòn 6 - Phú Giáo tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nha Khoa Sài Gòn 6 - Phú Giáo",
-      "Tọa độ GPS: [106.793703, 11.288383]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-khoa-ben-thanh-cn-phu-giao",
-    "title": "NHA KHOA BẾN THÀNH - CN PHÚ GIÁO",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.794659,
-    "lat": 11.289409,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "NHA KHOA BẾN THÀNH - CN PHÚ GIÁO tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "NHA KHOA BẾN THÀNH - CN PHÚ GIÁO",
-      "Tọa độ GPS: [106.794659, 11.289409]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-bac-si-phung-van-phu",
-    "title": "PHÒNG KHÁM BÁC SĨ PHÙNG VĂN PHÚ",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.805148,
-    "lat": 11.296787,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "PHÒNG KHÁM BÁC SĨ PHÙNG VĂN PHÚ tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "PHÒNG KHÁM BÁC SĨ PHÙNG VĂN PHÚ",
-      "Tọa độ GPS: [106.805148, 11.296787]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-khoa-eco-nha-khoa-phu-giao",
-    "title": "Nha khoa Eco - Nha khoa Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.793508,
-    "lat": 11.288731,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nha khoa Eco - Nha khoa Phú Giáo tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nha khoa Eco - Nha khoa Phú Giáo",
-      "Tọa độ GPS: [106.793508, 11.288731]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-y-hoc-co-truyen-hue-linh-duong",
-    "title": "Phòng Khám Y Học Cổ Truyền Huệ Linh Đường",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-1",
-    "hamletName": "Ấp 1",
-    "lng": 106.791914,
-    "lat": 11.28979,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Khám Y Học Cổ Truyền Huệ Linh Đường tọa lạc tại Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Khám Y Học Cổ Truyền Huệ Linh Đường",
-      "Tọa độ GPS: [106.791914, 11.28979]",
-      "Ấp 1"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-sieu-am-bsdiem",
-    "title": "Phòng Khám Siêu Âm Bs.Diễm",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.797685,
-    "lat": 11.292489,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Phòng Khám Siêu Âm Bs.Diễm tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Phòng Khám Siêu Âm Bs.Diễm",
-      "Tọa độ GPS: [106.797685, 11.292489]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-tay-ngoc-than",
-    "title": "Nhà Thuốc Tây NGỌC THÂN",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.802361,
-    "lat": 11.298426,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Tây NGỌC THÂN tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Tây NGỌC THÂN",
-      "Tọa độ GPS: [106.802361, 11.298426]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-bui-thuan",
-    "title": "Nhà Thuốc Bùi Thuận",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.799329,
-    "lat": 11.294809,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Bùi Thuận tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Bùi Thuận",
-      "Tọa độ GPS: [106.799329, 11.294809]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-vu-anh",
-    "title": "Nhà thuốc Vũ Anh",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.792132,
-    "lat": 11.29221,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà thuốc Vũ Anh tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà thuốc Vũ Anh",
-      "Tọa độ GPS: [106.792132, 11.29221]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-tu-nhan",
-    "title": "Nhà Thuốc Tư Nhân",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.803648,
-    "lat": 11.29948,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Tư Nhân tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Tư Nhân",
-      "Tọa độ GPS: [106.803648, 11.29948]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "quay-thuoc-tay-hoang-huy",
-    "title": "Quầy Thuốc Tây Hoàng Huy",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.792991,
-    "lat": 11.28834,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Quầy Thuốc Tây Hoàng Huy tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Quầy Thuốc Tây Hoàng Huy",
-      "Tọa độ GPS: [106.792991, 11.28834]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-thuy-hoang",
-    "title": "Nhà Thuốc Thuý Hoàng",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-tam-lap",
-    "hamletName": "Ấp Tam Lập",
-    "lng": 106.84628,
-    "lat": 11.284123,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Thuý Hoàng tọa lạc tại Ấp Tam Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Thuý Hoàng",
-      "Tọa độ GPS: [106.84628, 11.284123]",
-      "Ấp Tam Lập"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-tay-nguyen-thi-my-ka",
-    "title": "Nhà Thuốc Tây Nguyễn Thị Mỹ Ka",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-3",
-    "hamletName": "Ấp 3",
-    "lng": 106.795996,
-    "lat": 11.287148,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Tây Nguyễn Thị Mỹ Ka tọa lạc tại Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Tây Nguyễn Thị Mỹ Ka",
-      "Tọa độ GPS: [106.795996, 11.287148]",
-      "Ấp 3"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-my-ka",
-    "title": "Nhà Thuốc Mỹ Ka",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.797061,
-    "lat": 11.289937,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Mỹ Ka tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Mỹ Ka",
-      "Tọa độ GPS: [106.797061, 11.289937]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-so-17",
-    "title": "Nhà Thuốc Số 17",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-1",
-    "hamletName": "Ấp 1",
-    "lng": 106.787875,
-    "lat": 11.296005,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Số 17 tọa lạc tại Ấp 1, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Số 17",
-      "Tọa độ GPS: [106.787875, 11.296005]",
-      "Ấp 1"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-kim-oanh",
-    "title": "Nhà Thuốc Kim Oanh",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-thang",
-    "hamletName": "Ấp Bình Thắng",
-    "lng": 106.820809,
-    "lat": 11.334759,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Kim Oanh tọa lạc tại Ấp Bình Thắng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Kim Oanh",
-      "Tọa độ GPS: [106.820809, 11.334759]",
-      "Ấp Bình Thắng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-tay-thanh-dat",
-    "title": "Nhà thuốc tây Thành Đạt",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.798772,
-    "lat": 11.294022,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà thuốc tây Thành Đạt tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà thuốc tây Thành Đạt",
-      "Tọa độ GPS: [106.798772, 11.294022]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-minh-hai",
-    "title": "Nhà thuốc MINH HẢI",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-nuoc-vang",
-    "hamletName": "Ấp Nước Vàng",
-    "lng": 106.830606,
-    "lat": 11.308587,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà thuốc MINH HẢI tọa lạc tại Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà thuốc MINH HẢI",
-      "Tọa độ GPS: [106.830606, 11.308587]",
-      "Ấp Nước Vàng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-hoang-lan",
-    "title": "Nhà Thuốc Hoàng Lan",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.798059,
-    "lat": 11.289719,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Hoàng Lan tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Hoàng Lan",
-      "Tọa độ GPS: [106.798059, 11.289719]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "quay-thuoc-ngoc-han",
-    "title": "Quầy Thuốc Ngọc Hân",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.79323,
-    "lat": 11.291958,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Quầy Thuốc Ngọc Hân tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Quầy Thuốc Ngọc Hân",
-      "Tọa độ GPS: [106.79323, 11.291958]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "nha-thuoc-diem-trinh",
-    "title": "Nhà Thuốc Diễm Trinh",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-2",
-    "hamletName": "Ấp 2",
-    "lng": 106.791766,
-    "lat": 11.291069,
-    "heroImage": "/images/medical/nha-thuoc.jpg",
-    "galleryImages": [
-      "/images/medical/nha-thuoc.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Nhà Thuốc Diễm Trinh tọa lạc tại Ấp 2, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Nhà Thuốc Diễm Trinh",
-      "Tọa độ GPS: [106.791766, 11.291069]",
-      "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "thu-y-phu-giao",
-    "title": "Thú y phú giáo",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.80188,
-    "lat": 11.298494,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Thú y phú giáo tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Thú y phú giáo",
-      "Tọa độ GPS: [106.80188, 11.298494]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tiem-thuoc-tay-an-binh-99",
-    "title": "Tiệm thuốc tây An Bình 99",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp Bình An, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-binh-an",
-    "hamletName": "Ấp Bình An",
-    "lng": 106.827886,
-    "lat": 11.35205,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Tiệm thuốc tây An Bình 99 tọa lạc tại Ấp Bình An, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Tiệm thuốc tây An Bình 99",
-      "Tọa độ GPS: [106.827886, 11.35205]",
-      "Ấp Bình An"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "trung-tam-giao-duc-nghe-nghiep-giao-duc-thuong-xuyen-huyen-phu-giao",
-    "title": "Trung tâm Giáo Dục Nghề nghiệp - Giáo dục thường xuyên Xã Phú Giáo",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.797402,
-    "lat": 11.294799,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trung tâm Giáo Dục Nghề nghiệp - Giáo dục thường xuyên Xã Phú Giáo tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trung tâm Giáo Dục Nghề nghiệp - Giáo dục thường xuyên Xã Phú Giáo",
-      "Tọa độ GPS: [106.797402, 11.294799]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thpt-le-van-minh",
-    "title": "Trường THPT Lê Văn Minh",
-    "category": "school",
-    "categoryLabel": "Hệ thống Trường học",
-    "badgeText": "Hệ thống Giáo dục",
-    "address": "Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-3",
-    "hamletName": "Ấp 3",
-    "lng": 106.793709,
-    "lat": 11.287819,
-    "heroImage": "/images/schools/thcs-tran-hung-dao-toan-canh.jpg",
-    "galleryImages": [
-      "/images/schools/thcs-tran-hung-dao-toan-canh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "1900 8868",
-    "description": "Trường THPT Lê Văn Minh tọa lạc tại Ấp 3, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Trường THPT Lê Văn Minh",
-      "Tọa độ GPS: [106.793709, 11.287819]",
-      "Ấp 3"
     ],
     "isFeatured": false
   },
@@ -6666,60 +4295,6 @@
     "isFeatured": false
   },
   {
-    "slug": "cong-ty-tnhh-thuong-mai-dich-vu-thiet-bi-y-te-tuan-sanh",
-    "title": "Công Ty TNHH Thương Mại - Dịch Vụ - Thiết Bị Y Tế Tuấn Sanh",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-9",
-    "hamletName": "Ấp 9",
-    "lng": 106.805695,
-    "lat": 11.296455,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Công Ty TNHH Thương Mại - Dịch Vụ - Thiết Bị Y Tế Tuấn Sanh tọa lạc tại Ấp 9, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Công Ty TNHH Thương Mại - Dịch Vụ - Thiết Bị Y Tế Tuấn Sanh",
-      "Tọa độ GPS: [106.805695, 11.296455]",
-      "Ấp 9"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "cong-ty-co-phan-y-te-bkm-viet-nam-dai-ly-phan-phoi-gia-hung",
-    "title": "Công Ty Cổ Phần Y Tế Bkm Việt Nam Đại Lý Phân Phối Gia Hưng",
-    "category": "medical",
-    "categoryLabel": "Bệnh viện & Cơ sở Y tế",
-    "badgeText": "Cơ sở Y tế Đạt chuẩn",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.805127,
-    "lat": 11.301905,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [
-      "/images/medical/tram-y-te.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "Mở cửa 24/7 (Cấp cứu & Trực ban)",
-    "phone": "1900 8868",
-    "description": "Công Ty Cổ Phần Y Tế Bkm Việt Nam Đại Lý Phân Phối Gia Hưng tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Công Ty Cổ Phần Y Tế Bkm Việt Nam Đại Lý Phân Phối Gia Hưng",
-      "Tọa độ GPS: [106.805127, 11.301905]",
-      "Ấp 5"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "vuon-am-thuc-sinh-thai-suoi-tre",
     "title": "Vườn Ẩm Thực Sinh Thái Suối Tre",
     "category": "food",
@@ -6973,121 +4548,6 @@
     "isFeatured": false
   },
   {
-    "slug": "trung-tam-y-te-xa-phu-giao",
-    "title": "Trung Tâm Y Tế Xã Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Cơ sở y tế trung tâm",
-    "badgeText": "",
-    "address": "Đường Độc Lập, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.797559,
-    "lat": 11.289436,
-    "heroImage": "/images/medical/bac-si-kham.jpg",
-    "galleryImages": [],
-    "rating": 4.6,
-    "reviewsCount": 210,
-    "openHours": "Cấp cứu 24/7 • 07:00 - 16:30",
-    "phone": "0274 367 2235",
-    "description": "Quy mô 150 giường bệnh, đầy đủ chuyên khoa",
-    "highlights": [
-      "Quy mô 150 giường bệnh, đầy đủ chuyên khoa"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-y-te-trung-tam-phu-giao",
-    "title": "Trạm Y Tế Trung Tâm Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Trạm y tế cơ sở",
-    "badgeText": "",
-    "address": "Đường Trần Hưng Đạo, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8075,
-    "lat": 11.3112,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [],
-    "rating": 4.5,
-    "reviewsCount": 48,
-    "openHours": "Trực 24/24 • Hành chính: 07:30 - 16:30",
-    "phone": "0274 367 2110",
-    "description": "Khám chữa bệnh BHYT, tiêm chủng mở rộng",
-    "highlights": [
-      "Khám chữa bệnh BHYT, tiêm chủng mở rộng"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-y-te-co-so-an-binh",
-    "title": "Trạm Y Tế Cơ Sở An Bình",
-    "category": "medical",
-    "categoryLabel": "Trạm y tế cơ sở",
-    "badgeText": "",
-    "address": "Tuyến ĐH 501, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8425,
-    "lat": 11.3482,
-    "heroImage": "/images/medical/khoa-kham.jpg",
-    "galleryImages": [],
-    "rating": 4.6,
-    "reviewsCount": 35,
-    "openHours": "Trực 24/24 • Hành chính: 07:30 - 16:30",
-    "phone": "0274 367 4002",
-    "description": "Chăm sóc sức khỏe ban đầu, sơ cấp cứu",
-    "highlights": [
-      "Chăm sóc sức khỏe ban đầu, sơ cấp cứu"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "tram-y-te-co-so-tam-lap",
-    "title": "Trạm Y Tế Cơ Sở Tam Lập",
-    "category": "medical",
-    "categoryLabel": "Trạm y tế cơ sở",
-    "badgeText": "",
-    "address": "Tuyến ĐH 502, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8712,
-    "lat": 11.2652,
-    "heroImage": "/images/medical/tram-y-te.jpg",
-    "galleryImages": [],
-    "rating": 4.5,
-    "reviewsCount": 31,
-    "openHours": "Trực 24/24 • Hành chính: 07:30 - 16:30",
-    "phone": "0274 367 7001",
-    "description": "Phòng bệnh, kiểm soát dịch tễ",
-    "highlights": [
-      "Phòng bệnh, kiểm soát dịch tễ"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "phong-kham-da-khoa-sai-gon-phu-giao",
-    "title": "Phòng Khám Đa Khoa Sài Gòn Phú Giáo",
-    "category": "medical",
-    "categoryLabel": "Phòng khám đa khoa tư nhân",
-    "badgeText": "",
-    "address": "Số 120 Đường ĐT 741, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8021,
-    "lat": 11.3122,
-    "heroImage": "/images/medical/bac-si-kham.jpg",
-    "galleryImages": [],
-    "rating": 4.7,
-    "reviewsCount": 140,
-    "openHours": "Mở cửa • 07:00 - 20:00",
-    "phone": "0274 367 9999",
-    "description": "Nội soi, siêu âm màu, xét nghiệm máu, nha khoa",
-    "highlights": [
-      "Nội soi, siêu âm màu, xét nghiệm máu, nha khoa"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "htx-tieu-chin-phu-giao",
     "title": "HTX Tiêu Chín Phú Giáo",
     "category": "ocop",
@@ -7222,121 +4682,6 @@
     "description": "Hơn 120 tiểu thương, đầy đủ nông sản tươi sống địa phương",
     "highlights": [
       "Hơn 120 tiểu thương, đầy đủ nông sản tươi sống địa phương"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thpt-phuoc-vinh-chuan-quoc-gia",
-    "title": "Trường THPT Phước Vĩnh (Chuẩn Quốc gia)",
-    "category": "school",
-    "categoryLabel": "Trường THPT công lập",
-    "badgeText": "",
-    "address": "Khu phố 3, thị trấn Phước Vĩnh, Phú Giáo",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.793477,
-    "lat": 11.287678,
-    "heroImage": "/images/facilities/thpt-phuoc-vinh.jpg",
-    "galleryImages": [],
-    "rating": 4.8,
-    "reviewsCount": 245,
-    "openHours": "Học 2 buổi • 07:00 - 17:00",
-    "phone": "0274 367 2776",
-    "description": "Quy mô hơn 1.200 học sinh, trường đạt chuẩn quốc gia",
-    "highlights": [
-      "Quy mô hơn 1.200 học sinh, trường đạt chuẩn quốc gia"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thpt-nguyen-trai",
-    "title": "Trường THPT Nguyễn Trãi",
-    "category": "school",
-    "categoryLabel": "Trường THPT công lập",
-    "badgeText": "",
-    "address": "Tuyến ĐH 501, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8432,
-    "lat": 11.3488,
-    "heroImage": "/images/schools/thu-vien.jpg",
-    "galleryImages": [],
-    "rating": 4.7,
-    "reviewsCount": 185,
-    "openHours": "Học 2 buổi • 07:00 - 17:00",
-    "phone": "0274 367 4101",
-    "description": "Hơn 900 học sinh, cơ sở vật chất khang trang hiện đại",
-    "highlights": [
-      "Hơn 900 học sinh, cơ sở vật chất khang trang hiện đại"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-thcs-bui-thi-xuan",
-    "title": "Trường THCS Bùi Thị Xuân",
-    "category": "school",
-    "categoryLabel": "Trường THCS công lập",
-    "badgeText": "",
-    "address": "Khu vực Tam Lập, Xã Phú Giáo",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8722,
-    "lat": 11.2658,
-    "heroImage": "/images/schools/san-truong.jpg",
-    "galleryImages": [],
-    "rating": 4.7,
-    "reviewsCount": 70,
-    "openHours": "Học chính khóa • 07:00 - 16:45",
-    "phone": "0274 367 7119",
-    "description": "Trường đạt chuẩn kiểm định chất lượng giáo dục",
-    "highlights": [
-      "Trường đạt chuẩn kiểm định chất lượng giáo dục"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "truong-tieu-hoc-phuoc-vinh-a",
-    "title": "Trường Tiểu Học Phước Vĩnh A",
-    "category": "school",
-    "categoryLabel": "Trường tiểu học công lập",
-    "badgeText": "",
-    "address": "Đường 30/4, Khu phố 2, Phước Vĩnh, Phú Giáo",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.79838,
-    "lat": 11.29408,
-    "heroImage": "/images/schools/thu-vien.jpg",
-    "galleryImages": [],
-    "rating": 4.8,
-    "reviewsCount": 140,
-    "openHours": "Bán trú • 07:00 - 16:30",
-    "phone": "0274 367 2331",
-    "description": "Trường tiểu học điểm, học bán trú chất lượng cao",
-    "highlights": [
-      "Trường tiểu học điểm, học bán trú chất lượng cao"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "trung-tam-gdnn-gdtx-xa-phu-giao",
-    "title": "Trung Tâm GDNN - GDTX Xã Phú Giáo",
-    "category": "school",
-    "categoryLabel": "Giáo dục nghề nghiệp & thường xuyên",
-    "badgeText": "",
-    "address": "Đường Hùng Vương, Xã Phú Giáo",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8035,
-    "lat": 11.3172,
-    "heroImage": "/images/facilities/thpt-phuoc-vinh.jpg",
-    "galleryImages": [],
-    "rating": 4.5,
-    "reviewsCount": 62,
-    "openHours": "Đào tạo nghề & Bổ túc văn hóa",
-    "phone": "0274 367 2664",
-    "description": "Đào tạo lái xe, nghề cơ khí, may công nghiệp",
-    "highlights": [
-      "Đào tạo lái xe, nghề cơ khí, may công nghiệp"
     ],
     "isFeatured": false
   },
@@ -8245,6 +5590,2042 @@
     "phone": "0274 367 7799",
     "description": "Dịch vụ thẻ, chuyển tiền, thanh toán số và tín dụng",
     "highlights": [],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-mam-non-hoa-mi-truong-chinh",
+    "title": "Trường mầm non Họa Mi – Trường chính",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục mầm non công lập",
+    "address": "Đường ĐT 741, Ấp Bình An, Xã Phú Giáo",
+    "hamletId": "ap-binh-an",
+    "hamletName": "Ấp Bình An",
+    "lng": 106.826958,
+    "lat": 11.348893,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường mầm non Họa Mi – Trường chính thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục mầm non công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "truong-mam-non-hoa-mi-phan-hieu",
+    "title": "Trường mầm non Họa Mi – Phân hiệu",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục mầm non công lập",
+    "address": "Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.818361,
+    "lat": 11.334534,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường mầm non Họa Mi – Phân hiệu thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục mầm non công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-mam-non-phuoc-vinh-truong-chinh",
+    "title": "Trường mầm non Phước Vĩnh – Trường chính",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục mầm non công lập",
+    "address": "Ấp 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.79018,
+    "lat": 11.292318,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường mầm non Phước Vĩnh – Trường chính thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục mầm non công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "truong-mam-non-phuoc-vinh-phan-hieu",
+    "title": "Trường mầm non Phước Vĩnh – Phân hiệu",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục mầm non công lập",
+    "address": "Ấp 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.804561,
+    "lat": 11.302813,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường mầm non Phước Vĩnh – Phân hiệu thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục mầm non công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-tieu-hoc-an-binh-truong-chinh",
+    "title": "Trường tiểu học An Bình – Trường chính",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục tiểu học công lập",
+    "address": "Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.820944,
+    "lat": 11.328927,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường tiểu học An Bình – Trường chính thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục tiểu học công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "truong-tieu-hoc-an-binh-phan-hieu",
+    "title": "Trường tiểu học An Bình – Phân hiệu",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục tiểu học công lập",
+    "address": "Ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.819188,
+    "lat": 11.349873,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường tiểu học An Bình – Phân hiệu thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục tiểu học công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-tieu-hoc-phuoc-vinh-truong-chinh",
+    "title": "Trường tiểu học Phước Vĩnh – Trường chính",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục tiểu học công lập",
+    "address": "Ấp 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.79838,
+    "lat": 11.29408,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường tiểu học Phước Vĩnh – Trường chính thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục tiểu học công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "truong-tieu-hoc-phuoc-vinh-phan-hieu",
+    "title": "Trường tiểu học Phước Vĩnh – Phân hiệu",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục tiểu học công lập",
+    "address": "Ấp 9, Xã Phú Giáo",
+    "hamletId": "ap-9",
+    "hamletName": "Ấp 9",
+    "lng": 106.803235,
+    "lat": 11.296017,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường tiểu học Phước Vĩnh – Phân hiệu thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục tiểu học công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-thcs-tran-hung-dao-truong-chinh",
+    "title": "Trường THCS Trần Hưng Đạo – Trường chính",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục THCS công lập",
+    "address": "Ấp 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.793594,
+    "lat": 11.296212,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường THCS Trần Hưng Đạo – Trường chính thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục THCS công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "truong-thcs-tran-hung-dao-phan-hieu-1",
+    "title": "Trường THCS Trần Hưng Đạo – Phân hiệu 1",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục THCS công lập",
+    "address": "Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.82236,
+    "lat": 11.329023,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường THCS Trần Hưng Đạo – Phân hiệu 1 thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục THCS công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-thcs-tran-hung-dao-phan-hieu-2",
+    "title": "Trường THCS Trần Hưng Đạo – Phân hiệu 2",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục THCS công lập",
+    "address": "Ấp 9, Xã Phú Giáo",
+    "hamletId": "ap-9",
+    "hamletName": "Ấp 9",
+    "lng": 106.812676,
+    "lat": 11.292905,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường THCS Trần Hưng Đạo – Phân hiệu 2 thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục THCS công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-th-thcs-tam-lap",
+    "title": "Trường TH&THCS Tam Lập",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Giáo dục Tiểu học & THCS công lập",
+    "address": "Ấp Tam Lập, Xã Phú Giáo",
+    "hamletId": "ap-tam-lap",
+    "hamletName": "Ấp Tam Lập",
+    "lng": 106.85618,
+    "lat": 11.283006,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:00",
+    "phone": "",
+    "description": "Trường TH&THCS Tam Lập thuộc hệ thống giáo dục công lập trên địa bàn xã Phú Giáo.",
+    "highlights": [
+      "Cơ sở giáo dục chính thống xã Phú Giáo",
+      "Giáo dục Tiểu học & THCS công lập"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "truong-thpt-phuoc-vinh",
+    "title": "Trường THPT Phước Vĩnh",
+    "category": "school",
+    "categoryLabel": "Trường học",
+    "badgeText": "Chuẩn Quốc Gia • THPT công lập",
+    "address": "Đường Trần Quang Diệu, Ấp 3, Xã Phú Giáo",
+    "hamletId": "ap-3",
+    "hamletName": "Ấp 3",
+    "lng": 106.793477,
+    "lat": 11.287678,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+    "openHours": "07:00 - 17:30 (Thứ 2 - Thứ 7)",
+    "phone": "0274 3 672 114",
+    "description": "Trường THPT Phước Vĩnh là cơ sở giáo dục trung học phổ thông trọng điểm của khu vực với bề dày thành tích dạy tốt - học tốt, đạt chuẩn quốc gia với cơ sở vật chất khang trang.",
+    "highlights": [
+      "Đạt chuẩn Quốc gia mức độ II, tỷ lệ tốt nghiệp THPT luôn trên 99%",
+      "Phòng học thông minh trang bị máy chiếu, điều hòa và đường truyền Internet tốc độ cao",
+      "Sân bóng đá cỏ tự nhiên, nhà tập đa năng và thư viện điện tử hơn 15.000 đầu sách",
+      "Nhiều câu lạc bộ STEM, tiếng Anh, Robotics và kỹ năng sống bổ ích cho học sinh"
+    ],
+    "isFeatured": true,
+    "galleryImages": [
+      "http://wplocal.local/wp-content/uploads/2026/12/share-top-100-truong-thpt-tot-nhat-tai-viet-nam-1605150764.jpg",
+      "/images/schools/cong-truong.jpg",
+      "/images/schools/san-truong.jpg",
+      "/images/schools/lop-hoc.jpg",
+      "/images/schools/thu-vien.jpg"
+    ],
+    "details": {
+      "schoolData": {
+        "schoolTypeNote": "Trường THPT công lập trực thuộc Sở GD&ĐT",
+        "totalClasses": "42 lớp",
+        "totalStudents": "1,750 học sinh",
+        "totalStaff": "96 CBGVNV",
+        "totalArea": "35,200 m²",
+        "branches": [],
+        "standardRank": "Chuẩn Quốc Gia Mức Độ II",
+        "principal": {
+          "name": "Thầy Nguyễn Hữu Trí",
+          "title": "Hiệu trưởng",
+          "phone": "0274 3 672 114"
+        }
+      },
+      "facilities": [
+        {
+          "name": "36 Phòng học đạt chuẩn",
+          "capacity": "Hơn 1.500 học sinh"
+        },
+        {
+          "name": "Phòng thí nghiệm Lý - Hóa - Sinh",
+          "capacity": "Trang bị dụng cụ chuẩn Bộ GD"
+        },
+        {
+          "name": "Phòng Tin học & STEM",
+          "capacity": "80 máy tính kết nối mạng cáp quang"
+        },
+        {
+          "name": "Khu giáo dục thể chất",
+          "capacity": "Sân bóng đá, bóng chuyền, đường chạy"
+        }
+      ]
+    }
+  },
+  {
+    "id": "trung-tam-y-te-khu-vuc-phu-giao",
+    "title": "Trung tâm Y tế khu vực Phú Giáo",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở y tế công lập tuyến khu vực",
+    "address": "Ấp 3, Xã Phú Giáo",
+    "hamletId": "ap-3",
+    "hamletName": "Ấp 3",
+    "lng": 106.797559,
+    "lat": 11.289436,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Cấp cứu 24/7 • 07:00 - 17:00",
+    "phone": "0274 3 672 235",
+    "description": "Trung tâm Y tế khu vực Phú Giáo là cơ sở y tế trọng điểm của địa bàn, được đầu tư trang thiết bị y tế hiện đại, đội ngũ y bác sĩ giàu y đức và tận tâm, đảm bảo công tác khám chữa bệnh, cấp cứu và chăm sóc sức khỏe toàn diện cho nhân dân.",
+    "highlights": [
+      "Trực cấp cứu 24/7 với xe cứu thương chuyên dụng sẵn sàng xuất phát",
+      "Áp dụng khám chữa bệnh BHYT đúng tuyến và thông tuyến toàn quốc",
+      "Đội ngũ bác sĩ chuyên khoa I, chuyên khoa II và bác sĩ nội trú giỏi",
+      "Hệ thống xét nghiệm tự động, siêu âm màu 4D, chụp X-quang kỹ thuật số hiện đại"
+    ],
+    "isFeatured": true,
+    "galleryImages": [
+      "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+      "/images/medical/benh-vien-phu-giao.jpg",
+      "/images/medical/khoa-kham.jpg",
+      "/images/medical/bac-si-kham.jpg",
+      "/images/medical/tram-y-te.jpg"
+    ],
+    "details": {
+      "medicalData": {
+        "standardBadge": "Đạt chuẩn SYT Hạng II",
+        "insuranceBadge": "Khám BHYT Toàn Dân",
+        "summaryText": "Trung tâm Y tế khu vực Phú Giáo là cơ sở khám chữa bệnh trọng điểm của địa bàn, diện tích 12.500m², với 145 cán bộ y tế và bác sĩ chuyên khoa, thực hiện 450 dịch vụ kỹ thuật y tế được Sở Y tế phê duyệt.",
+        "capabilities": [
+          {
+            "label": "Trực Cấp Cứu 24/7",
+            "bgClass": "bg-teal-50 border-teal-200",
+            "textClass": "text-teal-800",
+            "desc": "Đội ngũ cấp cứu túc trực 24/24"
+          },
+          {
+            "label": "Khám Chữa Bệnh BHYT",
+            "bgClass": "bg-blue-50 border-blue-200",
+            "textClass": "text-blue-800",
+            "desc": "Thông tuyến BHYT toàn quốc"
+          },
+          {
+            "label": "Tiêm Chủng Mở Rộng",
+            "bgClass": "bg-emerald-50 border-emerald-200",
+            "textClass": "text-emerald-800",
+            "desc": "Kho bảo quản vắc xin đạt chuẩn GSP"
+          },
+          {
+            "label": "Y Học Cổ Truyền",
+            "bgClass": "bg-amber-50 border-amber-200",
+            "textClass": "text-amber-800",
+            "desc": "Châm cứu & Phục hồi chức năng"
+          }
+        ],
+        "parentUnit": "Sở Y tế TP. Hồ Chí Minh",
+        "area": "12.500 m²",
+        "staffCount": "145 nhân viên y tế",
+        "approvedServicesCount": "450 dịch vụ kỹ thuật (QĐ SYT)",
+        "personInCharge": {
+          "name": "BS.CKII Nguyễn Văn Dũng",
+          "title": "Giám đốc Trung tâm",
+          "phone": "0274 3 660 115"
+        }
+      },
+      "medicalServices": [
+        {
+          "name": "Khám bệnh Ngoại trú",
+          "description": "Khám đa khoa nội, ngoại, sản, nhi, tai mũi họng, mắt, răng hàm mặt theo chuẩn BHYT."
+        },
+        {
+          "name": "Khoa Cấp cứu - Hồi sức tích cực",
+          "description": "Hoạt động thường trực 24/24h tiếp nhận và xử trí cấp cứu khẩn cấp."
+        }
+      ]
+    }
+  },
+  {
+    "id": "tram-y-te-xa-phu-giao",
+    "title": "Trạm Y tế xã Phú Giáo",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Trạm Y tế xã công lập",
+    "address": "Ấp 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.803692,
+    "lat": 11.303151,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "07:30 - 17:00",
+    "phone": "",
+    "description": "Trạm Y tế xã Phú Giáo — cơ sở y tế công lập phục vụ chăm sóc sức khỏe nhân dân xã Phú Giáo.",
+    "highlights": [
+      "Y tế công lập chính thống",
+      "Trạm Y tế xã công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "diem-y-te-1-tram-y-te-xa-phu-giao",
+    "title": "Điểm Y tế 1 – Trạm Y tế xã Phú Giáo",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Điểm Y tế công lập",
+    "address": "Ấp 9, Xã Phú Giáo",
+    "hamletId": "ap-9",
+    "hamletName": "Ấp 9",
+    "lng": 106.803018,
+    "lat": 11.297255,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "07:30 - 17:00",
+    "phone": "",
+    "description": "Điểm Y tế 1 – Trạm Y tế xã Phú Giáo — cơ sở y tế công lập phục vụ chăm sóc sức khỏe nhân dân xã Phú Giáo.",
+    "highlights": [
+      "Y tế công lập chính thống",
+      "Điểm Y tế công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "diem-y-te-2-tram-y-te-xa-phu-giao",
+    "title": "Điểm Y tế 2 – Trạm Y tế xã Phú Giáo",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Điểm Y tế công lập",
+    "address": "Ấp Tam Lập, Xã Phú Giáo",
+    "hamletId": "ap-tam-lap",
+    "hamletName": "Ấp Tam Lập",
+    "lng": 106.879,
+    "lat": 11.288,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "07:30 - 17:00",
+    "phone": "",
+    "description": "Điểm Y tế 2 – Trạm Y tế xã Phú Giáo — cơ sở y tế công lập phục vụ chăm sóc sức khỏe nhân dân xã Phú Giáo.",
+    "highlights": [
+      "Y tế công lập chính thống",
+      "Điểm Y tế công lập"
+    ],
+    "isFeatured": true
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Ấp Nước Vàng, Xã Phú Giáo",
+    "hamletId": "ap-nuoc-vang",
+    "hamletName": "Ấp Nước Vàng",
+    "lng": 106.834663,
+    "lat": 11.303549,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0909309119",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop-2",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.817492,
+    "lat": 11.334872,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0908138071",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "dich-vu-y-te",
+    "title": "Dịch vụ y tế",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.817905,
+    "lat": 11.334036,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0908119270",
+    "description": "Dịch vụ y tế (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-chan-tri-y-hoc-co-truyen",
+    "title": "Phòng chẩn trị y học cổ truyền",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "103, ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.81643,
+    "lat": 11.343449,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "02743688553",
+    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: 103, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop-3",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794144,
+    "lat": 11.292592,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0918342280",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-da-khoa-truong-an-sai-gon",
+    "title": "Phòng khám đa khoa Trường An Sài Gòn",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 3, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794544,
+    "lat": 11.289339,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Phòng khám đa khoa Trường An Sài Gòn (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop-4",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 7, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.804105,
+    "lat": 11.302315,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "02743673157",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 7, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop-5",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Đường Độc Lập, tổ 3, khu phố 7, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.804578,
+    "lat": 11.303488,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0919860248",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Độc Lập, tổ 3, khu phố 7, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop-6",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "35/6, tổ 2 Khu Phố 9, Xã Phú Giáo",
+    "hamletId": "ap-9",
+    "hamletName": "Ấp 9",
+    "lng": 106.800089,
+    "lat": 11.294376,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: 35/6, tổ 2 Khu Phố 9, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-noi-tong-hop-7",
+    "title": "Phòng khám chuyên khoa Nội tổng hợp",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "509, đường ĐT 741, tổ 3, Khu Phố 9, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.797685,
+    "lat": 11.292489,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0966089225",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: 509, đường ĐT 741, tổ 3, Khu Phố 9, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "dich-vu-y-te-2",
+    "title": "Dịch vụ y tế",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.786633,
+    "lat": 11.29846,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "",
+    "description": "Dịch vụ y tế (Cơ sở hành nghề Y tư nhân). Địa chỉ: 257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-san-phu-khoa",
+    "title": "Phòng khám chuyên khoa Sản phụ khoa",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu phố 3, Xã Phú Giáo",
+    "hamletId": "ap-3",
+    "hamletName": "Ấp 3",
+    "lng": 106.796725,
+    "lat": 11.285451,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Phòng khám chuyên khoa Sản phụ khoa (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-xet-nghiem-vu-ha-long",
+    "title": "Phòng xét nghiệm Vũ Hạ Long",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.787046,
+    "lat": 11.297624,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0902867828",
+    "description": "Phòng xét nghiệm Vũ Hạ Long (Cơ sở hành nghề Y tư nhân). Địa chỉ: 257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-nhi-thuoc-cong-ty-tnhh-mtv-nhi-dong-sai-gon",
+    "title": "Phòng khám chuyên khoa nhi thuộc Công ty TNHH MTV Nhi đồng Sài Gòn",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Đường Hùng Vương, khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.793275,
+    "lat": 11.29293,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0913818925",
+    "description": "Phòng khám chuyên khoa nhi thuộc Công ty TNHH MTV Nhi đồng Sài Gòn (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Hùng Vương, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-tu-van-va-dieu-tri-du-phong-phuoc-thanh",
+    "title": "Phòng khám, tư vấn và điều trị dự phòng Phước Thành",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Đường Hùng Vương, khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.793688,
+    "lat": 11.292094,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0979011136",
+    "description": "Phòng khám, tư vấn và điều trị dự phòng Phước Thành (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Hùng Vương, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "vnvc-phu-giao-thuoc-cong-ty-co-phan-vac-xin-viet-nam-chi-nhanh-binh-duong",
+    "title": "VNVC Phú Giáo thuộc Công ty Cổ phần Vắc xin Việt Nam – Chi nhánh Bình Dương",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Số 534, tổ 5, khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794161,
+    "lat": 11.293267,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0967792345",
+    "description": "VNVC Phú Giáo thuộc Công ty Cổ phần Vắc xin Việt Nam – Chi nhánh Bình Dương (Cơ sở hành nghề Y tư nhân). Địa chỉ: Số 534, tổ 5, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-rang-ham-mat",
+    "title": "Phòng khám chuyên khoa răng hàm mặt",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.792807,
+    "lat": 11.292444,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "",
+    "description": "Phòng khám chuyên khoa răng hàm mặt (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-rang-ham-mat-sai-gon-6",
+    "title": "Phòng khám chuyên khoa răng hàm mặt Sài Gòn 6",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.793703,
+    "lat": 11.288383,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0938455184",
+    "description": "Phòng khám chuyên khoa răng hàm mặt Sài Gòn 6 (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-rang-ham-mat-may-man",
+    "title": "Phòng khám chuyên khoa răng hàm mặt May Mắn",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "125, Đường Độc Lập, Khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.786165,
+    "lat": 11.297974,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0979614488",
+    "description": "Phòng khám chuyên khoa răng hàm mặt May Mắn (Cơ sở hành nghề Y tư nhân). Địa chỉ: 125, Đường Độc Lập, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-rang-ham-mat-thuoc-cong-ty-tnhh-phong-kham-nha-khoa-ben-thanh",
+    "title": "Phòng khám chuyên khoa răng hàm mặt thuộc Công ty TNHH phòng khám nha khoa Bến Thành",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu phố 3, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794659,
+    "lat": 11.289409,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0908062959",
+    "description": "Phòng khám chuyên khoa răng hàm mặt thuộc Công ty TNHH phòng khám nha khoa Bến Thành (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-kham-chuyen-khoa-rang-ham-mat-nha-khoa-eco",
+    "title": "Phòng khám chuyên khoa răng hàm mặt Nha khoa ECO",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.793508,
+    "lat": 11.288731,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0908624089",
+    "description": "Phòng khám chuyên khoa răng hàm mặt Nha khoa ECO (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "dich-vu-rang-gia",
+    "title": "Dịch vụ răng giả",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794361,
+    "lat": 11.292136,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "02743672465",
+    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "dich-vu-rang-gia-2",
+    "title": "Dịch vụ răng giả",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.793332,
+    "lat": 11.293751,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "02743672249",
+    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "dich-vu-rang-gia-3",
+    "title": "Dịch vụ răng giả",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.803224,
+    "lat": 11.302665,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0908104488",
+    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-chan-tri-y-hoc-co-truyen-2",
+    "title": "Phòng chẩn trị y học cổ truyền",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 8, Xã Phú Giáo",
+    "hamletId": "ap-8",
+    "hamletName": "Ấp 8",
+    "lng": 106.819652,
+    "lat": 11.275837,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-chan-tri-y-hoc-co-truyen-hue-linh-duong",
+    "title": "Phòng chẩn trị y học cổ truyền Huê Linh Đường",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.791914,
+    "lat": 11.28979,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0923234528",
+    "description": "Phòng chẩn trị y học cổ truyền Huê Linh Đường (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "phong-chan-tri-y-hoc-co-truyen-3",
+    "title": "Phòng chẩn trị y học cổ truyền",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Y tư nhân",
+    "address": "Khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.793091,
+    "lat": 11.291527,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0985392697",
+    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Y tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-tuan-thuy",
+    "title": "Nhà thuốc Tuấn Thúy",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "529 ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.82426,
+    "lat": 11.339875,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0965599329",
+    "description": "Nhà thuốc Tuấn Thúy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 529 ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-thi-tho",
+    "title": "Nhà thuốc Thi Thơ",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số nhà 537, đường ĐT 741, tổ 1, ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.818378,
+    "lat": 11.335209,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0378133225",
+    "description": "Nhà thuốc Thi Thơ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 537, đường ĐT 741, tổ 1, ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-quoc-hung",
+    "title": "Quầy thuốc Quốc Hùng",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Ấp Nước Vàng, Xã Phú Giáo",
+    "hamletId": "ap-nuoc-vang",
+    "hamletName": "Ấp Nước Vàng",
+    "lng": 106.833794,
+    "lat": 11.303887,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0346181873",
+    "description": "Quầy thuốc Quốc Hùng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-ngoc-hien",
+    "title": "Quầy thuốc Ngọc Hiền",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Ấp Tân Thịnh, Xã Phú Giáo",
+    "hamletId": "ap-tan-thinh",
+    "hamletName": "Ấp Tân Thịnh",
+    "lng": 106.849021,
+    "lat": 11.3108,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0937668136",
+    "description": "Quầy thuốc Ngọc Hiền (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-kim-oanh",
+    "title": "Quầy thuốc Kim Oanh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.820809,
+    "lat": 11.334759,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0917172785",
+    "description": "Quầy thuốc Kim Oanh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-hong-nga",
+    "title": "Quầy thuốc Hồng Nga",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "SN 45, Đường ĐH 503, Ấp Bình Thắng, Xã Phú Giáo",
+    "hamletId": "ap-binh-thang",
+    "hamletName": "Ấp Bình Thắng",
+    "lng": 106.817024,
+    "lat": 11.334386,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0926000270",
+    "description": "Quầy thuốc Hồng Nga (Cơ sở hành nghề Dược tư nhân). Địa chỉ: SN 45, Đường ĐH 503, Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-fpt-long-chau-1903",
+    "title": "Nhà thuốc FPT Long Châu 1903",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 656, ĐT 741, ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.815561,
+    "lat": 11.343787,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Nhà thuốc FPT Long Châu 1903 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 656, ĐT 741, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-kim-tuyen",
+    "title": "Quầy thuốc Kim Tuyến",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "210, tổ 2, ấp Cây Cam, Xã Phú Giáo",
+    "hamletId": "ap-cay-cam",
+    "hamletName": "Ấp Cây Cam",
+    "lng": 106.824529,
+    "lat": 11.367749,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Quầy thuốc Kim Tuyến (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 210, tổ 2, ấp Cây Cam, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-le-nguyen",
+    "title": "Quầy thuốc Lê Nguyễn",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "TĐ 457 TBĐ 33 tổ 1, ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.815974,
+    "lat": 11.342951,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0399917635",
+    "description": "Quầy thuốc Lê Nguyễn (Cơ sở hành nghề Dược tư nhân). Địa chỉ: TĐ 457 TBĐ 33 tổ 1, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-68",
+    "title": "Quầy thuốc 68",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 220 ĐT 741, tổ 3, ấp Tân Thịnh, Xã Phú Giáo",
+    "hamletId": "ap-tan-thinh",
+    "hamletName": "Ấp Tân Thịnh",
+    "lng": 106.848152,
+    "lat": 11.311138,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0983145574",
+    "description": "Quầy thuốc 68 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 220 ĐT 741, tổ 3, ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-so-396-cong-ty-nhom-duoc-sy-bac-sy",
+    "title": "Quầy thuốc số 396 - Công ty nhóm Dược sỹ Bác sỹ",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 147, tổ 2, ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.816447,
+    "lat": 11.344124,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Quầy thuốc số 396 - Công ty nhóm Dược sỹ Bác sỹ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 147, tổ 2, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-dung-hong",
+    "title": "Quầy thuốc Dũng Hồng",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.815093,
+    "lat": 11.343301,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0908119270",
+    "description": "Quầy thuốc Dũng Hồng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-huy-mai-3",
+    "title": "Quầy thuốc Huy Mai 3",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "01, ĐH 503 Tổ 3, ấp Bình Tiến, Xã Phú Giáo",
+    "hamletId": "ap-binh-tien",
+    "hamletName": "Ấp Bình Tiến",
+    "lng": 106.816647,
+    "lat": 11.342993,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0968407175",
+    "description": "Quầy thuốc Huy Mai 3 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 01, ĐH 503 Tổ 3, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-thuy-kieu",
+    "title": "Quầy thuốc Thuý Kiều",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Tổ 8, ấp Tân Thịnh, Xã Phú Giáo",
+    "hamletId": "ap-tan-thinh",
+    "hamletName": "Ấp Tân Thịnh",
+    "lng": 106.848565,
+    "lat": 11.310302,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0358417177",
+    "description": "Quầy thuốc Thuý Kiều (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Tổ 8, ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-thanh-tam",
+    "title": "Quầy thuốc Thanh Tâm",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số nhà 897, tổ 1, ấp Nước Vàng, Xã Phú Giáo",
+    "hamletId": "ap-nuoc-vang",
+    "hamletName": "Ấp Nước Vàng",
+    "lng": 106.834207,
+    "lat": 11.303051,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0937708608",
+    "description": "Quầy thuốc Thanh Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 897, tổ 1, ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-phuoc-ninh",
+    "title": "Quầy thuốc Phước Ninh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "903 ĐT 741, tổ 3, ấp Nước Vàng, Xã Phú Giáo",
+    "hamletId": "ap-nuoc-vang",
+    "hamletName": "Ấp Nước Vàng",
+    "lng": 106.83468,
+    "lat": 11.304224,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0389256333",
+    "description": "Quầy thuốc Phước Ninh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 903 ĐT 741, tổ 3, ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-an-binh-99",
+    "title": "Quầy thuốc An Bình 99",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "ĐT 741 Tổ 2, ấp Bình An, Xã Phú Giáo",
+    "hamletId": "ap-binh-an",
+    "hamletName": "Ấp Bình An",
+    "lng": 106.827886,
+    "lat": 11.35205,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "",
+    "description": "Quầy thuốc An Bình 99 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: ĐT 741 Tổ 2, ấp Bình An, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-my-linh",
+    "title": "Quầy thuốc Mỹ Linh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 986, ĐT 741, tổ 2, Ấp Tân Thịnh, Xã Phú Giáo",
+    "hamletId": "ap-tan-thinh",
+    "hamletName": "Ấp Tân Thịnh",
+    "lng": 106.849038,
+    "lat": 11.311475,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0965981136",
+    "description": "Quầy thuốc Mỹ Linh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 986, ĐT 741, tổ 2, Ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-huy-mai",
+    "title": "Nhà thuốc Huy Mai",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 58 đường Độc Lập, khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794771,
+    "lat": 11.293004,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0987248299",
+    "description": "Nhà thuốc Huy Mai (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 58 đường Độc Lập, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-trung-tam-y-te-huyen-phu-giao",
+    "title": "Nhà thuốc Trung tâm Y tế huyện Phú Giáo",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Khu Phố 3, Xã Phú Giáo",
+    "hamletId": "ap-3",
+    "hamletName": "Ấp 3",
+    "lng": 106.80292,
+    "lat": 11.278457,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0909279879",
+    "description": "Nhà thuốc Trung tâm Y tế huyện Phú Giáo (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-thuoc-cong-ty-an-thinh-medic-phong-kham-nhi-nhi-dong-sai-gon",
+    "title": "Nhà thuốc thuộc Công ty An Thịnh Medic (Phòng khám nhi Nhi đồng Sài Gòn)",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "TĐ 295,404, TBĐ 14, khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.792211,
+    "lat": 11.293183,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0918494436",
+    "description": "Nhà thuốc thuộc Công ty An Thịnh Medic (Phòng khám nhi Nhi đồng Sài Gòn) (Cơ sở hành nghề Dược tư nhân). Địa chỉ: TĐ 295,404, TBĐ 14, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-thuoc-phong-kham-da-khoa-truong-an-sai-gon",
+    "title": "Nhà thuốc thuộc Phòng khám đa khoa Trường An Sài Gòn",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "603 ĐT 741, khu phố 3, Xã Phú Giáo",
+    "hamletId": "ap-3",
+    "hamletName": "Ấp 3",
+    "lng": 106.802051,
+    "lat": 11.278795,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0901733604",
+    "description": "Nhà thuốc thuộc Phòng khám đa khoa Trường An Sài Gòn (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 603 ĐT 741, khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-fpt-long-chau-139",
+    "title": "Nhà thuốc FPT Long Châu 139",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "55 Độc Lập, khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.78669,
+    "lat": 11.299281,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0978842689",
+    "description": "Nhà thuốc FPT Long Châu 139 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 55 Độc Lập, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-vu-anh",
+    "title": "Nhà thuốc Vũ Anh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 40 Hai Bà Trưng, Tổ 2, khu phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.792132,
+    "lat": 11.29221,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0906539139",
+    "description": "Nhà thuốc Vũ Anh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 40 Hai Bà Trưng, Tổ 2, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-ngoc-han",
+    "title": "Nhà thuốc Ngọc Hân",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "24 Đường 19/8, Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.79323,
+    "lat": 11.291958,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0937232335",
+    "description": "Nhà thuốc Ngọc Hân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 24 Đường 19/8, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-mai-ha",
+    "title": "Nhà thuốc Mai Hà",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo",
+    "hamletId": "ap-9",
+    "hamletName": "Ấp 9",
+    "lng": 106.805919,
+    "lat": 11.295723,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0366289547",
+    "description": "Nhà thuốc Mai Hà (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-loc-thanh",
+    "title": "Nhà thuốc Lộc Thành",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 12, đường Độc Lập, Tổ 1, Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794301,
+    "lat": 11.291188,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0934909495",
+    "description": "Nhà thuốc Lộc Thành (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 12, đường Độc Lập, Tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-ngoc-than",
+    "title": "Nhà thuốc Ngọc Thân",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số nhà 360, đường ĐT 741, tổ 2, khu phố 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.802361,
+    "lat": 11.298426,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0911549315",
+    "description": "Nhà thuốc Ngọc Thân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 360, đường ĐT 741, tổ 2, khu phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-hoang-huy",
+    "title": "Quầy thuốc Hoàng Huy",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "17, Độc Lập, khu Phố 1, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.792991,
+    "lat": 11.28834,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0984561971",
+    "description": "Quầy thuốc Hoàng Huy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 17, Độc Lập, khu Phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-an-tam",
+    "title": "Quầy thuốc An Tâm",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 6 Tổ 1, Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.794108,
+    "lat": 11.294071,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0784224224",
+    "description": "Quầy thuốc An Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 6 Tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-thanh-xuan",
+    "title": "Quầy thuốc Thanh Xuân",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Tổ 8, khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.786449,
+    "lat": 11.297057,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0984033737",
+    "description": "Quầy thuốc Thanh Xuân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Tổ 8, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-tay-cua-hang-thanh-do",
+    "title": "Quầy thuốc tây cửa hàng Thành Đô",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 41 đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo",
+    "hamletId": "ap-9",
+    "hamletName": "Ấp 9",
+    "lng": 106.80505,
+    "lat": 11.296061,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0383708545",
+    "description": "Quầy thuốc tây cửa hàng Thành Đô (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 41 đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-bui-thuan",
+    "title": "Quầy thuốc Bùi Thuận",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Khu Phố 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.804778,
+    "lat": 11.302357,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0988936907",
+    "description": "Quầy thuốc Bùi Thuận (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 5, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-long-nu",
+    "title": "Quầy thuốc Long Nụ",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "255 Độc Lập, Tổ 8, Khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.785569,
+    "lat": 11.298713,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0902867828",
+    "description": "Quầy thuốc Long Nụ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 255 Độc Lập, Tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-kim-hong",
+    "title": "Quầy thuốc Kim Hồng",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 295 ĐT 741 tổ 2, Khu phố 5, Xã Phú Giáo",
+    "hamletId": "ap-5",
+    "hamletName": "Ấp 5",
+    "lng": 106.803749,
+    "lat": 11.303972,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0919777221",
+    "description": "Quầy thuốc Kim Hồng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 295 ĐT 741 tổ 2, Khu phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-minh-vy",
+    "title": "Quầy thuốc Minh Vy",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "67/12 đường Độc Lập, khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.787659,
+    "lat": 11.296718,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0336740041",
+    "description": "Quầy thuốc Minh Vy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 67/12 đường Độc Lập, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-bui-minh-tam",
+    "title": "Quầy thuốc Bùi Minh Tâm",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 41/4/1 đường Độc Lập, Tổ 3 khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.785358,
+    "lat": 11.297169,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0968890715",
+    "description": "Quầy thuốc Bùi Minh Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 41/4/1 đường Độc Lập, Tổ 3 khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-diem-trinh",
+    "title": "Quầy thuốc Diễm Trinh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "58 đường 18/9 tổ 1, Khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.791766,
+    "lat": 11.291069,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Ngoài giờ hành chính",
+    "phone": "0918231096",
+    "description": "Quầy thuốc Diễm Trinh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 58 đường 18/9 tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Ngoài giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-loc-duyen",
+    "title": "Quầy thuốc Lộc Duyên",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Chợ Phước Vĩnh, khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.785909,
+    "lat": 11.299676,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0964005599",
+    "description": "Quầy thuốc Lộc Duyên (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Chợ Phước Vĩnh, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-hong-tam",
+    "title": "Quầy thuốc Hồng Tâm",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Đường 19/5, Tổ 2, khu phố 3, Xã Phú Giáo",
+    "hamletId": "ap-3",
+    "hamletName": "Ấp 3",
+    "lng": 106.802464,
+    "lat": 11.277959,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0375618010",
+    "description": "Quầy thuốc Hồng Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5, Tổ 2, khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-phuc-thinh",
+    "title": "Quầy thuốc Phúc Thịnh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Đường 19/5, Tổ 1, khu phố 8, Xã Phú Giáo",
+    "hamletId": "ap-8",
+    "hamletName": "Ấp 8",
+    "lng": 106.818783,
+    "lat": 11.276175,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0394479649",
+    "description": "Quầy thuốc Phúc Thịnh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5, Tổ 1, khu phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "co-so-ban-le-thuoc-dong-y-thuoc-tu-duoc-lieu",
+    "title": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Số 351 đường Độc Lập, tổ 8 khu phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.786713,
+    "lat": 11.295891,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0965312725",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 351 đường Độc Lập, tổ 8 khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "co-so-ban-le-thuoc-dong-y-thuoc-tu-duoc-lieu-hanh-hoa-duong",
+    "title": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Hạnh Hòa Đường",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "30, SN, đường Độc Lập, tổ 1, khu Phố 2, Xã Phú Giáo",
+    "hamletId": "ap-2",
+    "hamletName": "Ấp 2",
+    "lng": 106.792734,
+    "lat": 11.28906,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0918688966",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Hạnh Hòa Đường (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 30, SN, đường Độc Lập, tổ 1, khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "co-so-ban-le-thuoc-dong-y-thuoc-tu-duoc-lieu-vinh-hoa-duong",
+    "title": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Vĩnh Hòa Đường",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Khu Phố 1, Xã Phú Giáo",
+    "hamletId": "ap-1",
+    "hamletName": "Ấp 1",
+    "lng": 106.784754,
+    "lat": 11.298215,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0983348463",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Vĩnh Hòa Đường (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "co-so-ban-le-thuoc-dong-y-thuoc-tu-duoc-lieu-2",
+    "title": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Khu phố 8, Xã Phú Giáo",
+    "hamletId": "ap-8",
+    "hamletName": "Ấp 8",
+    "lng": 106.819196,
+    "lat": 11.275339,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0969912245",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "nha-thuoc-thuy-hoang",
+    "title": "Nhà thuốc Thúy Hoàng",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Thửa đất số 30, tờ bản đồ số 41, đường ĐH 501, tổ 2, ấp Đồng Tâm, Xã Phú Giáo",
+    "hamletId": "ap-tam-lap",
+    "hamletName": "Ấp Tam Lập",
+    "lng": 106.84628,
+    "lat": 11.284123,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0388419159",
+    "description": "Nhà thuốc Thúy Hoàng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 30, tờ bản đồ số 41, đường ĐH 501, tổ 2, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-phuong-linh",
+    "title": "Quầy thuốc Phương Linh",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Thửa đất số 447, tờ bản đồ số 41, tổ 2, ấp Đồng Tâm, Xã Phú Giáo",
+    "hamletId": "ap-tam-lap",
+    "hamletName": "Ấp Tam Lập",
+    "lng": 106.898017,
+    "lat": 11.293814,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0967516792",
+    "description": "Quầy thuốc Phương Linh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 447, tờ bản đồ số 41, tổ 2, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
+    "isFeatured": false
+  },
+  {
+    "id": "quay-thuoc-thong-kieu",
+    "title": "Quầy thuốc Thông Kiều",
+    "category": "medical",
+    "categoryLabel": "Y tế",
+    "badgeText": "Cơ sở hành nghề Dược tư nhân",
+    "address": "Thửa đất số 563, tờ bản đồ số 8, tổ 1, ấp Đồng Tâm, Xã Phú Giáo",
+    "hamletId": "ap-tam-lap",
+    "hamletName": "Ấp Tam Lập",
+    "lng": 106.897148,
+    "lat": 11.294152,
+    "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
+    "openHours": "Trong giờ hành chính",
+    "phone": "0988253607",
+    "description": "Quầy thuốc Thông Kiều (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 563, tờ bản đồ số 8, tổ 1, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "highlights": [
+      "Cơ sở hành nghề Dược tư nhân",
+      "Trong giờ hành chính"
+    ],
     "isFeatured": false
   }
 ]
