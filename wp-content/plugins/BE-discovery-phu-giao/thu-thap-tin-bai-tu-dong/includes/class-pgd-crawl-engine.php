@@ -28,7 +28,7 @@ class PGD_Crawl_Engine {
 		'weeks'   => 604800,
 	);
 
-	const CATEGORY_KEYS = array( 'digital', 'agriculture', 'rural', 'culture', 'admin' );
+	const CATEGORY_KEYS = array( 'chinh-quyen', 'kinh-te', 'van-hoa', 'xa-hoi' );
 
 	public static function init() {
 		add_filter( 'cron_schedules', array( __CLASS__, 'register_cron_intervals' ) );
@@ -365,10 +365,10 @@ class PGD_Crawl_Engine {
 				? self::suggest_content_type( $title, $item['summary'] ?? '', $src['defaultContentType'] )
 				: $src['defaultContentType'];
 			$category     = 'notice' === $content_type
-				? 'admin'
+				? 'chinh-quyen'
 				: ( $src['autoCategorize']
 					? self::suggest_category( $title . ' ' . ( $item['summary'] ?? '' ), $src['defaultCategory'] )
-					: $src['defaultCategory'] );
+					: ( in_array( $src['defaultCategory'], self::CATEGORY_KEYS, true ) ? $src['defaultCategory'] : 'xa-hoi' ) );
 			$priority     = 'notice' === $content_type
 				? self::detect_notice_priority( $title . ' ' . ( $item['summary'] ?? '' ) )
 				: 'normal';
@@ -1112,13 +1112,12 @@ class PGD_Crawl_Engine {
 	private static function suggest_category( $text, $default_cat ) {
 		$norm = mb_strtolower( remove_accents( (string) $text ), 'UTF-8' );
 		$map  = array(
-			'digital'     => array( 'chuyen doi so', 'cong nghe', '4.0', 'tuyen duong', 'tao luc', 'ha tang', 'camera', 'ai', 'so hoa', 'vietqr', 'thuong mai so', 'khong tien mat' ),
-			'agriculture' => array( 'nong nghiep', 'ocop', 'dua luoi', 'vuon', 'cay trong', 'chan nuoi', 'cao su', 'nong san', 'to yen', 'kinh te' ),
-			'rural'       => array( 'nong thon moi', 'doi song', 'ho ngheo', 'an sinh', 'y te', 'giao duc', 'khuyen hoc', 'truong', 'mam non', 'thcs', 'thpt', 'giao vien', 'phau thuat', 'tet nhan ai', 'hoc tap' ),
-			'culture'     => array( 'van hoa', 'du lich', 'le hoi', 'di tich', 'the thao', 'lich su', 'chua', 'dinh', 'thien vien', 'am thuc', 'dac san', 'hoa xuan', 'viet da', 'mung dang', 'mung xuan', 'thong tin co so' ),
-			'admin'       => array( 'thong bao', 'ubnd', 'hdnd', 'nghi quyet', 'ke hoach', 'cong van', 'quyet dinh', 'hanh chinh', 'nghi tet', 'nghi le', 'an ninh', 'trat tu', 'ma tuy', 'phap luat', 'bo may', 'chinh tri', 'vi tri viec lam', 'giai phong mat bang', 'tiep cong dan', 'tro giup phap ly', 'kh-ubnd', 'ccds-ttgd' ),
+			'chinh-quyen' => array( 'thong bao', 'ubnd', 'hdnd', 'nghi quyet', 'ke hoach', 'cong van', 'quyet dinh', 'hanh chinh', 'nghi tet', 'nghi le', 'an ninh', 'trat tu', 'ma tuy', 'phap luat', 'bo may', 'chinh tri', 'chinh quyen', 'vi tri viec lam', 'giai phong mat bang', 'tiep cong dan', 'tro giup phap ly', 'quoc phong', 'quan dan', 'kh-ubnd', 'ccds-ttgd' ),
+			'kinh-te'     => array( 'nong nghiep', 'ocop', 'dua luoi', 'vuon', 'cay trong', 'chan nuoi', 'cao su', 'nong san', 'to yen', 'kinh te', 'chuyen doi so', 'cong nghe', '4.0', 'tuyen duong', 'tao luc', 'ha tang', 'vietqr', 'thuong mai', 'khong tien mat', 'doanh nghiep', 'dau tu' ),
+			'van-hoa'     => array( 'van hoa', 'du lich', 'le hoi', 'di tich', 'the thao', 'lich su', 'chua', 'dinh', 'thien vien', 'am thuc', 'dac san', 'hoa xuan', 'viet da', 'mung dang', 'mung xuan', 'thong tin co so', 'van nghe' ),
+			'xa-hoi'      => array( 'xa hoi', 'nong thon moi', 'doi song', 'ho ngheo', 'an sinh', 'y te', 'giao duc', 'khuyen hoc', 'truong', 'mam non', 'thcs', 'thpt', 'giao vien', 'phau thuat', 'tet nhan ai', 'hoc tap', 'doan ket', 'cong dong' ),
 		);
-		$best_cat   = $default_cat;
+		$best_cat   = in_array( $default_cat, self::CATEGORY_KEYS, true ) ? $default_cat : 'xa-hoi';
 		$best_score = 0;
 		foreach ( $map as $cat => $keywords ) {
 			$score = 0;
@@ -1131,6 +1130,9 @@ class PGD_Crawl_Engine {
 				$best_score = $score;
 				$best_cat   = $cat;
 			}
+		}
+		if ( 0 === $best_score ) {
+			return 'xa-hoi';
 		}
 		return $best_cat;
 	}
@@ -1256,9 +1258,9 @@ class PGD_Crawl_Engine {
 		if ( ! in_array( $content_type, array( 'article', 'event' ), true ) ) {
 			$content_type = 'article';
 		}
-		$cat = sanitize_key( $data['defaultCategory'] ?? 'digital' );
+		$cat = sanitize_key( $data['defaultCategory'] ?? 'xa-hoi' );
 		if ( ! in_array( $cat, self::CATEGORY_KEYS, true ) ) {
-			$cat = 'digital';
+			$cat = 'xa-hoi';
 		}
 		$mode = sanitize_key( $data['publishMode'] ?? 'pending' );
 		if ( ! in_array( $mode, array( 'pending', 'published' ), true ) ) {

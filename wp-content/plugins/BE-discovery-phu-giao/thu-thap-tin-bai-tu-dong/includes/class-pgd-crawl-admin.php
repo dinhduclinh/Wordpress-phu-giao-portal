@@ -144,11 +144,10 @@ class PGD_Crawl_Admin {
 										<option value="event">Sự kiện</option>
 									</select>
 									<select id="pgd-cr-cat" style="flex:1;">
-										<option value="digital">Chuyển đổi số &amp; Hạ tầng</option>
-										<option value="agriculture">Nông nghiệp &amp; Kinh tế OCOP</option>
-										<option value="rural">Giáo dục, Y tế &amp; Đời sống</option>
-										<option value="culture">Văn hóa, Du lịch &amp; Sự kiện</option>
-										<option value="admin">Chính trị, An ninh &amp; Hành chính</option>
+										<option value="chinh-quyen">Chính quyền</option>
+										<option value="kinh-te">Kinh tế</option>
+										<option value="van-hoa">Văn hóa</option>
+										<option value="xa-hoi" selected>Xã hội</option>
 									</select>
 								</div>
 							</div>

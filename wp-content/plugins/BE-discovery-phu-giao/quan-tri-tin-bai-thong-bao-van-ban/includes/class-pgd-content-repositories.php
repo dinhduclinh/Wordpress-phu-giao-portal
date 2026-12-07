@@ -38,7 +38,7 @@ class PGD_Article_Repo {
 	}
 
 	public static function sync_uc_categories_v1() {
-		if ( '1' === get_option( 'pgd_uc_news_cats_v2', '' ) ) {
+		if ( '1' === get_option( 'pgd_uc_news_cats_v3', '' ) ) {
 			return;
 		}
 		$new_term_ids = array();
@@ -84,8 +84,18 @@ class PGD_Article_Repo {
 					}
 				}
 			}
-			if ( empty( $target_ids ) && isset( $new_term_ids['chinh-quyen'] ) ) {
-				$target_ids[] = $new_term_ids['chinh-quyen'];
+			if ( empty( $target_ids ) ) {
+				$post_obj = get_post( $post_id );
+				$norm     = mb_strtolower( remove_accents( (string) ( $post_obj ? $post_obj->post_title . ' ' . $post_obj->post_excerpt : '' ) ), 'UTF-8' );
+				if ( preg_match( '/quoc phong|quan dan|ubnd|hdnd|chinh quyen|an ninh|phap luat|hanh chinh|tiep cong dan/', $norm ) && isset( $new_term_ids['chinh-quyen'] ) ) {
+					$target_ids[] = $new_term_ids['chinh-quyen'];
+				} elseif ( preg_match( '/kinh te|ocop|nong nghiep|thuong mai|doanh nghiep|tuyen duong/', $norm ) && isset( $new_term_ids['kinh-te'] ) ) {
+					$target_ids[] = $new_term_ids['kinh-te'];
+				} elseif ( preg_match( '/van hoa|du lich|le hoi|di tich|the thao|am thuc/', $norm ) && isset( $new_term_ids['van-hoa'] ) ) {
+					$target_ids[] = $new_term_ids['van-hoa'];
+				} elseif ( isset( $new_term_ids['xa-hoi'] ) ) {
+					$target_ids[] = $new_term_ids['xa-hoi'];
+				}
 			}
 			if ( ! empty( $target_ids ) ) {
 				wp_set_post_terms( $post_id, array_values( array_unique( $target_ids ) ), 'category', false );
@@ -99,7 +109,7 @@ class PGD_Article_Repo {
 			}
 		}
 
-		update_option( 'pgd_uc_news_cats_v2', '1' );
+		update_option( 'pgd_uc_news_cats_v3', '1' );
 	}
 
 	public static function migrate_legacy_articles_to_wp_posts() {

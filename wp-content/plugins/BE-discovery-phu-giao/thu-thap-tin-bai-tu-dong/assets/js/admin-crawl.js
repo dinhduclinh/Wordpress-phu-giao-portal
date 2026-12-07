@@ -250,7 +250,7 @@
 			$('#pgd-cr-item-sel').val(s.itemSelector || '');
 			$('#pgd-cr-content-sel').val(s.contentSelector || '');
 			$('#pgd-cr-ctype').val(s.defaultContentType || 'article');
-			$('#pgd-cr-cat').val(s.defaultCategory || 'digital');
+			$('#pgd-cr-cat').val(s.defaultCategory || 'xa-hoi');
 			$('#pgd-cr-mode').val(s.publishMode || 'pending');
 			$('#pgd-cr-sched-mode').val(cfg.mode || s.scheduleInterval || 'every');
 			$('#pgd-cr-sched-val').val(cfg.value || 1);
