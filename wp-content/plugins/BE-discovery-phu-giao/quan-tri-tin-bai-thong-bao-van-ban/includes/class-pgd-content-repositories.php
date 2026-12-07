@@ -5,11 +5,10 @@ defined( 'ABSPATH' ) || exit;
 class PGD_Article_Repo {
 
 	const CATEGORY_LABELS = array(
-		'digital'     => 'Chuyển đổi số & Hạ tầng',
-		'agriculture' => 'Nông nghiệp & Kinh tế OCOP',
-		'rural'       => 'Giáo dục, Y tế & Đời sống',
-		'culture'     => 'Văn hóa, Du lịch & Sự kiện',
-		'admin'       => 'Chính trị, An ninh & Hành chính',
+		'chinh-quyen' => 'Chính quyền',
+		'kinh-te'     => 'Kinh tế',
+		'van-hoa'     => 'Văn hóa',
+		'xa-hoi'      => 'Xã hội',
 	);
 
 	const STATUS_LABELS = array(
@@ -36,6 +35,71 @@ class PGD_Article_Repo {
 			}
 		}
 		update_option( 'pgd_wp_cats_seeded', '1' );
+	}
+
+	public static function sync_uc_categories_v1() {
+		if ( '1' === get_option( 'pgd_uc_news_cats_v2', '' ) ) {
+			return;
+		}
+		$new_term_ids = array();
+		foreach ( self::CATEGORY_LABELS as $slug => $name ) {
+			$term = get_term_by( 'slug', $slug, 'category' );
+			if ( ! $term ) {
+				$res = wp_insert_term( $name, 'category', array( 'slug' => $slug ) );
+				if ( ! is_wp_error( $res ) ) {
+					$new_term_ids[ $slug ] = (int) $res['term_id'];
+				}
+			} else {
+				wp_update_term( $term->term_id, 'category', array( 'name' => $name ) );
+				$new_term_ids[ $slug ] = (int) $term->term_id;
+			}
+		}
+
+		$old_to_new = array(
+			'admin'       => 'chinh-quyen',
+			'agriculture' => 'kinh-te',
+			'digital'     => 'kinh-te',
+			'culture'     => 'van-hoa',
+			'rural'       => 'xa-hoi',
+		);
+
+		$posts = get_posts(
+			array(
+				'post_type'      => 'post',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
+
+		foreach ( $posts as $post_id ) {
+			$terms      = wp_get_post_terms( $post_id, 'category' );
+			$target_ids = array();
+			if ( ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $t ) {
+					if ( isset( $old_to_new[ $t->slug ] ) && isset( $new_term_ids[ $old_to_new[ $t->slug ] ] ) ) {
+						$target_ids[] = $new_term_ids[ $old_to_new[ $t->slug ] ];
+					} elseif ( isset( $new_term_ids[ $t->slug ] ) ) {
+						$target_ids[] = $new_term_ids[ $t->slug ];
+					}
+				}
+			}
+			if ( empty( $target_ids ) && isset( $new_term_ids['chinh-quyen'] ) ) {
+				$target_ids[] = $new_term_ids['chinh-quyen'];
+			}
+			if ( ! empty( $target_ids ) ) {
+				wp_set_post_terms( $post_id, array_values( array_unique( $target_ids ) ), 'category', false );
+			}
+		}
+
+		foreach ( array_keys( $old_to_new ) as $old_slug ) {
+			$old_term = get_term_by( 'slug', $old_slug, 'category' );
+			if ( $old_term ) {
+				wp_delete_term( $old_term->term_id, 'category' );
+			}
+		}
+
+		update_option( 'pgd_uc_news_cats_v2', '1' );
 	}
 
 	public static function migrate_legacy_articles_to_wp_posts() {

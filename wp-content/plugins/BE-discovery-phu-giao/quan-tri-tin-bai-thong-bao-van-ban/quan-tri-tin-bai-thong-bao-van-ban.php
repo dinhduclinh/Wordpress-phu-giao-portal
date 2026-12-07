@@ -36,6 +36,7 @@ register_activation_hook( __FILE__, 'pgd_content_activate_plugin' );
 function pgd_content_init_plugin() {
 	PGD_Content_DB::maybe_upgrade();
 	PGD_Article_Repo::seed_defaults_if_empty();
+	PGD_Article_Repo::sync_uc_categories_v1();
 
 	$rest = new PGD_Content_REST();
 	add_action( 'rest_api_init', array( $rest, 'register_routes' ) );
