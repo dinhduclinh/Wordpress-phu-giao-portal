@@ -553,7 +553,7 @@ class PGD_Sys_Repo {
 				'object_title' => mb_substr( sanitize_text_field( (string) $object_title ), 0, 300, 'UTF-8' ),
 				'detail'       => sanitize_textarea_field( (string) $detail ),
 				'ip_address'   => sanitize_text_field( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ),
-				'created_at'   => current_time( 'Y-m-d H:i:s' ),
+				'created_at'   => gmdate( 'Y-m-d H:i:s', time() + 7 * HOUR_IN_SECONDS ),
 			)
 		);
 	}
@@ -701,7 +701,7 @@ class PGD_Sys_Repo {
 				'note'         => sanitize_text_field( (string) $note ),
 				'created_by'   => $user->user_login ?: 'system',
 				'status'       => 'ready',
-				'created_at'   => current_time( 'Y-m-d H:i:s' ),
+				'created_at'   => gmdate( 'Y-m-d H:i:s', time() + 7 * HOUR_IN_SECONDS ),
 			)
 		);
 		$id = (int) $wpdb->insert_id;

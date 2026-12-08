@@ -189,6 +189,45 @@
 		});
 	}
 	if ($('#pgd-links-tbody').length) {
+		function syncUrlVisibility() {
+			const hasSubs = $('#pgd-link-sublinks-list .pgd-sublink-row').length > 0;
+			if (hasSubs) {
+				$('#pgd-link-url-row').hide();
+				$('#pgd-link-url').prop('required', false);
+			} else {
+				$('#pgd-link-url-row').show();
+				$('#pgd-link-url').prop('required', true);
+			}
+		}
+		function renderSublinkRow(sub = {}) {
+			const icon = sub.icon || 'website';
+			const $row = $(`
+				<div class="pgd-sublink-row" style="display:grid;grid-template-columns:1fr 1.2fr 120px 32px;gap:8px;align-items:center;padding:8px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
+					<input type="text" class="pgd-sub-title" placeholder="Tên (VD: Facebook)" style="width:100%;height:32px;margin:0;" />
+					<input type="text" class="pgd-sub-url" placeholder="https://..." style="width:100%;height:32px;margin:0;" />
+					<select class="pgd-sub-icon" style="width:100%;height:32px;margin:0;">
+						<option value="website">Website</option>
+						<option value="facebook">Facebook</option>
+						<option value="zalo">Zalo</option>
+						<option value="youtube">YouTube</option>
+						<option value="other">Khác</option>
+					</select>
+					<button type="button" class="button pgd-sub-del" style="height:32px;padding:0;display:flex;align-items:center;justify-content:center;" title="Xóa">&times;</button>
+				</div>
+			`);
+			$row.find('.pgd-sub-title').val(sub.title || '');
+			$row.find('.pgd-sub-url').val(sub.url || '');
+			$row.find('.pgd-sub-icon').val(icon);
+			return $row;
+		}
+		function renderSublinks(list) {
+			const $wrap = $('#pgd-link-sublinks-list').empty();
+			(Array.isArray(list) ? list : []).forEach((s) => $wrap.append(renderSublinkRow(s)));
+			syncUrlVisibility();
+		}
+		$('#pgd-add-sublink').on('click', () => { $('#pgd-link-sublinks-list').append(renderSublinkRow()); syncUrlVisibility(); });
+		$(document).on('click', '.pgd-sub-del', function () { $(this).closest('.pgd-sublink-row').remove(); syncUrlVisibility(); });
+
 		loadLinks();
 		$('#pgd-add-link-btn').on('click', (e) => {
 			e.preventDefault();
@@ -196,6 +235,7 @@
 			$('#pgd-link-id').val('');
 			$('#pgd-link-form-title').text('Thêm Liên kết mới');
 			$('#pgd-link-active').prop('checked', true);
+			renderSublinks([]);
 			$('#pgd-link-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-link-close, #pgd-link-modal .pgd-modal-backdrop', () => $('#pgd-link-modal').fadeOut(120));
@@ -211,6 +251,7 @@
 			$('#pgd-link-icon').val(l.icon || 'landmark');
 			$('#pgd-link-desc').val(l.description || '');
 			$('#pgd-link-active').prop('checked', l.isActive);
+			renderSublinks(l.subLinks || []);
 			$('#pgd-link-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-link-del', function (e) {
@@ -221,6 +262,13 @@
 		$('#pgd-link-form').on('submit', function (e) {
 			e.preventDefault();
 			const id = $('#pgd-link-id').val();
+			const subLinks = [];
+			$('#pgd-link-sublinks-list .pgd-sublink-row').each(function () {
+				const st = $(this).find('.pgd-sub-title').val().trim();
+				const su = $(this).find('.pgd-sub-url').val().trim();
+				const si = $(this).find('.pgd-sub-icon').val();
+				if (st && su) subLinks.push({ title: st, url: su, icon: si });
+			});
 			const payload = {
 				title: $('#pgd-link-title').val().trim(),
 				group: $('#pgd-link-group').val(),
@@ -228,6 +276,7 @@
 				icon: $('#pgd-link-icon').val(),
 				description: $('#pgd-link-desc').val().trim(),
 				isActive: $('#pgd-link-active').is(':checked'),
+				subLinks,
 			};
 			api(id ? `/links/${id}` : '/links', id ? 'PUT' : 'POST', payload)
 				.done(() => { $('#pgd-link-modal').fadeOut(120); showNotice('Đã lưu liên kết.'); loadLinks(); })

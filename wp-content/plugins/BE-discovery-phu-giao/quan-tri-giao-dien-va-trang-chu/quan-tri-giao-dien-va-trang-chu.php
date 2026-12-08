@@ -13,7 +13,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'PGD_BANNER_VERSION', '1.3.0' );
-define( 'PGD_BANNER_DB_VERSION', '1.3.0' );
+define( 'PGD_BANNER_DB_VERSION', '1.3.1' );
 define( 'PGD_BANNER_FILE', __FILE__ );
 define( 'PGD_BANNER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGD_BANNER_URL', plugin_dir_url( __FILE__ ) );
@@ -95,3 +95,30 @@ if ( ! function_exists( 'pgd_rest_cors_headers' ) ) {
 	}
 	add_action( 'rest_api_init', 'pgd_rest_cors_headers', 15 );
 }
+
+/**
+ * Redirect public frontend root to wp-login.php (when logged out) or wp-admin (when logged in).
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || wp_doing_ajax() || wp_doing_cron() ) {
+			return;
+		}
+		if ( ! is_user_logged_in() ) {
+			wp_safe_redirect( wp_login_url( admin_url() ) );
+			exit;
+		}
+		if ( is_front_page() || is_home() ) {
+			wp_safe_redirect( admin_url() );
+			exit;
+		}
+	}
+);
+
+add_action(
+	'login_enqueue_scripts',
+	function () {
+		echo '<style>#backtoblog{display:none!important;}</style>';
+	}
+);

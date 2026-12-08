@@ -73,8 +73,8 @@ class PGD_Admin {
 
 		add_submenu_page(
 			'pgd-banners',
-			__( 'Quản lý Thư viện', 'be-discovery-phu-giao' ),
-			__( 'Quản lý Thư viện', 'be-discovery-phu-giao' ),
+			__( 'Quản lý hình ảnh địa phương', 'be-discovery-phu-giao' ),
+			__( 'Quản lý hình ảnh địa phương', 'be-discovery-phu-giao' ),
 			'manage_options',
 			'pgd-library',
 			array( $this, 'render_library_page' )
@@ -514,7 +514,7 @@ class PGD_Admin {
 
 			<div id="pgd-link-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
 				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog">
+				<div class="pgd-modal-dialog" style="max-width:860px;width:calc(100% - 32px);">
 					<div class="pgd-modal-header">
 						<h2 id="pgd-link-form-title">Thêm / Sửa Liên kết</h2>
 						<button type="button" class="pgd-modal-close pgd-link-close" aria-label="Đóng">&times;</button>
@@ -537,7 +537,7 @@ class PGD_Admin {
 										</select>
 									</td>
 								</tr>
-								<tr>
+								<tr id="pgd-link-url-row">
 									<th scope="row"><label for="pgd-link-url">URL <span class="required">*</span></label></th>
 									<td><input type="text" id="pgd-link-url" class="regular-text" required placeholder="https://..." /></td>
 								</tr>
@@ -565,6 +565,13 @@ class PGD_Admin {
 									<td><input type="text" id="pgd-link-desc" class="large-text" /></td>
 								</tr>
 								<tr>
+									<th scope="row">Đường dẫn con (tùy chọn)</th>
+									<td>
+										<div id="pgd-link-sublinks-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+										<button type="button" id="pgd-add-sublink" class="button">+ Thêm đường dẫn con</button>
+									</td>
+								</tr>
+								<tr>
 									<th scope="row">Trạng thái</th>
 									<td><label><input type="checkbox" id="pgd-link-active" checked /> Kích hoạt</label></td>
 								</tr>
@@ -590,7 +597,7 @@ class PGD_Admin {
 		}
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline">Quản lý thư viện &amp; Hình ảnh địa phương</h1>
+			<h1 class="wp-heading-inline">Quản lý hình ảnh địa phương</h1>
 			<a href="#" id="pgd-lib-add-btn" class="page-title-action">Thêm tư liệu mới</a>
 			<hr class="wp-header-end">
 			<p class="description">Quản lý ảnh, video, tài liệu và tệp đính kèm về văn hóa, đời sống, cảnh quan xã Phú Giáo hiển thị tại mục <strong>Hình ảnh địa phương</strong> trên Cổng thông tin.</p>
@@ -634,12 +641,12 @@ class PGD_Admin {
 
 			<div id="pgd-lib-modal" class="pgd-modal" style="display:none;">
 				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog" style="max-width:720px;">
+				<div class="pgd-modal-dialog" style="max-width:780px;width:calc(100% - 32px);">
 					<div class="pgd-modal-header">
 						<h2 id="pgd-lib-modal-title">Thêm tư liệu thư viện</h2>
 						<button type="button" class="pgd-modal-close">&times;</button>
 					</div>
-					<form id="pgd-lib-form">
+					<form id="pgd-lib-form" style="padding:8px 24px 20px;max-height:calc(90vh - 64px);overflow-y:auto;">
 						<input type="hidden" id="pgd-lib-id" value="" />
 						<table class="form-table">
 							<tbody>
@@ -676,27 +683,27 @@ class PGD_Admin {
 								<tr>
 									<th scope="row"><label for="pgd-lib-file-url">URL Tệp chính (Ảnh / Video / PDF)</label></th>
 									<td>
-										<div style="display:flex;gap:6px;">
-											<input type="text" id="pgd-lib-file-url" class="large-text" placeholder="https://... hoặc chọn từ Media" />
-											<button type="button" class="button pgd-lib-pick" data-target="#pgd-lib-file-url">Chọn Media</button>
+										<div style="display:flex;gap:8px;align-items:center;">
+											<input type="text" id="pgd-lib-file-url" class="large-text" style="flex:1;min-width:0;" placeholder="https://... hoặc chọn từ Media" />
+											<button type="button" class="button pgd-lib-pick" style="min-width:110px;text-align:center;flex-shrink:0;" data-target="#pgd-lib-file-url">Chọn Media</button>
 										</div>
 									</td>
 								</tr>
 								<tr>
 									<th scope="row"><label for="pgd-lib-thumb-url">Ảnh đại diện (nếu là Video/Tài liệu)</label></th>
 									<td>
-										<div style="display:flex;gap:6px;">
-											<input type="text" id="pgd-lib-thumb-url" class="large-text" placeholder="Tự lấy từ ảnh nếu để trống" />
-											<button type="button" class="button pgd-lib-pick" data-target="#pgd-lib-thumb-url">Chọn Ảnh</button>
+										<div style="display:flex;gap:8px;align-items:center;">
+											<input type="text" id="pgd-lib-thumb-url" class="large-text" style="flex:1;min-width:0;" placeholder="Tự lấy từ ảnh nếu để trống" />
+											<button type="button" class="button pgd-lib-pick" style="min-width:110px;text-align:center;flex-shrink:0;" data-target="#pgd-lib-thumb-url">Chọn Ảnh</button>
 										</div>
 									</td>
 								</tr>
 								<tr>
 									<th scope="row"><label for="pgd-lib-attach-url">Tệp đính kèm bổ sung</label></th>
 									<td>
-										<div style="display:flex;gap:6px;">
-											<input type="text" id="pgd-lib-attach-url" class="large-text" placeholder="Tài liệu PDF/Word/ZIP đính kèm (nếu có)" />
-											<button type="button" class="button pgd-lib-pick" data-target="#pgd-lib-attach-url">Chọn Tệp</button>
+										<div style="display:flex;gap:8px;align-items:center;">
+											<input type="text" id="pgd-lib-attach-url" class="large-text" style="flex:1;min-width:0;" placeholder="Tài liệu PDF/Word/ZIP đính kèm (nếu có)" />
+											<button type="button" class="button pgd-lib-pick" style="min-width:110px;text-align:center;flex-shrink:0;" data-target="#pgd-lib-attach-url">Chọn Tệp</button>
 										</div>
 									</td>
 								</tr>
@@ -719,6 +726,13 @@ class PGD_Admin {
 								<tr>
 									<th scope="row"><label for="pgd-lib-order">Thứ tự hiển thị</label></th>
 									<td><input type="number" id="pgd-lib-order" value="0" style="width:90px;" /></td>
+								</tr>
+								<tr>
+									<th scope="row">Đường dẫn con (tùy chọn)</th>
+									<td>
+										<div id="pgd-link-sublinks-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+										<button type="button" id="pgd-add-sublink" class="button">+ Thêm đường dẫn con</button>
+									</td>
 								</tr>
 								<tr>
 									<th scope="row">Trạng thái</th>

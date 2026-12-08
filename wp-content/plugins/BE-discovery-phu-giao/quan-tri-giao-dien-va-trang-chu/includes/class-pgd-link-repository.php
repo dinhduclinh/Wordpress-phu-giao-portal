@@ -89,8 +89,31 @@ class PGD_Link_Repository {
 	private static function sanitize_payload( array $data ) {
 		$title = sanitize_text_field( $data['title'] ?? '' );
 		$url   = esc_url_raw( $data['url'] ?? '' );
-		if ( '' === $title || '' === $url ) {
-			return new WP_Error( 'pgd_invalid_link', __( 'Tên và URL liên kết không được để trống.', 'be-discovery-phu-giao' ), array( 'status' => 400 ) );
+		$raw_subs   = $data['subLinks'] ?? $data['sub_links'] ?? array();
+		$clean_subs = array();
+		if ( is_string( $raw_subs ) ) {
+			$decoded  = json_decode( $raw_subs, true );
+			$raw_subs = is_array( $decoded ) ? $decoded : array();
+		}
+		if ( is_array( $raw_subs ) ) {
+			foreach ( $raw_subs as $sub ) {
+				if ( ! is_array( $sub ) ) {
+					continue;
+				}
+				$st = sanitize_text_field( $sub['title'] ?? '' );
+				$su = esc_url_raw( $sub['url'] ?? '' );
+				$si = sanitize_key( $sub['icon'] ?? 'website' );
+				if ( '' !== $st && '' !== $su ) {
+					$clean_subs[] = array(
+						'title' => $st,
+						'url'   => $su,
+						'icon'  => $si ?: 'website',
+					);
+				}
+			}
+		}
+		if ( '' === $title || ( '' === $url && empty( $clean_subs ) ) ) {
+			return new WP_Error( 'pgd_invalid_link', __( 'Tên và URL liên kết (hoặc ít nhất 1 đường dẫn con) không được để trống.', 'be-discovery-phu-giao' ), array( 'status' => 400 ) );
 		}
 		$group = sanitize_key( $data['group'] ?? $data['groupKey'] ?? 'portal' );
 		if ( ! in_array( $group, self::ALLOWED_GROUPS, true ) ) {
@@ -104,10 +127,18 @@ class PGD_Link_Repository {
 			'description' => sanitize_text_field( $data['description'] ?? '' ),
 			'sort_order'  => absint( $data['sortOrder'] ?? 0 ),
 			'is_active'   => filter_var( $data['isActive'] ?? true, FILTER_VALIDATE_BOOLEAN ) ? 1 : 0,
+			'sub_links'   => ! empty( $clean_subs ) ? wp_json_encode( $clean_subs ) : '',
 		);
 	}
 
 	private static function format_row( array $row ) {
+		$subs = array();
+		if ( ! empty( $row['sub_links'] ) ) {
+			$decoded = json_decode( (string) $row['sub_links'], true );
+			if ( is_array( $decoded ) ) {
+				$subs = $decoded;
+			}
+		}
 		return array(
 			'id'          => (int) $row['id'],
 			'group'       => $row['group_key'],
@@ -117,6 +148,7 @@ class PGD_Link_Repository {
 			'description' => $row['description'],
 			'sortOrder'   => (int) $row['sort_order'],
 			'isActive'    => (bool) $row['is_active'],
+			'subLinks'    => $subs,
 		);
 	}
 

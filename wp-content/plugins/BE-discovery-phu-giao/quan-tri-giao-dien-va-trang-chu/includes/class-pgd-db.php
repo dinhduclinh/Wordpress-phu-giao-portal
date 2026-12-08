@@ -80,6 +80,7 @@ class PGD_DB {
 			description varchar(500) NOT NULL DEFAULT '',
 			sort_order int(11) NOT NULL DEFAULT 0,
 			is_active tinyint(1) NOT NULL DEFAULT 1,
+			sub_links text DEFAULT NULL,
 			PRIMARY KEY  (id),
 			KEY idx_group_order (group_key, is_active, sort_order)
 		) {$charset_collate};";
