@@ -70,6 +70,15 @@ class PGD_Admin {
 			'pgd-links',
 			array( $this, 'render_links_page' )
 		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Quản lý Thư viện', 'be-discovery-phu-giao' ),
+			__( 'Quản lý Thư viện', 'be-discovery-phu-giao' ),
+			'manage_options',
+			'pgd-library',
+			array( $this, 'render_library_page' )
+		);
 	}
 
 	public function enqueue_assets( $hook ) {
@@ -78,9 +87,10 @@ class PGD_Admin {
 		$is_overview      = false !== strpos( $hook, 'pgd-overview' );
 		$is_home_sections = false !== strpos( $hook, 'pgd-home-sections' );
 		$is_links         = false !== strpos( $hook, 'pgd-links' );
+		$is_library       = false !== strpos( $hook, 'pgd-library' );
 		$is_ui_module     = $is_overview || $is_home_sections || $is_links;
 
-		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module ) {
+		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module && ! $is_library ) {
 			return;
 		}
 
@@ -152,6 +162,26 @@ class PGD_Admin {
 				array(
 					'restBase' => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
 					'nonce'    => wp_create_nonce( 'wp_rest' ),
+				)
+			);
+		}
+
+		if ( $is_library ) {
+			wp_enqueue_media();
+			$js_ver = @filemtime( PGD_BANNER_DIR . 'assets/js/admin-library.js' ) ?: PGD_BANNER_VERSION;
+			wp_enqueue_script(
+				'pgd-admin-library',
+				PGD_BANNER_URL . 'assets/js/admin-library.js',
+				array( 'jquery' ),
+				$js_ver,
+				true
+			);
+			wp_localize_script(
+				'pgd-admin-library',
+				'pgdLibraryConfig',
+				array(
+					'restUrl' => esc_url_raw( rest_url( PGD_REST_NAMESPACE . '/library' ) ),
+					'nonce'   => wp_create_nonce( 'wp_rest' ),
 				)
 			);
 		}
@@ -543,6 +573,162 @@ class PGD_Admin {
 						<div class="pgd-modal-footer">
 							<button type="button" class="button pgd-link-close">Hủy</button>
 							<button type="submit" class="button button-primary">Lưu Liên kết</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * UC II.1.7: Quản lý Thư viện (Ảnh, video, tài liệu, tệp đính kèm) -> FE UC I.1.8 Hình ảnh địa phương.
+	 */
+	public function render_library_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline">Quản lý thư viện &amp; Hình ảnh địa phương</h1>
+			<a href="#" id="pgd-lib-add-btn" class="page-title-action">Thêm tư liệu mới</a>
+			<hr class="wp-header-end">
+			<p class="description">Quản lý ảnh, video, tài liệu và tệp đính kèm về văn hóa, đời sống, cảnh quan xã Phú Giáo hiển thị tại mục <strong>Hình ảnh địa phương</strong> trên Cổng thông tin.</p>
+
+			<ul class="subsubsub" id="pgd-lib-type-tabs">
+				<li><a href="#" class="current" data-type="all">Tất cả <span class="count">(0)</span></a> |</li>
+				<li><a href="#" data-type="image">Hình ảnh <span class="count">(0)</span></a> |</li>
+				<li><a href="#" data-type="video">Video <span class="count">(0)</span></a> |</li>
+				<li><a href="#" data-type="document">Tài liệu / Tệp đính kèm <span class="count">(0)</span></a></li>
+			</ul>
+
+			<div class="tablenav top" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;">
+				<select id="pgd-lib-filter-cat">
+					<option value="all">Tất cả chủ đề</option>
+					<option value="landscape">Cảnh quan &amp; Thiên nhiên</option>
+					<option value="culture">Văn hóa &amp; Lễ hội</option>
+					<option value="life">Đời sống nhân dân</option>
+					<option value="heritage">Di tích &amp; Lịch sử</option>
+					<option value="document">Tài liệu &amp; Ấn phẩm</option>
+				</select>
+				<input type="search" id="pgd-lib-search" placeholder="Tìm tiêu đề, địa điểm, địa bàn..." style="min-width:240px;" />
+				<button type="button" id="pgd-lib-btn-filter" class="button">Lọc</button>
+			</div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list">
+				<thead>
+					<tr>
+						<th style="width:90px;">Xem trước</th>
+						<th>Tiêu đề &amp; Mô tả</th>
+						<th style="width:120px;">Loại</th>
+						<th style="width:160px;">Chủ đề</th>
+						<th style="width:150px;">Địa bàn / Địa điểm</th>
+						<th style="width:100px;">Ngày</th>
+						<th style="width:90px;">Hiển thị</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-lib-tbody">
+					<tr><td colspan="7">Đang tải dữ liệu thư viện...</td></tr>
+				</tbody>
+			</table>
+
+			<div id="pgd-lib-modal" class="pgd-modal" style="display:none;">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog" style="max-width:720px;">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-lib-modal-title">Thêm tư liệu thư viện</h2>
+						<button type="button" class="pgd-modal-close">&times;</button>
+					</div>
+					<form id="pgd-lib-form">
+						<input type="hidden" id="pgd-lib-id" value="" />
+						<table class="form-table">
+							<tbody>
+								<tr>
+									<th scope="row"><label for="pgd-lib-type">Loại tư liệu</label></th>
+									<td>
+										<select id="pgd-lib-type">
+											<option value="image">Hình ảnh</option>
+											<option value="video">Video</option>
+											<option value="document">Tài liệu / Tệp đính kèm</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-category">Chủ đề</label></th>
+									<td>
+										<select id="pgd-lib-category">
+											<option value="landscape">Cảnh quan &amp; Thiên nhiên</option>
+											<option value="culture">Văn hóa &amp; Lễ hội</option>
+											<option value="life">Đời sống nhân dân</option>
+											<option value="heritage">Di tích &amp; Lịch sử</option>
+											<option value="document">Tài liệu &amp; Ấn phẩm</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-title">Tiêu đề *</label></th>
+									<td><input type="text" id="pgd-lib-title" class="large-text" required /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-desc">Mô tả nội dung</label></th>
+									<td><textarea id="pgd-lib-desc" class="large-text" rows="3"></textarea></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-file-url">URL Tệp chính (Ảnh / Video / PDF)</label></th>
+									<td>
+										<div style="display:flex;gap:6px;">
+											<input type="text" id="pgd-lib-file-url" class="large-text" placeholder="https://... hoặc chọn từ Media" />
+											<button type="button" class="button pgd-lib-pick" data-target="#pgd-lib-file-url">Chọn Media</button>
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-thumb-url">Ảnh đại diện (nếu là Video/Tài liệu)</label></th>
+									<td>
+										<div style="display:flex;gap:6px;">
+											<input type="text" id="pgd-lib-thumb-url" class="large-text" placeholder="Tự lấy từ ảnh nếu để trống" />
+											<button type="button" class="button pgd-lib-pick" data-target="#pgd-lib-thumb-url">Chọn Ảnh</button>
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-attach-url">Tệp đính kèm bổ sung</label></th>
+									<td>
+										<div style="display:flex;gap:6px;">
+											<input type="text" id="pgd-lib-attach-url" class="large-text" placeholder="Tài liệu PDF/Word/ZIP đính kèm (nếu có)" />
+											<button type="button" class="button pgd-lib-pick" data-target="#pgd-lib-attach-url">Chọn Tệp</button>
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-location">Địa điểm</label></th>
+									<td><input type="text" id="pgd-lib-location" class="regular-text" placeholder="VD: Quảng trường Phước Thành" /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-area">Địa bàn (Ấp/Thôn)</label></th>
+									<td><input type="text" id="pgd-lib-area" class="regular-text" placeholder="VD: Ấp 1, Ấp Tam Lập..." /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-author">Tác giả / Nguồn</label></th>
+									<td><input type="text" id="pgd-lib-author" class="regular-text" value="UBND Xã Phú Giáo" /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-date">Ngày ghi nhận</label></th>
+									<td><input type="date" id="pgd-lib-date" /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-lib-order">Thứ tự hiển thị</label></th>
+									<td><input type="number" id="pgd-lib-order" value="0" style="width:90px;" /></td>
+								</tr>
+								<tr>
+									<th scope="row">Trạng thái</th>
+									<td><label><input type="checkbox" id="pgd-lib-active" checked /> Công khai trên Cổng thông tin</label></td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-modal-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu tư liệu</button>
 						</div>
 					</form>
 				</div>

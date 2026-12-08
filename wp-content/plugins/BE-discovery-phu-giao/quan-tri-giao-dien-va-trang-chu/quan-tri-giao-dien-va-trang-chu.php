@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_BANNER_VERSION', '1.2.0' );
-define( 'PGD_BANNER_DB_VERSION', '1.2.0' );
+define( 'PGD_BANNER_VERSION', '1.3.0' );
+define( 'PGD_BANNER_DB_VERSION', '1.3.0' );
 define( 'PGD_BANNER_FILE', __FILE__ );
 define( 'PGD_BANNER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGD_BANNER_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +30,8 @@ require_once PGD_BANNER_DIR . 'includes/class-pgd-slogan-rest.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-overview-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-home-sections-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-link-repository.php';
+require_once PGD_BANNER_DIR . 'includes/class-pgd-library-repository.php';
+require_once PGD_BANNER_DIR . 'includes/class-pgd-library-rest.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-ui-rest.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-admin.php';
 
@@ -40,6 +42,7 @@ function pgd_activate_plugin() {
 	PGD_DB::install();
 	PGD_Banner_Repository::seed_defaults_if_empty();
 	PGD_Link_Repository::seed_defaults_if_empty();
+	PGD_Library_Repository::seed_defaults_if_empty();
 }
 register_activation_hook( __FILE__, 'pgd_activate_plugin' );
 
@@ -49,12 +52,16 @@ register_activation_hook( __FILE__, 'pgd_activate_plugin' );
 function pgd_init_plugin() {
 	PGD_DB::maybe_upgrade();
 	PGD_Link_Repository::seed_defaults_if_empty();
+	PGD_Library_Repository::seed_defaults_if_empty();
 
 	$banner_rest = new PGD_Banner_REST();
 	add_action( 'rest_api_init', array( $banner_rest, 'register_routes' ) );
 
 	$slogan_rest = new PGD_Slogan_REST();
 	add_action( 'rest_api_init', array( $slogan_rest, 'register_routes' ) );
+
+	$library_rest = new PGD_Library_REST();
+	add_action( 'rest_api_init', array( $library_rest, 'register_routes' ) );
 
 	$ui_rest = new PGD_UI_REST();
 	add_action( 'rest_api_init', array( $ui_rest, 'register_routes' ) );

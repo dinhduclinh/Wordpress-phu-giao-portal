@@ -24,6 +24,14 @@ class PGD_DB {
 	}
 
 	/**
+	 * Return full table name for media library.
+	 */
+	public static function library_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_media_library';
+	}
+
+	/**
 	 * Create or update database tables using dbDelta.
 	 */
 	public static function install() {
@@ -76,8 +84,31 @@ class PGD_DB {
 			KEY idx_group_order (group_key, is_active, sort_order)
 		) {$charset_collate};";
 
+		$library_table = self::library_table();
+		$sql_library   = "CREATE TABLE {$library_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			media_type varchar(20) NOT NULL DEFAULT 'image',
+			category varchar(40) NOT NULL DEFAULT 'landscape',
+			title varchar(255) NOT NULL,
+			description text NULL,
+			file_url varchar(1000) NOT NULL DEFAULT '',
+			thumbnail_url varchar(1000) NOT NULL DEFAULT '',
+			attachment_url varchar(1000) NOT NULL DEFAULT '',
+			location_name varchar(255) NOT NULL DEFAULT '',
+			area_name varchar(120) NOT NULL DEFAULT '',
+			author_name varchar(120) NOT NULL DEFAULT '',
+			captured_date varchar(30) NOT NULL DEFAULT '',
+			sort_order int(11) NOT NULL DEFAULT 0,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY idx_lib_type_cat (media_type, category, is_active, sort_order)
+		) {$charset_collate};";
+
 		dbDelta( $sql_banners );
 		dbDelta( $sql_links );
+		dbDelta( $sql_library );
 		update_option( 'pgd_banner_db_version', PGD_BANNER_DB_VERSION );
 	}
 
