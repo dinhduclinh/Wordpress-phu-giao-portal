@@ -59,11 +59,11 @@ class PGD_Library_REST {
 	}
 
 	public function check_admin() {
-		return current_user_can( 'manage_options' );
+		return current_user_can( 'pgd_cap_ui_manage' ) || current_user_can( 'manage_options' );
 	}
 
 	public function list_items( WP_REST_Request $req ) {
-		$include_inactive = ! empty( $req->get_param( 'include_inactive' ) ) && current_user_can( 'manage_options' );
+		$include_inactive = ! empty( $req->get_param( 'include_inactive' ) ) && ( current_user_can( 'pgd_cap_ui_manage' ) || current_user_can( 'manage_options' ) );
 		$items            = PGD_Library_Repository::get_all(
 			array(
 				'include_inactive' => $include_inactive,

@@ -19,7 +19,7 @@ class PGD_Admin {
 		add_menu_page(
 			__( 'Quản trị giao diện và trang chủ', 'be-discovery-phu-giao' ),
 			__( 'Quản trị giao diện và trang chủ', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-banners',
 			array( $this, 'render_banners_page' ),
 			'dashicons-admin-appearance',
@@ -30,7 +30,7 @@ class PGD_Admin {
 			'pgd-banners',
 			__( 'Quản lý Banner', 'be-discovery-phu-giao' ),
 			__( 'Quản lý Banner', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-banners',
 			array( $this, 'render_banners_page' )
 		);
@@ -39,7 +39,7 @@ class PGD_Admin {
 			'pgd-banners',
 			__( 'Quản lý Slogan', 'be-discovery-phu-giao' ),
 			__( 'Quản lý Slogan', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-slogan',
 			array( $this, 'render_slogan_page' )
 		);
@@ -48,7 +48,7 @@ class PGD_Admin {
 			'pgd-banners',
 			__( 'Thông tin tổng quan', 'be-discovery-phu-giao' ),
 			__( 'Thông tin tổng quan', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-overview',
 			array( $this, 'render_overview_page' )
 		);
@@ -57,7 +57,7 @@ class PGD_Admin {
 			'pgd-banners',
 			__( 'Khối nội dung trang chủ', 'be-discovery-phu-giao' ),
 			__( 'Khối nội dung trang chủ', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-home-sections',
 			array( $this, 'render_home_sections_page' )
 		);
@@ -66,7 +66,7 @@ class PGD_Admin {
 			'pgd-banners',
 			__( 'Quản lý Liên kết', 'be-discovery-phu-giao' ),
 			__( 'Quản lý Liên kết', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-links',
 			array( $this, 'render_links_page' )
 		);
@@ -75,7 +75,7 @@ class PGD_Admin {
 			'pgd-banners',
 			__( 'Quản lý hình ảnh địa phương', 'be-discovery-phu-giao' ),
 			__( 'Quản lý hình ảnh địa phương', 'be-discovery-phu-giao' ),
-			'manage_options',
+			'pgd_cap_ui_manage',
 			'pgd-library',
 			array( $this, 'render_library_page' )
 		);
@@ -191,7 +191,7 @@ class PGD_Admin {
 	 * UC 1: Quản lý Banner (Native WP List Table UI).
 	 */
 	public function render_banners_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
 		}
 		?>
@@ -343,7 +343,7 @@ class PGD_Admin {
 	 * UC 2: Quản lý Slogan (Native WP Form Table UI).
 	 */
 	public function render_slogan_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
 		}
 		?>
@@ -394,7 +394,7 @@ class PGD_Admin {
 	 * UC 3: Thông tin tổng quan (Native WP Form Table UI).
 	 */
 	public function render_overview_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
 		}
 		?>
@@ -449,7 +449,7 @@ class PGD_Admin {
 	 * UC 4: Khối nội dung trang chủ (Native WP List Table UI).
 	 */
 	public function render_home_sections_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
 		}
 		?>
@@ -487,7 +487,7 @@ class PGD_Admin {
 	 * UC 6: Quản lý Liên kết (Native WP List Table UI).
 	 */
 	public function render_links_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
 		}
 		?>
@@ -592,7 +592,7 @@ class PGD_Admin {
 	 * UC II.1.7: Quản lý Thư viện (Ảnh, video, tài liệu, tệp đính kèm) -> FE UC I.1.8 Hình ảnh địa phương.
 	 */
 	public function render_library_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
 		}
 		?>
