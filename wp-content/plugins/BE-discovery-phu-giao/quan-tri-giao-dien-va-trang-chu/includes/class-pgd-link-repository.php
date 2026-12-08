@@ -38,8 +38,23 @@ class PGD_Link_Repository {
 		return $row ? self::format_row( $row ) : null;
 	}
 
+	private static function ensure_sub_links_column() {
+		global $wpdb;
+		$table = PGD_DB::links_table();
+		$has   = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT column_name FROM information_schema.columns WHERE table_name = %s AND column_name = 'sub_links'",
+				$table
+			)
+		);
+		if ( ! $has ) {
+			$wpdb->query( "ALTER TABLE {$table} ADD COLUMN sub_links text DEFAULT NULL" );
+		}
+	}
+
 	public static function create( array $data ) {
 		global $wpdb;
+		self::ensure_sub_links_column();
 		$table = PGD_DB::links_table();
 		$clean = self::sanitize_payload( $data );
 		if ( is_wp_error( $clean ) ) {
@@ -54,6 +69,7 @@ class PGD_Link_Repository {
 
 	public static function update( $id, array $data ) {
 		global $wpdb;
+		self::ensure_sub_links_column();
 		$table = PGD_DB::links_table();
 		$id    = absint( $id );
 		if ( ! self::get_by_id( $id ) ) {
