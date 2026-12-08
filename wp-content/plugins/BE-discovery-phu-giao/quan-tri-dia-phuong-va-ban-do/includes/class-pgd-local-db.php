@@ -50,7 +50,7 @@ class PGD_Local_DB {
 			approval_status varchar(20) NOT NULL DEFAULT 'approved',
 			review_note varchar(500) NOT NULL DEFAULT '',
 			sort_order int(11) NOT NULL DEFAULT 0,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_approval_order (approval_status, sort_order)
@@ -81,7 +81,7 @@ class PGD_Local_DB {
 			approval_status varchar(20) NOT NULL DEFAULT 'approved',
 			review_note varchar(500) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_cat_approval (category, approval_status),
@@ -108,7 +108,7 @@ class PGD_Local_DB {
 			bio text NULL,
 			duties_json longtext NULL,
 			is_active tinyint(1) NOT NULL DEFAULT 1,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_group_order (leader_group, sort_order)

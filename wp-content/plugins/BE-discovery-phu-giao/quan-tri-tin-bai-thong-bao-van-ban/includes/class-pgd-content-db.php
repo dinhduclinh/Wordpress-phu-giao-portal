@@ -57,7 +57,7 @@ class PGD_Content_DB {
 			unpublish_at varchar(30) NOT NULL DEFAULT '',
 			version_number int(11) NOT NULL DEFAULT 1,
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_type_status (content_type, workflow_status),

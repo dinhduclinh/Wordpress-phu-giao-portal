@@ -171,7 +171,7 @@ class PGD_Industry_Repo {
 			$wpdb->query( "TRUNCATE TABLE {$piv_table}" );
 			foreach ( $businesses as $b ) {
 				$bid   = (int) $b['id'];
-				$lower = mb_strtolower( (string) $b['name'], 'UTF-8' );
+				$lower = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $b['name'], 'UTF-8' ) : strtolower( (string) $b['name'] );
 
 				if ( preg_match( '/unifarm|nông nghiệp|cao su|yến sào|vật tư cao su/u', $lower ) ) {
 					$ind_id = 1; // Nông nghiệp

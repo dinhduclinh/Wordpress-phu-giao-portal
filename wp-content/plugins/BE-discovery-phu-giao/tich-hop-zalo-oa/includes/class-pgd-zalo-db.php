@@ -43,7 +43,7 @@ class PGD_Zalo_DB {
 			eligibility_rule varchar(40) NOT NULL DEFAULT 'all_followers',
 			status varchar(20) NOT NULL DEFAULT 'active',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY (id),
 			UNIQUE KEY uniq_group_code (code)
 		) {$charset};";
@@ -62,7 +62,7 @@ class PGD_Zalo_DB {
 			last_interaction_at varchar(30) NOT NULL DEFAULT '',
 			last_synced_at varchar(30) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY (id),
 			KEY idx_zalo_uid (zalo_user_id),
 			KEY idx_phone (phone),
@@ -84,7 +84,7 @@ class PGD_Zalo_DB {
 			variables_json longtext NULL,
 			status varchar(20) NOT NULL DEFAULT 'active',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY (id),
 			UNIQUE KEY uniq_tpl_code (code),
 			KEY idx_cat_status (category, status)

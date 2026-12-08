@@ -56,7 +56,7 @@ class PGD_DB {
 			end_at datetime NULL DEFAULT NULL,
 			is_active tinyint(1) NOT NULL DEFAULT 1,
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			KEY idx_position_active_order (position, is_active, sort_order),
 			KEY idx_schedule (start_at, end_at)

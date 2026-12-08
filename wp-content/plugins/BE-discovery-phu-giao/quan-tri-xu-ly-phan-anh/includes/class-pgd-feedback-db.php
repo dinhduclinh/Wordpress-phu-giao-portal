@@ -43,7 +43,7 @@ class PGD_Feedback_DB {
 			satisfaction_rating tinyint(3) unsigned NOT NULL DEFAULT 0,
 			satisfaction_note varchar(500) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY uniq_ticket (ticket_code),
 			KEY idx_mod_proc (moderation_status, process_status),

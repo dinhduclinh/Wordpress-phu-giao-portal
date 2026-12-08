@@ -68,7 +68,7 @@ class PGD_Biz_DB {
 			description text NULL,
 			status varchar(30) NOT NULL DEFAULT 'active',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_industry_status (industry_id, status)
@@ -92,7 +92,7 @@ class PGD_Biz_DB {
 			description text NULL,
 			milestones_json longtext NULL,
 			images_json longtext NULL,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			UNIQUE KEY idx_slug (slug),
 			KEY idx_status (status)

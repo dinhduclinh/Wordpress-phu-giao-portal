@@ -54,7 +54,7 @@ class PGD_Crawl_DB {
 			last_error text NULL,
 			consecutive_failures int(11) NOT NULL DEFAULT 0,
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			PRIMARY KEY  (id),
 			KEY idx_active_next (is_active, next_run_at)
 		) {$charset_collate};";
