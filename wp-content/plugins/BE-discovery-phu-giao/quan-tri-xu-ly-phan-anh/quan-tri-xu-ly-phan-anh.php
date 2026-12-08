@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_FEEDBACK_VERSION', '1.2.0' );
-define( 'PGD_FEEDBACK_DB_VERSION', '1.1.0' );
+define( 'PGD_FEEDBACK_VERSION', '1.3.0' );
+define( 'PGD_FEEDBACK_DB_VERSION', '1.2.0' );
 define( 'PGD_FEEDBACK_FILE', __FILE__ );
 define( 'PGD_FEEDBACK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGD_FEEDBACK_URL', plugin_dir_url( __FILE__ ) );

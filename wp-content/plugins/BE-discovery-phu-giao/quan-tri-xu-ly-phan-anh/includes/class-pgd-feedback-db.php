@@ -30,6 +30,7 @@ class PGD_Feedback_DB {
 			area varchar(120) NOT NULL DEFAULT '',
 			address_detail varchar(300) NOT NULL DEFAULT '',
 			priority varchar(20) NOT NULL DEFAULT 'normal',
+			handler_type varchar(30) NOT NULL DEFAULT 'chinh_quyen',
 			moderation_status varchar(20) NOT NULL DEFAULT 'pending',
 			moderation_note varchar(500) NOT NULL DEFAULT '',
 			assigned_department varchar(160) NOT NULL DEFAULT '',

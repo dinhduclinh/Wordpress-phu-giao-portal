@@ -83,6 +83,18 @@ class PGD_Feedback_REST {
 				'permission_callback' => array( $this, 'can_manage' ),
 			)
 		);
+
+		register_rest_route(
+			PGD_REST_NAMESPACE,
+			'/feedback-hamlet-leaders',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => function () {
+					return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::get_hamlet_leaders_list() ) );
+				},
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public function can_manage() {
@@ -97,6 +109,7 @@ class PGD_Feedback_REST {
 				'field'             => $req->get_param( 'field' ),
 				'area'              => $req->get_param( 'area' ),
 				'priority'          => $req->get_param( 'priority' ),
+				'handler_type'      => $req->get_param( 'handler_type' ),
 				'moderation_status' => $req->get_param( 'moderation_status' ),
 				'process_status'    => $req->get_param( 'process_status' ),
 				'search'            => $req->get_param( 'search' ),

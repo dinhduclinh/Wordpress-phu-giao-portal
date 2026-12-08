@@ -37,9 +37,10 @@ class PGD_Feedback_Admin {
 			'pgd-feedback-admin',
 			'pgdFeedbackConfig',
 			array(
-				'restBase' => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
-				'nonce'    => wp_create_nonce( 'wp_rest' ),
-				'listUrl'  => esc_url_raw( admin_url( 'admin.php?page=pgd-feedbacks' ) ),
+				'restBase'      => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
+				'nonce'         => wp_create_nonce( 'wp_rest' ),
+				'listUrl'       => esc_url_raw( admin_url( 'admin.php?page=pgd-feedbacks' ) ),
+				'hamletLeaders' => PGD_Feedback_Repo::get_hamlet_leaders_list(),
 			)
 		);
 	}
@@ -82,6 +83,12 @@ class PGD_Feedback_Admin {
 				<select id="pgd-fb-f-priority">
 					<option value="all">Tất cả mức ưu tiên</option>
 					<?php foreach ( PGD_Feedback_Repo::PRIORITY_LABELS as $k => $v ) : ?>
+						<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<select id="pgd-fb-f-handler">
+					<option value="all">Tất cả đối tượng xử lý</option>
+					<?php foreach ( PGD_Feedback_Repo::HANDLER_TYPES as $k => $v ) : ?>
 						<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
 					<?php endforeach; ?>
 				</select>
@@ -157,6 +164,15 @@ class PGD_Feedback_Admin {
 			<div class="pgd-fb-section pgd-fb-moderation-card" id="pgd-fb-mod-box">
 				<h4><span class="dashicons dashicons-shield"></span> Kiểm duyệt &amp; Tiếp nhận phản ánh</h4>
 				<p class="description" style="margin:0 0 10px;">Xem xét nội dung công dân gửi, sau đó chọn <strong>Tiếp nhận</strong> để chuyển sang bước phân công xử lý, hoặc <strong>Từ chối</strong> / <strong>Đánh dấu Spam</strong> nếu không hợp lệ.</p>
+				<label for="pgd-fb-mod-handler" style="display:block;margin-bottom:4px;font-weight:600;">Đối tượng tiếp nhận xử lý</label>
+				<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+					<select id="pgd-fb-mod-handler" style="width:auto;min-width:220px;">
+						<option value="truong_ap">Trưởng ấp</option>
+						<option value="chinh_quyen">Chính quyền (UBND Xã)</option>
+					</select>
+					<button type="button" id="pgd-fb-btn-switch-handler" class="button">Lưu đổi đối tượng</button>
+					<span id="pgd-fb-mod-handler-hint" class="description"></span>
+				</div>
 				<label for="pgd-fb-mod-note">Ghi chú kiểm duyệt / Lý do từ chối hoặc spam</label>
 				<input type="text" id="pgd-fb-mod-note" placeholder="Nhập ghi chú xác minh hoặc lý do từ chối / đánh dấu spam (nếu có)..." />
 				<div class="pgd-fb-mod-actions" id="pgd-fb-mod-actions">
@@ -192,6 +208,13 @@ class PGD_Feedback_Admin {
 					<h4><span class="dashicons dashicons-groups"></span> Phân công đơn vị &amp; cán bộ xử lý</h4>
 					<div class="pgd-fb-grid" style="margin-top:8px;">
 						<div>
+							<label for="pgd-fb-handler">Đối tượng xử lý <span style="color:#d63638;">*</span></label>
+							<select id="pgd-fb-handler" style="width:100%;">
+								<option value="truong_ap">Trưởng ấp</option>
+								<option value="chinh_quyen">Chính quyền (UBND Xã)</option>
+							</select>
+						</div>
+						<div>
 							<label for="pgd-fb-dept">Bộ phận phụ trách <span style="color:#d63638;">*</span></label>
 							<input type="text" id="pgd-fb-dept" required placeholder="VD: Tổ Đô thị, Công an Xã, Địa chính..." />
 						</div>
@@ -210,6 +233,10 @@ class PGD_Feedback_Admin {
 				<div class="pgd-fb-section" style="margin-bottom:14px;">
 					<h4><span class="dashicons dashicons-businessperson"></span> Thông tin phân công xử lý</h4>
 					<div id="pgd-fb-assign-summary" class="description" style="font-size:13px;color:#1e293b;">Đang tải...</div>
+					<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+						<span class="description">Nếu đơn vị hiện tại không xử lý được, có thể chuyển đối tượng:</span>
+						<button type="button" id="pgd-fb-btn-transfer-handler" class="button">Chuyển đối tượng xử lý</button>
+					</div>
 				</div>
 				<div class="pgd-fb-section" style="margin-top:14px;">
 					<h4><span class="dashicons dashicons-format-chat"></span> Trả lời phản ánh &amp; Tài liệu minh chứng</h4>

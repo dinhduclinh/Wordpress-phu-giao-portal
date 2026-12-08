@@ -248,10 +248,26 @@
 .pgd-fb-section input[type="date"],
 .pgd-fb-section textarea {
 	width: 100%;
+	max-width: none;
 	box-sizing: border-box;
 	border-radius: 6px;
-	border-color: #cbd5e1;
-	padding: 6px 10px;
+	border: 1px solid #cbd5e1;
+	font-size: 13px;
+	line-height: 1.4;
+	margin: 0;
+}
+.pgd-fb-section select,
+.pgd-fb-section input[type="text"],
+.pgd-fb-section input[type="date"] {
+	height: 38px;
+	min-height: 38px;
+	padding: 0 10px;
+}
+.pgd-fb-section select {
+	padding-right: 28px;
+}
+.pgd-fb-section textarea {
+	padding: 8px 10px;
 }
 
 .pgd-fb-mod-actions {

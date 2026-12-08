@@ -39,6 +39,40 @@ class PGD_Feedback_Repo {
 		'closed'     => 'Đã đóng',
 	);
 
+	const HANDLER_TYPES = array(
+		'truong_ap'   => 'Trưởng ấp',
+		'chinh_quyen' => 'Chính quyền',
+	);
+
+	const HAMLET_LEADERS = array(
+		'ap 1'         => array( 'area' => 'Ấp 1', 'name' => 'Hoàng Ngọc Sơn', 'phone' => '0916845559' ),
+		'ap 2'         => array( 'area' => 'Ấp 2', 'name' => 'Đào Nguyên Hùng', 'phone' => '0382775953' ),
+		'ap 3'         => array( 'area' => 'Ấp 3', 'name' => 'Trần Minh Nguyên', 'phone' => '0348889633' ),
+		'ap 4'         => array( 'area' => 'Ấp 4', 'name' => 'Tôn Nguyễn Trung Nghĩa', 'phone' => '0973876234' ),
+		'ap 5'         => array( 'area' => 'Ấp 5', 'name' => 'Thân Đức Tuấn', 'phone' => '0982847351' ),
+		'ap 6'         => array( 'area' => 'Ấp 6', 'name' => 'Võ Văn Thao', 'phone' => '0963323673' ),
+		'ap 8'         => array( 'area' => 'Ấp 8', 'name' => 'Phạm Văn Tú', 'phone' => '0364383659' ),
+		'ap 9'         => array( 'area' => 'Ấp 9', 'name' => 'Phạm Văn Chất', 'phone' => '0918149172' ),
+		'ap bau tru'   => array( 'area' => 'Ấp Bàu Trứ', 'name' => 'Dương Quang Văn', 'phone' => '0387272263' ),
+		'ap binh an'   => array( 'area' => 'Ấp Bình An', 'name' => 'Nguyễn Hoài Thanh', 'phone' => '0986754677' ),
+		'ap binh thang'=> array( 'area' => 'Ấp Bình Thắng', 'name' => 'Nguyễn Thị Ngọc Yến', 'phone' => '0943430284' ),
+		'ap binh tien' => array( 'area' => 'Ấp Bình Tiến', 'name' => 'Vũ Trung Khánh', 'phone' => '0389947862' ),
+		'ap cay cam'   => array( 'area' => 'Ấp Cây Cam', 'name' => 'Đặng Văn Giáp', 'phone' => '0975685073' ),
+		'ap dong sen'  => array( 'area' => 'Ấp Đồng Sen', 'name' => 'Nguyễn Tiến Lập', 'phone' => '0392812767' ),
+		'ap nuoc vang' => array( 'area' => 'Ấp Nước Vàng', 'name' => 'Trần Thanh Tài', 'phone' => '0392486639' ),
+		'ap tam lap'   => array( 'area' => 'Ấp Tam Lập', 'name' => 'La Văn Quang', 'phone' => '0336186548' ),
+		'ap tan thinh' => array( 'area' => 'Ấp Tân Thịnh', 'name' => 'Phạm Văn Kiên', 'phone' => '0352968596' ),
+	);
+
+	public static function get_hamlet_leader( $area ) {
+		$key = trim( preg_replace( '/\s+/', ' ', mb_strtolower( remove_accents( (string) $area ), 'UTF-8' ) ) );
+		return self::HAMLET_LEADERS[ $key ] ?? null;
+	}
+
+	public static function get_hamlet_leaders_list() {
+		return array_values( self::HAMLET_LEADERS );
+	}
+
 	public static function normalize_process_status( $status ) {
 		$s = sanitize_key( (string) $status );
 		if ( 'new' === $s || '' === $s ) {
@@ -92,6 +126,10 @@ class PGD_Feedback_Repo {
 		if ( ! empty( $args['priority'] ) && 'all' !== $args['priority'] ) {
 			$where[] = 'priority = %s';
 			$vals[]  = sanitize_key( $args['priority'] );
+		}
+		if ( ! empty( $args['handler_type'] ) && 'all' !== $args['handler_type'] ) {
+			$where[] = 'handler_type = %s';
+			$vals[]  = sanitize_key( $args['handler_type'] );
 		}
 		if ( ! empty( $args['moderation_status'] ) && 'all' !== $args['moderation_status'] ) {
 			$where[] = 'moderation_status = %s';
@@ -193,6 +231,22 @@ class PGD_Feedback_Repo {
 		if ( ! isset( self::PRIORITY_LABELS[ $priority ] ) ) {
 			$priority = 'normal';
 		}
+		$handler_type = sanitize_key( $data['handlerType'] ?? 'chinh_quyen' );
+		if ( ! isset( self::HANDLER_TYPES[ $handler_type ] ) ) {
+			$handler_type = 'chinh_quyen';
+		}
+		$assigned_dept  = 'UBND Xã Phú Giáo';
+		$assigned_staff = '';
+		if ( 'truong_ap' === $handler_type ) {
+			$leader = self::get_hamlet_leader( $area );
+			if ( $leader ) {
+				$assigned_dept  = 'Ban điều hành ' . $leader['area'];
+				$assigned_staff = $leader['name'] . ' (Trưởng ' . $leader['area'] . ' - ' . $leader['phone'] . ')';
+			} else {
+				$assigned_dept  = 'Trưởng ấp (' . $area . ')';
+				$assigned_staff = 'Trưởng ' . $area;
+			}
+		}
 		$channel = sanitize_key( $data['sourceChannel'] ?? 'web' );
 		if ( ! in_array( $channel, array( 'web', 'mobile', 'direct' ), true ) ) {
 			$channel = 'web';
@@ -205,20 +259,23 @@ class PGD_Feedback_Repo {
 		$ok    = $wpdb->insert(
 			$table,
 			array(
-				'ticket_code'       => $ticket_code,
-				'source_channel'    => $channel,
-				'sender_name'       => $sender_name,
-				'sender_phone'      => $sender_phone,
-				'sender_email'      => $sender_email,
-				'title'             => $title,
-				'content'           => $content,
-				'attachments_json'  => wp_json_encode( $attachments ),
-				'field'             => $field,
-				'area'              => $area,
-				'address_detail'    => mb_substr( $addr_detail, 0, 300, 'UTF-8' ),
-				'priority'          => $priority,
-				'moderation_status' => 'pending',
-				'process_status'    => 'submitted',
+				'ticket_code'         => $ticket_code,
+				'source_channel'      => $channel,
+				'sender_name'         => $sender_name,
+				'sender_phone'        => $sender_phone,
+				'sender_email'        => $sender_email,
+				'title'               => $title,
+				'content'             => $content,
+				'attachments_json'    => wp_json_encode( $attachments ),
+				'field'               => $field,
+				'area'                => $area,
+				'address_detail'      => mb_substr( $addr_detail, 0, 300, 'UTF-8' ),
+				'priority'            => $priority,
+				'handler_type'        => $handler_type,
+				'assigned_department' => $assigned_dept,
+				'assigned_staff'      => $assigned_staff,
+				'moderation_status'   => 'pending',
+				'process_status'      => 'submitted',
 			)
 		);
 		if ( false === $ok ) {
@@ -256,6 +313,23 @@ class PGD_Feedback_Repo {
 		}
 
 		$fields = array();
+		if ( isset( $data['handlerType'] ) ) {
+			$ht = sanitize_key( $data['handlerType'] );
+			if ( isset( self::HANDLER_TYPES[ $ht ] ) ) {
+				$fields['handler_type'] = $ht;
+				// Tự động cập nhật đơn vị/cán bộ nếu không truyền tay riêng
+				if ( ! isset( $data['assignedDepartment'] ) && ! isset( $data['assignedStaff'] ) ) {
+					if ( 'truong_ap' === $ht ) {
+						$leader = self::get_hamlet_leader( $existing['area'] );
+						$fields['assigned_department'] = $leader ? ( 'Ban điều hành ' . $leader['area'] ) : ( 'Trưởng ấp (' . $existing['area'] . ')' );
+						$fields['assigned_staff']      = $leader ? ( $leader['name'] . ' (Trưởng ' . $leader['area'] . ' - ' . $leader['phone'] . ')' ) : ( 'Trưởng ' . $existing['area'] );
+					} else {
+						$fields['assigned_department'] = 'UBND Xã Phú Giáo';
+						$fields['assigned_staff']      = '';
+					}
+				}
+			}
+		}
 		if ( isset( $data['moderationStatus'] ) && isset( self::MODERATION_LABELS[ sanitize_key( $data['moderationStatus'] ) ] ) ) {
 			$fields['moderation_status'] = sanitize_key( $data['moderationStatus'] );
 		}
@@ -524,6 +598,8 @@ class PGD_Feedback_Repo {
 			'addressDetail'      => (string) ( $row['address_detail'] ?? '' ),
 			'priority'           => (string) $row['priority'],
 			'priorityLabel'      => self::PRIORITY_LABELS[ $row['priority'] ] ?? 'Bình thường',
+			'handlerType'        => (string) ( $row['handler_type'] ?? 'chinh_quyen' ),
+			'handlerTypeLabel'   => self::HANDLER_TYPES[ $row['handler_type'] ?? 'chinh_quyen' ] ?? 'Chính quyền',
 			'moderationStatus'   => $mod,
 			'moderationLabel'    => self::MODERATION_LABELS[ $mod ] ?? $mod,
 			'moderationNote'     => (string) ( $row['moderation_note'] ?? '' ),

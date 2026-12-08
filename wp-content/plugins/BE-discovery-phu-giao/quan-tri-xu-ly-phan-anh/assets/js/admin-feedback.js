@@ -1,8 +1,14 @@
 (function ($) {
 	'use strict';
 
-	const { restBase, nonce, listUrl } = window.pgdFeedbackConfig || {};
+	const { restBase, nonce, listUrl, hamletLeaders = [] } = window.pgdFeedbackConfig || {};
 	if (!restBase) return;
+
+	function findHamletLeader(area) {
+		const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+		const target = norm(area);
+		return hamletLeaders.find((h) => norm(h.area) === target) || null;
+	}
 
 	let toastTimer = null;
 	function showNotice(msg, type = 'success') {
@@ -152,6 +158,7 @@
 				</td>
 				<td>
 					<div>${esc(item.fieldLabel)}</div>
+					<div class="description">Đối tượng: <strong>${esc(item.handlerTypeLabel || 'Chính quyền')}</strong></div>
 					<div class="description">Địa bàn: ${esc(item.area || 'Chưa rõ')}</div>
 					${item.addressDetail ? `<div class="description">${esc(item.addressDetail)}</div>` : ''}
 					<span class="pgd-fb-badge ${prioCls}">${esc(item.priorityLabel)}</span>
@@ -197,6 +204,7 @@
 			field: $('#pgd-fb-f-field').val() || 'all',
 			area: $('#pgd-fb-f-area').val() || 'all',
 			priority: $('#pgd-fb-f-priority').val() || 'all',
+			handler_type: $('#pgd-fb-f-handler').val() || 'all',
 			moderation_status: $('#pgd-fb-f-mod').val() || 'all',
 			process_status: $('#pgd-fb-f-proc').val() || 'all',
 			search: $('#pgd-fb-f-search').val() || '',
@@ -209,7 +217,7 @@
 
 	if ($('#pgd-fb-tbody').length) {
 		loadFeedbacks();
-		$('#pgd-fb-f-field, #pgd-fb-f-area, #pgd-fb-f-priority, #pgd-fb-f-mod, #pgd-fb-f-proc').on('change', () => { pageState.page = 1; loadFeedbacks(); });
+		$('#pgd-fb-f-field, #pgd-fb-f-area, #pgd-fb-f-priority, #pgd-fb-f-handler, #pgd-fb-f-mod, #pgd-fb-f-proc').on('change', () => { pageState.page = 1; loadFeedbacks(); });
 		$('#pgd-fb-f-search').on('input search', () => { pageState.page = 1; loadFeedbacks(); });
 		$(document).on('click', '.pgd-fb-pg', function () {
 			if ($(this).prop('disabled')) return;
@@ -317,9 +325,11 @@
 				['Kênh tiếp nhận', (item.sourceChannel || 'web').toUpperCase()],
 				['Thời gian gửi', item.createdAt || '-'],
 				['Lĩnh vực', item.fieldLabel || '-'],
+				['Đối tượng xử lý', item.handlerTypeLabel || 'Chính quyền'],
 				['Địa bàn', item.area || 'Chưa rõ'],
 				['Địa chỉ chi tiết', item.addressDetail || '-'],
 				['Mức độ ưu tiên', item.priorityLabel || 'Bình thường'],
+				['Đối tượng xử lý', item.handlerTypeLabel || 'Chính quyền'],
 			];
 			$('#pgd-fb-detail-meta-grid').html(metaCells.map(([k, v]) => `
 				<div class="pgd-fb-meta-item">
@@ -342,7 +352,54 @@
 				`).join(''));
 			}
 
+			let currentItem = item;
 			$('#pgd-fb-mod-note').val(item.moderationNote || '');
+			$('#pgd-fb-mod-handler').val(item.handlerType || 'chinh_quyen');
+			$('#pgd-fb-handler').val(item.handlerType || 'chinh_quyen');
+
+			function updateHandlerHint(ht) {
+				if (ht === 'truong_ap') {
+					const ld = findHamletLeader(item.area);
+					$('#pgd-fb-mod-handler-hint').text(ld ? `Sẽ gửi cho: ${ld.name} (Trưởng ${ld.area} - ${ld.phone})` : `Sẽ gửi cho Trưởng ${item.area || 'ấp'}`);
+				} else {
+					$('#pgd-fb-mod-handler-hint').text('Sẽ chuyển về UBND Xã Phú Giáo xử lý');
+				}
+			}
+			updateHandlerHint(item.handlerType || 'chinh_quyen');
+			$('#pgd-fb-mod-handler').off('change').on('change', function () {
+				updateHandlerHint($(this).val());
+			});
+			$('#pgd-fb-btn-switch-handler').off('click').on('click', function () {
+				const nextHt = $('#pgd-fb-mod-handler').val();
+				api(`/feedbacks/${feedbackId}`, 'PUT', { handlerType: nextHt }).done((r) => {
+					currentItem = r.data || currentItem;
+					showNotice(`Đã chuyển đối tượng xử lý sang: ${currentItem.handlerTypeLabel}.`);
+				}).fail((x) => showNotice(x.responseJSON?.message || 'Không thể đổi đối tượng.', 'error'));
+			});
+
+			$('#pgd-fb-handler').off('change').on('change', function () {
+				const ht = $(this).val();
+				if (ht === 'truong_ap') {
+					const ld = findHamletLeader(item.area);
+					$('#pgd-fb-dept').val(ld ? `Ban điều hành ${ld.area}` : `Trưởng ấp (${item.area || ''})`);
+					$('#pgd-fb-staff').val(ld ? `${ld.name} (Trưởng ${ld.area} - ${ld.phone})` : `Trưởng ${item.area || ''}`);
+				} else {
+					$('#pgd-fb-dept').val('UBND Xã Phú Giáo');
+					$('#pgd-fb-staff').val('');
+				}
+			});
+
+			if ($('#pgd-fb-btn-transfer-handler').length) {
+				const nextLabel = (item.handlerType === 'truong_ap') ? 'Chuyển sang Chính quyền (UBND Xã)' : 'Chuyển về Trưởng ấp';
+				const nextVal = (item.handlerType === 'truong_ap') ? 'chinh_quyen' : 'truong_ap';
+				$('#pgd-fb-btn-transfer-handler').text(nextLabel).off('click').on('click', function () {
+					if (!confirm(`Xác nhận ${nextLabel.toLowerCase()}?`)) return;
+					api(`/feedbacks/${feedbackId}`, 'PUT', { handlerType: nextVal }).done(() => {
+						showNotice(`Đã ${nextLabel.toLowerCase()}.`);
+						window.location.reload();
+					}).fail((x) => showNotice(x.responseJSON?.message || 'Không thể chuyển đối tượng.', 'error'));
+				});
+			}
 			evidenceDraft = Array.isArray(item.evidenceFiles) ? item.evidenceFiles.slice() : [];
 			if (detailMode === 'view') {
 				const isModerated = item.moderationStatus !== 'pending' || item.processStatus === 'closed';
@@ -464,6 +521,7 @@
 					return;
 				}
 				payload = {
+					handlerType: $('#pgd-fb-handler').val() || 'chinh_quyen',
 					assignedDepartment: dept,
 					assignedStaff: staff,
 					dueDate: $('#pgd-fb-due').val(),
