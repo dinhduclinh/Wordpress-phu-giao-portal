@@ -125,7 +125,18 @@ class PGD_Sys_Admin {
 							<p><label for="usr-email">Email *</label><input type="email" id="usr-email" class="widefat" placeholder="canbo@phugiao.gov.vn" /></p>
 							<p><label for="usr-phone">Số điện thoại</label><input type="text" id="usr-phone" class="widefat" placeholder="Nhập số điện thoại..." /></p>
 							<p><label for="usr-dept">Bộ phận / Phòng ban</label><input type="text" id="usr-dept" class="widefat" placeholder="vd: Văn phòng UBND ..." /></p>
-							<p><label for="usr-pos">Chức vụ</label><input type="text" id="usr-pos" class="widefat" placeholder="Chuyên viên" /></p>
+							<p>
+								<label for="usr-hamlet-area">Ấp phụ trách (bắt buộc với Trưởng ấp)</label>
+								<select id="usr-hamlet-area" class="widefat">
+									<option value="">Chọn ấp phụ trách</option>
+									<?php foreach ( PGD_Feedback_Repo::get_area_options() as $area_option ) : ?>
+										<?php if ( 'Khu vực khác' !== $area_option ) : ?>
+											<option value="<?php echo esc_attr( $area_option ); ?>"><?php echo esc_html( $area_option ); ?></option>
+										<?php endif; ?>
+									<?php endforeach; ?>
+								</select>
+							</p>
+                            <p><label for="usr-pos">Chức vụ</label><input type="text" id="usr-pos" class="widefat" placeholder="Chuyên viên" /></p>
 							<p>
 								<label for="usr-role">Vai trò chức năng</label>
 								<select id="usr-role" class="widefat">
@@ -177,7 +188,7 @@ class PGD_Sys_Admin {
 	}
 
 	public function render_roles_page() {
-		$this->shell_start( 'pgd-sys-roles-root', 'Phân quyền chức năng', 'Cấu hình quyền thao tác chi tiết cho 5 vai trò: Quản trị, Biên tập, Kiểm duyệt, Xử lý, Lãnh đạo.' );
+		$this->shell_start( 'pgd-sys-roles-root', 'Phân quyền chức năng', 'Cấu hình quyền thao tác chi tiết cho 7 vai trò, gồm Cán bộ tiếp nhận, Trưởng ấp và Chính quyền.' );
 		?>
 		<table class="wp-list-table widefat fixed striped table-view-list" id="pgd-sys-roles-table" style="margin-top:14px;">
 			<thead><tr id="pgd-sys-roles-head"><th>Chức năng hệ thống</th></tr></thead>
@@ -189,7 +200,7 @@ class PGD_Sys_Admin {
 	}
 
 	public function render_scope_page() {
-		$this->shell_start( 'pgd-sys-scope-root', 'Phân quyền dữ liệu', 'Giới hạn phạm vi dữ liệu theo lĩnh vực, chuyên mục và địa bàn mà từng cán bộ được xem và xử lý.' );
+		$this->shell_start( 'pgd-sys-scope-root', 'Phân quyền dữ liệu', 'Giới hạn phạm vi dữ liệu theo lĩnh vực phản ánh và chuyên mục mà từng cán bộ được xem và xử lý.' );
 		?>
 		<div class="pgd-sys-grid-2">
 			<div class="pgd-sys-card">
@@ -215,8 +226,6 @@ class PGD_Sys_Admin {
 						<?php endforeach; ?>
 					</div>
 
-					<h3>Địa bàn phụ trách</h3>
-					<input type="text" id="scope-areas-input" class="widefat" placeholder="Nhập các ấp cách nhau dấu phẩy, ví dụ: Ấp 1, Ấp 2, Ấp Tân Thịnh" />
 				</div>
 				<p style="margin-top:14px;"><button type="button" id="scope-save-btn" class="button button-primary">Lưu phân quyền dữ liệu</button></p>
 			</div>

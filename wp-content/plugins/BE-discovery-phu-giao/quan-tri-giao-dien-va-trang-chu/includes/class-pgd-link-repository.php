@@ -39,17 +39,19 @@ class PGD_Link_Repository {
 	}
 
 	private static function ensure_sub_links_column() {
+		if ( get_option( 'pgd_links_sub_links_col' ) ) {
+			return;
+		}
 		global $wpdb;
 		$table = PGD_DB::links_table();
-		$has   = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT column_name FROM information_schema.columns WHERE table_name = %s AND column_name = 'sub_links'",
-				$table
-			)
-		);
-		if ( ! $has ) {
+		$prev  = $wpdb->suppress_errors( true );
+		try {
 			$wpdb->query( "ALTER TABLE {$table} ADD COLUMN sub_links text DEFAULT NULL" );
+		} catch ( \Throwable $e ) {
+			// Column may already exist.
 		}
+		$wpdb->suppress_errors( $prev );
+		update_option( 'pgd_links_sub_links_col', 1 );
 	}
 
 	public static function create( array $data ) {

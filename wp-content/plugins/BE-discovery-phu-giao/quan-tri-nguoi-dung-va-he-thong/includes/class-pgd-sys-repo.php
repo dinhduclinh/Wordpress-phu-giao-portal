@@ -21,6 +21,7 @@ class PGD_Sys_Repo {
 				'pgd_cap_content_approve' => true,
 				'pgd_cap_feedback_view'   => true,
 				'pgd_cap_feedback_handle' => true,
+				'pgd_cap_feedback_assign' => true,
 				'pgd_cap_map_manage'      => true,
 				'pgd_cap_biz_manage'      => true,
 				'pgd_cap_ui_manage'       => true,
@@ -72,8 +73,8 @@ class PGD_Sys_Repo {
 			),
 		),
 		'pgd_handler'   => array(
-			'label' => 'Xử lý',
-			'desc'  => 'Tiếp nhận, xử lý, trả lời phản ánh kiến nghị và gửi thông báo kết quả Zalo OA.',
+			'label' => 'Cán bộ tiếp nhận',
+			'desc'  => 'Tiếp nhận phản ánh và chuyển đến Trưởng ấp hoặc Chính quyền.',
 			'caps'  => array(
 				'read'                    => true,
 				'upload_files'            => true,
@@ -82,7 +83,8 @@ class PGD_Sys_Repo {
 				'pgd_cap_content_edit'    => false,
 				'pgd_cap_content_approve' => false,
 				'pgd_cap_feedback_view'   => true,
-				'pgd_cap_feedback_handle' => true,
+				'pgd_cap_feedback_handle' => false,
+				'pgd_cap_feedback_assign' => true,
 				'pgd_cap_map_manage'      => true,
 				'pgd_cap_biz_manage'      => false,
 				'pgd_cap_ui_manage'       => false,
@@ -102,7 +104,8 @@ class PGD_Sys_Repo {
 				'pgd_cap_content_edit'    => false,
 				'pgd_cap_content_approve' => true,
 				'pgd_cap_feedback_view'   => true,
-				'pgd_cap_feedback_handle' => true,
+				'pgd_cap_feedback_handle' => false,
+				'pgd_cap_feedback_assign' => false,
 				'pgd_cap_map_manage'      => true,
 				'pgd_cap_biz_manage'      => true,
 				'pgd_cap_ui_manage'       => false,
@@ -111,12 +114,23 @@ class PGD_Sys_Repo {
 				'pgd_cap_system_manage'   => false,
 			),
 		),
+		'pgd_hamlet_leader' => array(
+			'label' => 'Trưởng ấp',
+			'desc'  => 'Xem và xử lý phản ánh được chuyển đến đúng ấp được phân công.',
+			'caps'  => array( 'read' => true, 'upload_files' => true, 'pgd_cap_feedback_view' => true, 'pgd_cap_feedback_handle' => true, 'pgd_cap_feedback_assign' => false ),
+		),
+		'pgd_government' => array(
+			'label' => 'Chính quyền',
+			'desc'  => 'Theo dõi tất cả phản ánh trên toàn xã; không tiếp nhận, phân công hoặc xử lý đơn.',
+			'caps'  => array( 'read' => true, 'pgd_cap_feedback_view' => true, 'pgd_cap_feedback_handle' => false, 'pgd_cap_feedback_assign' => false, 'pgd_cap_stats_view' => true ),
+		),
 	);
 
 	const CAPABILITY_LABELS = array(
 		'pgd_cap_content_edit'    => 'Soạn tin bài / Văn bản',
 		'pgd_cap_content_approve' => 'Duyệt & Xuất bản nội dung',
 		'pgd_cap_feedback_view'   => 'Xem phản ánh kiến nghị',
+		'pgd_cap_feedback_assign' => 'Tiếp nhận & Phân công phản ánh',
 		'pgd_cap_feedback_handle' => 'Xử lý & Trả lời phản ánh',
 		'pgd_cap_map_manage'      => 'Quản lý Địa phương & Bản đồ',
 		'pgd_cap_biz_manage'      => 'Quản lý Doanh nghiệp & Dự án',
@@ -145,6 +159,7 @@ class PGD_Sys_Repo {
 	public static function ensure_roles_registered() {
 		$admin_role = get_role( 'administrator' );
 		if ( $admin_role ) {
+			$admin_role->add_cap( 'pgd_cap_feedback_assign' );
 			foreach ( self::CAPABILITY_LABELS as $cap => $label ) {
 				if ( ! $admin_role->has_cap( $cap ) ) {
 					$admin_role->add_cap( $cap );
@@ -153,8 +168,11 @@ class PGD_Sys_Repo {
 		}
 
 		foreach ( self::ROLE_DEFINITIONS as $slug => $def ) {
-			if ( ! get_role( $slug ) ) {
-				add_role( $slug, $def['label'], $def['caps'] );
+			$role = get_role( $slug );
+			if ( ! $role ) { $role = add_role( $slug, $def['label'], $def['caps'] ); }
+			if ( $role ) {
+				foreach ( array_keys( self::CAPABILITY_LABELS ) as $cap ) { $role->remove_cap( $cap ); }
+				foreach ( $def['caps'] as $cap => $granted ) { if ( $granted ) { $role->add_cap( $cap ); } }
 			}
 		}
 	}
@@ -226,6 +244,7 @@ class PGD_Sys_Repo {
 			'email'      => $u->user_email,
 			'phone'      => (string) get_user_meta( $u->ID, 'pgd_phone', true ),
 			'department' => (string) get_user_meta( $u->ID, 'pgd_department', true ),
+			'hamletArea' => (string) get_user_meta( $u->ID, 'pgd_hamlet_area', true ),
 			'position'   => (string) get_user_meta( $u->ID, 'pgd_position', true ),
 			'role'       => $role,
 			'roleLabel'  => $role_label,
@@ -250,6 +269,19 @@ class PGD_Sys_Repo {
 		}
 		if ( ! get_role( $role ) ) {
 			$role = 'pgd_editor';
+		}
+		$hamlet_area = sanitize_text_field( (string) ( $data['hamletArea'] ?? '' ) );
+		if ( 'pgd_hamlet_leader' === $role && '' === $hamlet_area ) {
+			return new WP_Error( 'pgd_sys_hamlet_required', 'Vui lòng gán Trưởng ấp vào một ấp cụ thể.', array( 'status' => 400 ) );
+		}
+		if ( 'pgd_hamlet_leader' === $role && class_exists( 'PGD_Feedback_Repo' ) ) {
+			$canonical_area = '';
+			foreach ( PGD_Feedback_Repo::get_area_options() as $area_option ) {
+				if ( 'khu vuc khac' === remove_accents( mb_strtolower( trim( $area_option ), 'UTF-8' ) ) ) { continue; }
+				if ( remove_accents( mb_strtolower( trim( $area_option ), 'UTF-8' ) ) === remove_accents( mb_strtolower( trim( $hamlet_area ), 'UTF-8' ) ) ) { $canonical_area = $area_option; break; }
+			}
+			if ( '' === $canonical_area ) { return new WP_Error( 'pgd_sys_hamlet_invalid', 'Ấp được gán không có trong danh mục địa bàn.', array( 'status' => 400 ) ); }
+			$hamlet_area = $canonical_area;
 		}
 
 		if ( '' !== $password ) {
@@ -310,6 +342,7 @@ class PGD_Sys_Repo {
 
 		update_user_meta( $id, 'pgd_phone', sanitize_text_field( (string) ( $data['phone'] ?? '' ) ) );
 		update_user_meta( $id, 'pgd_department', sanitize_text_field( (string) ( $data['department'] ?? '' ) ) );
+		update_user_meta( $id, 'pgd_hamlet_area', $hamlet_area );
 		update_user_meta( $id, 'pgd_position', sanitize_text_field( (string) ( $data['position'] ?? '' ) ) );
 		$status = 'locked' === sanitize_key( (string) ( $data['status'] ?? 'active' ) ) ? 'locked' : 'active';
 		if ( $id === get_current_user_id() ) {
@@ -422,6 +455,9 @@ class PGD_Sys_Repo {
 		if ( ! $role_obj ) {
 			return new WP_Error( 'pgd_sys_not_found', 'Không tìm thấy vai trò.', array( 'status' => 404 ) );
 		}
+		if ( 'pgd_handler' === $role_slug ) { $caps['pgd_cap_feedback_handle'] = false; $caps['pgd_cap_feedback_assign'] = true; }
+		if ( in_array( $role_slug, array( 'pgd_leader', 'pgd_government' ), true ) ) { $caps['pgd_cap_feedback_handle'] = false; $caps['pgd_cap_feedback_assign'] = false; }
+		if ( 'pgd_hamlet_leader' === $role_slug ) { $caps['pgd_cap_feedback_handle'] = true; $caps['pgd_cap_feedback_assign'] = false; }
 
 		foreach ( self::CAPABILITY_LABELS as $cap => $label ) {
 			if ( ! empty( $caps[ $cap ] ) ) {
@@ -454,7 +490,6 @@ class PGD_Sys_Repo {
 			'allAccess'  => ! isset( $raw['allAccess'] ) ? true : (bool) $raw['allAccess'],
 			'fields'     => array_values( array_map( 'sanitize_key', (array) ( $raw['fields'] ?? array() ) ) ),
 			'categories' => array_values( array_map( 'sanitize_key', (array) ( $raw['categories'] ?? array() ) ) ),
-			'areas'      => array_values( array_map( 'sanitize_text_field', (array) ( $raw['areas'] ?? array() ) ) ),
 		);
 	}
 
@@ -469,7 +504,6 @@ class PGD_Sys_Repo {
 			'allAccess'  => ! empty( $scope['allAccess'] ),
 			'fields'     => array_values( array_intersect( array_keys( self::DATA_SCOPE_FIELDS ), array_map( 'sanitize_key', (array) ( $scope['fields'] ?? array() ) ) ) ),
 			'categories' => array_values( array_intersect( array_keys( self::DATA_SCOPE_CATEGORIES ), array_map( 'sanitize_key', (array) ( $scope['categories'] ?? array() ) ) ) ),
-			'areas'      => array_values( array_filter( array_map( 'sanitize_text_field', (array) ( $scope['areas'] ?? array() ) ) ) ),
 		);
 		update_user_meta( $user_id, 'pgd_data_scope', $clean );
 		self::log_action( 'update', 'data_scope', $user_id, $user->display_name, 'Cập nhật phạm vi dữ liệu: ' . ( $clean['allAccess'] ? 'Toàn bộ' : 'Giới hạn theo lĩnh vực/chuyên mục/ấp' ) );

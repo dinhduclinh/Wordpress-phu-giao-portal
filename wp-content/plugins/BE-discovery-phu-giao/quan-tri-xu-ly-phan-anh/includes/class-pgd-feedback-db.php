@@ -29,8 +29,11 @@ class PGD_Feedback_DB {
 			field varchar(60) NOT NULL DEFAULT 'infrastructure',
 			area varchar(120) NOT NULL DEFAULT '',
 			address_detail varchar(300) NOT NULL DEFAULT '',
+			latitude decimal(10,7) NULL,
+			longitude decimal(10,7) NULL,
 			priority varchar(20) NOT NULL DEFAULT 'normal',
 			handler_type varchar(30) NOT NULL DEFAULT 'chinh_quyen',
+			requested_handler_type varchar(30) NOT NULL DEFAULT 'chinh_quyen',
 			moderation_status varchar(20) NOT NULL DEFAULT 'pending',
 			moderation_note varchar(500) NOT NULL DEFAULT '',
 			assigned_department varchar(160) NOT NULL DEFAULT '',
@@ -44,8 +47,11 @@ class PGD_Feedback_DB {
 			satisfaction_note varchar(500) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			consent_at datetime NULL,
+			idempotency_key varchar(64) NOT NULL DEFAULT '',
 			PRIMARY KEY  (id),
 			UNIQUE KEY uniq_ticket (ticket_code),
+			KEY idx_idempotency (idempotency_key),
 			KEY idx_mod_proc (moderation_status, process_status),
 			KEY idx_field_area (field, area)
 		) {$charset_collate};";

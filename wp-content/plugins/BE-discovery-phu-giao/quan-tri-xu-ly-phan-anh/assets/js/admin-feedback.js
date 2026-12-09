@@ -1,11 +1,11 @@
 (function ($) {
 	'use strict';
 
-	const { restBase, nonce, listUrl, hamletLeaders = [] } = window.pgdFeedbackConfig || {};
+	const { restBase, nonce, listUrl, replyUrl, hamletLeaders = [] } = window.pgdFeedbackConfig || {};
 	if (!restBase) return;
 
 	function findHamletLeader(area) {
-		const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+		const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd').replace(/\s+/g, ' ').trim();
 		const target = norm(area);
 		return hamletLeaders.find((h) => norm(h.area) === target) || null;
 	}
@@ -97,6 +97,8 @@
 	const pageState = { page: 1, perPage: 10 };
 	const listMode = $('#pgd-fb-list-root').data('mode') || 'all';
 	const listPageUrl = $('#pgd-fb-list-root').data('page-url') || listUrl;
+	const canAssign = !!(window.pgdFeedbackConfig && window.pgdFeedbackConfig.canAssign);
+	const canHandle = !!(window.pgdFeedbackConfig && window.pgdFeedbackConfig.canHandle);
 
 	const ICONS = {
 		eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -133,12 +135,15 @@
 			} else if (item.processStatus === 'closed') {
 				rowActionHtml = `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
 			} else if (item.moderationStatus === 'pending') {
-				rowActionHtml = `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
+				rowActionHtml = canAssign ? `<span class="view"><a href="${esc(titleUrl)}">Tiếp nhận</a></span>` : `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
+			} else if (canHandle && item.processStatus === 'processing') {
+				const replyPageUrl = `${replyUrl || listUrl}&feedback_id=${item.id}`;
+				rowActionHtml = `<span class="edit"><a href="${esc(replyPageUrl)}">Trả lời</a></span>`;
 			} else if (item.processStatus === 'resolved' || item.moderationStatus === 'rejected' || item.moderationStatus === 'spam') {
-				rowActionHtml = `<span class="trash"><a href="#" class="pgd-fb-close-btn" data-id="${item.id}">Đóng</a></span>`;
+				rowActionHtml = canHandle ? `<span class="trash"><a href="#" class="pgd-fb-close-btn" data-id="${item.id}">Đóng</a></span>` : `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
 			} else if (item.moderationStatus === 'verified') {
 				titleUrl = `${listPageUrl}&feedback_id=${item.id}&action=assign`;
-				rowActionHtml = `<span class="edit"><a href="${esc(titleUrl)}">Phân công</a></span>`;
+				rowActionHtml = canAssign ? `<span class="edit"><a href="${esc(titleUrl)}">Phân công</a></span>` : `<span class="view"><a href="${esc(listPageUrl)}&feedback_id=${item.id}&action=view">Xem</a></span>`;
 			} else {
 				rowActionHtml = `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
 			}
@@ -212,7 +217,10 @@
 		api('/feedbacks?' + params.toString()).done((res) => {
 			fbCache = res.data || [];
 			renderTable();
-		});
+        }).fail((xhr) => {
+            $("#pgd-fb-tbody").html('<tr><td colspan="6">Unable to load feedback data. Reload the page and try again.</td></tr>');
+            $("#pgd-fb-pag").hide();
+        });
 	}
 
 	if ($('#pgd-fb-tbody').length) {
@@ -237,6 +245,8 @@
 	if ($('#pgd-fb-detail-page').length) {
 		const feedbackId = Number($('#pgd-fb-detail-page').data('id'));
 		const detailMode = $('#pgd-fb-detail-page').data('mode') || 'all';
+		const canAssign = !!(window.pgdFeedbackConfig && window.pgdFeedbackConfig.canAssign);
+		const canHandle = !!(window.pgdFeedbackConfig && window.pgdFeedbackConfig.canHandle);
 		let evidenceDraft = [];
 		let citizenFiles = [];
 		let lbList = [];
@@ -329,7 +339,7 @@
 				['Địa bàn', item.area || 'Chưa rõ'],
 				['Địa chỉ chi tiết', item.addressDetail || '-'],
 				['Mức độ ưu tiên', item.priorityLabel || 'Bình thường'],
-				['Đối tượng xử lý', item.handlerTypeLabel || 'Chính quyền'],
+				['Người dân đề nghị', item.requestedHandlerTypeLabel || 'Chính quyền'],
 			];
 			$('#pgd-fb-detail-meta-grid').html(metaCells.map(([k, v]) => `
 				<div class="pgd-fb-meta-item">
@@ -340,7 +350,6 @@
 
 			$('#pgd-fb-detail-title').text(item.title);
 			$('#pgd-fb-detail-content').text(item.content || '');
-
 			citizenFiles = Array.isArray(item.attachments) ? item.attachments : [];
 			if (citizenFiles.length) {
 				$('#pgd-fb-detail-att-wrap').show();
@@ -353,19 +362,19 @@
 			}
 
 			let currentItem = item;
-			$('#pgd-fb-mod-note').val(item.moderationNote || '');
-			$('#pgd-fb-mod-handler').val(item.handlerType || 'chinh_quyen');
-			$('#pgd-fb-handler').val(item.handlerType || 'chinh_quyen');
+			const assignedHandler = ['truong_ap', 'chinh_quyen'].includes(item.handlerType) ? item.handlerType : (item.requestedHandlerType || 'chinh_quyen');
+			$('#pgd-fb-mod-handler').val(assignedHandler);
+			$('#pgd-fb-handler').val(assignedHandler);
 
 			function updateHandlerHint(ht) {
 				if (ht === 'truong_ap') {
 					const ld = findHamletLeader(item.area);
-					$('#pgd-fb-mod-handler-hint').text(ld ? `Sẽ gửi cho: ${ld.name} (Trưởng ${ld.area} - ${ld.phone})` : `Sẽ gửi cho Trưởng ${item.area || 'ấp'}`);
+					$('#pgd-fb-mod-handler-hint').text(ld ? `Sẽ chuyển cho: ${ld.name} (Trưởng ${ld.area}${ld.phone ? ` - ${ld.phone}` : ''})` : `Ấp ${item.area || 'này'} chưa có tài khoản Trưởng ấp được gán. Hãy tạo hoặc gán đúng ấp cho tài khoản trước khi chuyển đơn.`);
 				} else {
 					$('#pgd-fb-mod-handler-hint').text('Sẽ chuyển về UBND Xã Phú Giáo xử lý');
 				}
 			}
-			updateHandlerHint(item.handlerType || 'chinh_quyen');
+			updateHandlerHint(assignedHandler);
 			$('#pgd-fb-mod-handler').off('change').on('change', function () {
 				updateHandlerHint($(this).val());
 			});
@@ -381,8 +390,8 @@
 				const ht = $(this).val();
 				if (ht === 'truong_ap') {
 					const ld = findHamletLeader(item.area);
-					$('#pgd-fb-dept').val(ld ? `Ban điều hành ${ld.area}` : `Trưởng ấp (${item.area || ''})`);
-					$('#pgd-fb-staff').val(ld ? `${ld.name} (Trưởng ${ld.area} - ${ld.phone})` : `Trưởng ${item.area || ''}`);
+					$('#pgd-fb-dept').val(ld ? `Ban điều hành ${ld.area}` : '');
+					$('#pgd-fb-staff').val(ld ? `${ld.name} (Trưởng ${ld.area}${ld.phone ? ` - ${ld.phone}` : ''})` : '');
 				} else {
 					$('#pgd-fb-dept').val('UBND Xã Phú Giáo');
 					$('#pgd-fb-staff').val('');
@@ -390,6 +399,7 @@
 			});
 
 			if ($('#pgd-fb-btn-transfer-handler').length) {
+				if (!canAssign) { $('#pgd-fb-btn-transfer-handler').hide(); }
 				const nextLabel = (item.handlerType === 'truong_ap') ? 'Chuyển sang Chính quyền (UBND Xã)' : 'Chuyển về Trưởng ấp';
 				const nextVal = (item.handlerType === 'truong_ap') ? 'chinh_quyen' : 'truong_ap';
 				$('#pgd-fb-btn-transfer-handler').text(nextLabel).off('click').on('click', function () {
@@ -401,6 +411,12 @@
 				});
 			}
 			evidenceDraft = Array.isArray(item.evidenceFiles) ? item.evidenceFiles.slice() : [];
+			if (!canAssign) { $('#pgd-fb-mod-box').hide(); }
+			if (!canHandle) {
+				$('#pgd-fb-form').find('textarea, input, select, button').prop('disabled', true);
+				$('#pgd-fb-form').find('.pgd-fb-page-actions').hide();
+				$('#pgd-fb-form').find('#pgd-fb-response').closest('.pgd-fb-section').hide();
+			}
 			if (detailMode === 'view') {
 				const isModerated = item.moderationStatus !== 'pending' || item.processStatus === 'closed';
 				if (isModerated) {
@@ -451,30 +467,61 @@
 			renderEvidenceList();
 		}).fail(() => showNotice('Không tải được thông tin phản ánh.', 'error'));
 
-		function submitModeration(status, okMsg, requireNote = false) {
-			const note = $('#pgd-fb-mod-note').val().trim();
-			if (requireNote && !note) {
-				showNotice('Vui lòng nhập lý do từ chối hoặc đánh dấu spam.', 'error');
-				$('#pgd-fb-mod-note').focus();
+		function submitModeration(status, okMsg) {
+			const note = $('#pgd-fb-mod-note-input').val().trim();
+			if (!note) {
+				showNotice('Vui lòng nhập lý do trước khi xác nhận.', 'error');
+				$('#pgd-fb-mod-note-input').trigger('focus');
 				return;
 			}
 			const backUrl = $('#pgd-fb-detail-page').data('back-url') || listUrl;
+			$('#pgd-fb-note-confirm').prop('disabled', true);
 			api(`/feedbacks/${feedbackId}`, 'PUT', {
 				moderationStatus: status,
 				moderationNote: note,
 			}).done(() => {
+				$('#pgd-fb-note-modal').hide();
 				try {
 					sessionStorage.setItem('pgd_fb_toast', JSON.stringify({ msg: okMsg, type: 'success' }));
 				} catch (err) {
 					// ignore storage error
 				}
 				window.location.href = backUrl;
-			}).fail((x) => showNotice(x.responseJSON?.message || 'Lỗi cập nhật kiểm duyệt.', 'error'));
+			}).fail((x) => showNotice(x.responseJSON?.message || 'Lỗi cập nhật kiểm duyệt.', 'error')).always(() => {
+				$('#pgd-fb-note-confirm').prop('disabled', false);
+			});
 		}
 
-		$('#pgd-fb-btn-accept').on('click', () => submitModeration('verified', 'Đã tiếp nhận phản ánh. Hãy phân công đơn vị xử lý.'));
-		$('#pgd-fb-btn-reject').on('click', () => submitModeration('rejected', 'Đã từ chối phản ánh.', true));
-		$('#pgd-fb-btn-spam').on('click', () => submitModeration('spam', 'Đã đánh dấu Spam / Không hợp lệ.', true));
+		function openModerationNoteModal(status) {
+			const isReject = status === 'rejected';
+			$('#pgd-fb-note-modal-title').text(isReject ? 'Lý do từ chối phản ánh' : 'Lý do đánh dấu spam / không hợp lệ');
+			$('#pgd-fb-mod-note-input').attr('placeholder', isReject ? 'Nhập lý do từ chối...' : 'Nhập lý do đánh dấu spam / không hợp lệ...').val('');
+			$('#pgd-fb-note-confirm').text(isReject ? 'Xác nhận từ chối' : 'Xác nhận đánh dấu spam').data('status', status);
+			$('#pgd-fb-note-modal').css('display', 'flex');
+			$('#pgd-fb-mod-note-input').trigger('focus');
+		}
+
+		function closeModerationNoteModal() {
+			$('#pgd-fb-note-modal').hide();
+		}
+		$('#pgd-fb-note-cancel').on('click', closeModerationNoteModal);
+		$('#pgd-fb-note-modal .pgd-fb-note-backdrop').on('click', closeModerationNoteModal);
+		$('#pgd-fb-note-confirm').on('click', function () {
+			const status = $(this).data('status');
+			const message = status === 'rejected' ? 'Đã từ chối phản ánh.' : 'Đã đánh dấu Spam / Không hợp lệ.';
+			submitModeration(status, message);
+		});
+		$(document).on('keydown.pgdFbNote', (event) => {
+			if (event.key === 'Escape' && $('#pgd-fb-note-modal').is(':visible')) closeModerationNoteModal();
+		});
+
+		$('#pgd-fb-btn-received').on('click', () => api('/feedbacks/received', 'POST', { id: feedbackId }).done(() => {
+			showNotice('Đã tiếp nhận phản ánh.');
+			window.location.reload();
+		}).fail((x) => showNotice(x.responseJSON?.message || 'Không thể tiếp nhận phản ánh.', 'error')));
+		$('#pgd-fb-btn-reject, #pgd-fb-btn-spam').prop('disabled', !canAssign);
+		$('#pgd-fb-btn-reject').on('click', () => openModerationNoteModal('rejected'));
+		$('#pgd-fb-btn-spam').on('click', () => openModerationNoteModal('spam'));
 
 		$(document).on('click', '.pgd-fb-att-thumb', function () {
 			openLightbox(citizenFiles, Number($(this).data('idx')));

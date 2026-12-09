@@ -21,6 +21,7 @@ class PGD_Feedback_REST {
 				),
 			)
 		);
+		register_rest_route( PGD_REST_NAMESPACE, '/feedbacks/received', array( 'methods' => WP_REST_Server::CREATABLE, 'callback' => array( $this, 'mark_received' ), 'permission_callback' => array( $this, 'can_assign' ) ) );
 
 		register_rest_route(
 			PGD_REST_NAMESPACE,
@@ -28,7 +29,7 @@ class PGD_Feedback_REST {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'lookup_feedback' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( $this, 'can_manage' ),
 			)
 		);
 
@@ -98,18 +99,34 @@ class PGD_Feedback_REST {
 	}
 
 	public function can_manage() {
-		return current_user_can( 'edit_others_posts' );
+		return current_user_can( 'pgd_cap_feedback_view' ) || current_user_can( 'manage_options' );
+	}
+
+	public function can_assign() { return current_user_can( 'pgd_cap_feedback_assign' ) || current_user_can( 'manage_options' ); }
+	private function can_handle() { return current_user_can( 'pgd_cap_feedback_handle' ) || current_user_can( 'manage_options' ); }
+	private function can_view_all() { return $this->can_assign() || (bool) array_intersect( array( 'pgd_leader', 'pgd_government' ), (array) wp_get_current_user()->roles ); }
+	private function can_access_item( $item ) {
+		if ( ! $item || ! $this->can_manage() ) { return false; }
+		if ( $this->can_view_all() ) { return true; }
+		if ( in_array( 'pgd_hamlet_leader', (array) wp_get_current_user()->roles, true ) ) {
+			return 'truong_ap' === $item['handlerType'] && remove_accents( mb_strtolower( trim( $item['area'] ), 'UTF-8' ) ) === remove_accents( mb_strtolower( trim( (string) get_user_meta( get_current_user_id(), 'pgd_hamlet_area', true ) ), 'UTF-8' ) );
+		}
+		return false;
 	}
 
 	public function list_feedbacks( WP_REST_Request $req ) {
-		$include_all = $req->get_param( 'include_all' ) && $this->can_manage();
+		$include_all = $req->get_param( 'include_all' ) && $this->can_view_all();
+		$user = wp_get_current_user();
+		$area_scope = in_array( 'pgd_hamlet_leader', (array) $user->roles, true ) ? (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ) : '';
+		if ( in_array( 'pgd_hamlet_leader', (array) $user->roles, true ) && '' === $area_scope ) { return rest_ensure_response( array( 'data' => array() ) ); }
+		if ( '' !== $area_scope ) { $include_all = true; }
 		$items       = PGD_Feedback_Repo::get_all(
 			array(
 				'only_public'       => ! $include_all,
 				'field'             => $req->get_param( 'field' ),
-				'area'              => $req->get_param( 'area' ),
+				'area'              => '' !== $area_scope ? $area_scope : $req->get_param( 'area' ),
 				'priority'          => $req->get_param( 'priority' ),
-				'handler_type'      => $req->get_param( 'handler_type' ),
+				'handler_type'      => '' !== $area_scope ? 'truong_ap' : $req->get_param( 'handler_type' ),
 				'moderation_status' => $req->get_param( 'moderation_status' ),
 				'process_status'    => $req->get_param( 'process_status' ),
 				'search'            => $req->get_param( 'search' ),
@@ -123,6 +140,7 @@ class PGD_Feedback_REST {
 		if ( ! is_array( $params ) ) {
 			$params = $req->get_params();
 		}
+		unset( $params['handlerType'], $params['handler_type'] ); // Chỉ lưu nơi người dân đề nghị; cán bộ tiếp nhận mới quyết định phân luồng.
 		$res = PGD_Feedback_Repo::create( $params );
 		if ( is_wp_error( $res ) ) {
 			return $res;
@@ -187,7 +205,17 @@ class PGD_Feedback_REST {
 		if ( ! $item ) {
 			return new WP_Error( 'pgd_not_found', 'Không tìm thấy phản ánh.', array( 'status' => 404 ) );
 		}
+		if ( ! $this->can_access_item( $item ) ) { return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền xem phản ánh này.', array( 'status' => 403 ) ); }
 		return rest_ensure_response( array( 'data' => $item ) );
+	}
+
+	public function mark_received( WP_REST_Request $req ) {
+		$params = $req->get_json_params();
+		if ( ! is_array( $params ) ) { $params = $req->get_params(); }
+		$id = absint( $params['id'] ?? 0 );
+		$item = PGD_Feedback_Repo::get_by_id( $id );
+		if ( ! $item ) { return new WP_Error( 'pgd_not_found', 'Không tìm thấy phản ánh.', array( 'status' => 404 ) ); }
+		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::mark_received( $id ) ) );
 	}
 
 	public function update_feedback( WP_REST_Request $req ) {
@@ -195,6 +223,12 @@ class PGD_Feedback_REST {
 		if ( ! is_array( $params ) ) {
 			$params = $req->get_params();
 		}
+		$item = PGD_Feedback_Repo::get_by_id( (int) $req->get_param( 'id' ) );
+		if ( ! $this->can_access_item( $item ) ) { return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền cập nhật phản ánh này.', array( 'status' => 403 ) ); }
+		$assign_fields = array_intersect( array_keys( $params ), array( 'handlerType', 'moderationStatus', 'moderationNote', 'assignedDepartment', 'assignedStaff', 'dueDate' ) );
+		if ( $assign_fields && ! $this->can_assign() ) { return new WP_Error( 'pgd_forbidden', 'Chỉ cán bộ tiếp nhận được phép tiếp nhận và phân công đơn.', array( 'status' => 403 ) ); }
+		$handle_fields = array_intersect( array_keys( $params ), array( 'responseContent', 'evidenceFiles', 'closeTicket' ) );
+		if ( $handle_fields && ! $this->can_handle() ) { return new WP_Error( 'pgd_forbidden', 'Tài khoản này chỉ được theo dõi, không được xử lý đơn.', array( 'status' => 403 ) ); }
 		$res = PGD_Feedback_Repo::update( (int) $req->get_param( 'id' ), $params );
 		if ( is_wp_error( $res ) ) {
 			return $res;
@@ -203,6 +237,7 @@ class PGD_Feedback_REST {
 	}
 
 	public function delete_feedback( WP_REST_Request $req ) {
+		if ( ! current_user_can( 'manage_options' ) ) { return new WP_Error( 'pgd_forbidden', 'Chỉ quản trị hệ thống được xóa phản ánh.', array( 'status' => 403 ) ); }
 		$ok = PGD_Feedback_Repo::delete( (int) $req->get_param( 'id' ) );
 		return rest_ensure_response( array( 'deleted' => $ok ) );
 	}
@@ -224,6 +259,10 @@ class PGD_Feedback_REST {
 	}
 
 	public function get_stats() {
-		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::get_stats() ) );
+		$user = wp_get_current_user();
+		$is_hamlet_leader = in_array( 'pgd_hamlet_leader', (array) $user->roles, true );
+		$area = $is_hamlet_leader ? (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ) : '';
+		if ( ! $this->can_view_all() && '' === $area ) { return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền xem thống kê phản ánh.', array( 'status' => 403 ) ); }
+		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::get_stats( $area, $is_hamlet_leader ? 'truong_ap' : '' ) ) );
 	}
 }

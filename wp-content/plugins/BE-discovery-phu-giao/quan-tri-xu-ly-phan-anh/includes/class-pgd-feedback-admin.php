@@ -13,15 +13,15 @@ class PGD_Feedback_Admin {
 		add_menu_page(
 			'Quản lý xử lý phản ánh',
 			'Quản lý xử lý phản ánh',
-			'edit_others_posts',
+			'pgd_cap_feedback_view',
 			'pgd-feedbacks',
 			array( $this, 'render_list_page' ),
 			'dashicons-megaphone',
 			28
 		);
-		add_submenu_page( 'pgd-feedbacks', 'Danh sách phản ánh', 'Danh sách phản ánh', 'edit_others_posts', 'pgd-feedbacks', array( $this, 'render_list_page' ) );
-		add_submenu_page( 'pgd-feedbacks', 'Trả lời phản ánh', 'Trả lời phản ánh', 'edit_others_posts', 'pgd-feedback-reply', array( $this, 'render_reply_page' ) );
-		add_submenu_page( 'pgd-feedbacks', 'Thống kê phản ánh', 'Thống kê phản ánh', 'edit_others_posts', 'pgd-feedback-stats', array( $this, 'render_stats_page' ) );
+		add_submenu_page( 'pgd-feedbacks', 'Danh sách phản ánh', 'Danh sách phản ánh', 'pgd_cap_feedback_view', 'pgd-feedbacks', array( $this, 'render_list_page' ) );
+		add_submenu_page( 'pgd-feedbacks', 'Trả lời phản ánh', 'Trả lời phản ánh', 'pgd_cap_feedback_handle', 'pgd-feedback-reply', array( $this, 'render_reply_page' ) );
+		add_submenu_page( 'pgd-feedbacks', 'Thống kê phản ánh', 'Thống kê phản ánh', 'pgd_cap_feedback_view', 'pgd-feedback-stats', array( $this, 'render_stats_page' ) );
 	}
 
 	public function enqueue_assets( $hook ) {
@@ -40,7 +40,10 @@ class PGD_Feedback_Admin {
 				'restBase'      => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
 				'nonce'         => wp_create_nonce( 'wp_rest' ),
 				'listUrl'       => esc_url_raw( admin_url( 'admin.php?page=pgd-feedbacks' ) ),
+				'replyUrl'      => esc_url_raw( admin_url( 'admin.php?page=pgd-feedback-reply' ) ),
 				'hamletLeaders' => PGD_Feedback_Repo::get_hamlet_leaders_list(),
+				'canAssign' => current_user_can( 'pgd_cap_feedback_assign' ) || current_user_can( 'manage_options' ),
+				'canHandle' => current_user_can( 'pgd_cap_feedback_handle' ) || current_user_can( 'manage_options' ),
 			)
 		);
 	}
@@ -162,7 +165,7 @@ class PGD_Feedback_Admin {
 
 			<?php if ( 'view' === $mode ) : ?>
 			<div class="pgd-fb-section pgd-fb-moderation-card" id="pgd-fb-mod-box">
-				<h4><span class="dashicons dashicons-shield"></span> Kiểm duyệt &amp; Tiếp nhận phản ánh</h4>
+				<h4><span class="dashicons dashicons-shield"></span> Kiểm duyệt &amp; Tiếp nhận & chuyển đơn</h4>
 				<p class="description" style="margin:0 0 10px;">Xem xét nội dung công dân gửi, sau đó chọn <strong>Tiếp nhận</strong> để chuyển sang bước phân công xử lý, hoặc <strong>Từ chối</strong> / <strong>Đánh dấu Spam</strong> nếu không hợp lệ.</p>
 				<label for="pgd-fb-mod-handler" style="display:block;margin-bottom:4px;font-weight:600;">Đối tượng tiếp nhận xử lý</label>
 				<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
@@ -173,13 +176,8 @@ class PGD_Feedback_Admin {
 					<button type="button" id="pgd-fb-btn-switch-handler" class="button">Lưu đổi đối tượng</button>
 					<span id="pgd-fb-mod-handler-hint" class="description"></span>
 				</div>
-				<label for="pgd-fb-mod-note">Ghi chú kiểm duyệt / Lý do từ chối hoặc spam</label>
-				<input type="text" id="pgd-fb-mod-note" placeholder="Nhập ghi chú xác minh hoặc lý do từ chối / đánh dấu spam (nếu có)..." />
 				<div class="pgd-fb-mod-actions" id="pgd-fb-mod-actions">
-					<button type="button" id="pgd-fb-btn-accept" class="pgd-fb-action-btn pgd-fb-btn-accept">
-						<span class="dashicons dashicons-yes-alt"></span>
-						<span>Tiếp nhận phản ánh</span>
-					</button>
+					<button type="button" id="pgd-fb-btn-received" class="pgd-fb-action-btn pgd-fb-btn-accept"><span>Tiếp nhận đơn</span></button>
 					<button type="button" id="pgd-fb-btn-reject" class="pgd-fb-action-btn pgd-fb-btn-reject">
 						<span class="dashicons dashicons-dismiss"></span>
 						<span>Từ chối</span>
@@ -188,6 +186,18 @@ class PGD_Feedback_Admin {
 						<span class="dashicons dashicons-warning"></span>
 						<span>Đánh dấu Spam / Không hợp lệ</span>
 					</button>
+				</div>
+			</div>
+			<div id="pgd-fb-note-modal" class="pgd-fb-note-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pgd-fb-note-modal-title">
+				<div class="pgd-fb-note-backdrop"></div>
+				<div class="pgd-fb-note-dialog">
+					<h3 id="pgd-fb-note-modal-title">Lý do từ chối phản ánh</h3>
+					<p class="description">Vui lòng ghi rõ lý do để người gửi biết vì sao phản ánh không được tiếp nhận.</p>
+					<textarea id="pgd-fb-mod-note-input" rows="4" maxlength="500" placeholder="Nhập lý do từ chối..." required></textarea>
+					<div class="pgd-fb-note-actions">
+						<button type="button" class="button" id="pgd-fb-note-cancel">Hủy</button>
+						<button type="button" class="button button-primary" id="pgd-fb-note-confirm">Xác nhận từ chối</button>
+					</div>
 				</div>
 			</div>
 			<div class="pgd-fb-section" id="pgd-fb-readonly-response-box" style="display:none;">
@@ -241,9 +251,9 @@ class PGD_Feedback_Admin {
 				<div class="pgd-fb-section" style="margin-top:14px;">
 					<h4><span class="dashicons dashicons-format-chat"></span> Trả lời phản ánh &amp; Tài liệu minh chứng</h4>
 					<textarea id="pgd-fb-response" rows="5" style="width:100%;" placeholder="Nhập kết quả xử lý, nội dung trả lời công dân..."></textarea>
-					<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+					<div class="pgd-fb-evidence-tools">
 						<button type="button" class="button pgd-fb-icon-btn" id="pgd-fb-add-evidence">
-							<span class="dashicons dashicons-paperclip"></span>
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
 							<span>Thêm ảnh / tài liệu minh chứng</span>
 						</button>
 						<span class="description">Hỗ trợ ảnh hiện trường, video, văn bản PDF đính kèm kết quả xử lý. Khi gửi trả lời, trạng thái tự động chuyển sang <strong>Đã giải quyết</strong>.</span>

@@ -114,11 +114,17 @@
 			showModalErr('');
 			$('#usr-id').val(0);
 			$('#usr-username').val('').prop('disabled', false);
-			$('#usr-name, #usr-email, #usr-phone, #usr-dept, #usr-pos, #usr-password, #usr-password-confirm').val('');
+			$('#usr-name, #usr-email, #usr-phone, #usr-dept, #usr-hamlet-area, #usr-pos, #usr-password, #usr-password-confirm').val('');
 			$('#usr-role').val('pgd_editor');
+			$('#usr-hamlet-area').val('').prop('required', false).closest('p').hide();
 			$('#usr-status').val('active');
 			$('#usr-pw-section').show();
 			$('#usr-form-title').text('Thêm tài khoản cán bộ');
+		}
+
+		function syncHamletAreaField() {
+			const isHamletLeader = $('#usr-role').val() === 'pgd_hamlet_leader';
+			$('#usr-hamlet-area').prop('required', isHamletLeader).closest('p').toggle(isHamletLeader);
 		}
 
 		function openModal() {
@@ -133,6 +139,7 @@
 			resetForm();
 			openModal();
 		});
+		$('#usr-role').on('change', syncHamletAreaField);
 
 		$('#pgd-sys-usr-modal, #pgd-sys-pw-modal').on('click', '.pgd-sys-modal-close', function () {
 			$(this).closest('.pgd-sys-modal').fadeOut(120);
@@ -151,8 +158,10 @@
 			$('#usr-email').val(u.email);
 			$('#usr-phone').val(u.phone);
 			$('#usr-dept').val(u.department);
+			$('#usr-hamlet-area').val(u.hamletArea || '');
 			$('#usr-pos').val(u.position);
 			$('#usr-role').val(u.role === 'administrator' ? 'pgd_admin' : u.role);
+			syncHamletAreaField();
 			$('#usr-status').val(u.status);
 			$('#usr-password, #usr-password-confirm').val('');
 			$('#usr-pw-section').hide();
@@ -187,10 +196,16 @@
 				email: $('#usr-email').val(),
 				phone: $('#usr-phone').val(),
 				department: $('#usr-dept').val(),
+				hamletArea: $('#usr-hamlet-area').val(),
 				position: $('#usr-pos').val(),
 				role: $('#usr-role').val(),
 				status: $('#usr-status').val(),
 			};
+			if (payload.role === 'pgd_hamlet_leader' && !payload.hamletArea) {
+				showModalErr('Vui lòng chọn ấp phụ trách cho tài khoản Trưởng ấp.');
+				$('#usr-hamlet-area').trigger('focus');
+				return;
+			}
 
 			if (id === 0) {
 				const password = $('#usr-password').val();
@@ -325,7 +340,6 @@
 					const parts = [];
 					if (sc.fields && sc.fields.length) parts.push('Lĩnh vực: ' + sc.fields.map(function (k) { return FIELD_LABELS[k] || k; }).join(', '));
 					if (sc.categories && sc.categories.length) parts.push('Chuyên mục: ' + sc.categories.map(function (k) { return CAT_LABELS[k] || k; }).join(', '));
-					if (sc.areas && sc.areas.length) parts.push('Địa bàn: ' + sc.areas.join(', '));
 					desc = parts.length ? esc(parts.join(' | ')) : '<span class="pgd-sys-badge is-warning">Chưa gán phạm vi</span>';
 				}
 				return '<tr><td><strong>' + esc(u.displayName) + '</strong><br><small>' + esc(u.department || '') + '</small></td>' +
@@ -338,7 +352,7 @@
 		function populateForm(uid) {
 			const u = users.find(function (x) { return x.id === uid; });
 			if (!u) return;
-			const sc = u.dataScope || { allAccess: true, fields: [], categories: [], areas: [] };
+			const sc = u.dataScope || { allAccess: true, fields: [], categories: [] };
 			$('#scope-all-access').prop('checked', !!sc.allAccess).trigger('change');
 			$('.scope-field-cb').each(function () {
 				$(this).prop('checked', (sc.fields || []).indexOf($(this).val()) !== -1);
@@ -346,7 +360,6 @@
 			$('.scope-cat-cb').each(function () {
 				$(this).prop('checked', (sc.categories || []).indexOf($(this).val()) !== -1);
 			});
-			$('#scope-areas-input').val((sc.areas || []).join(', '));
 		}
 
 		function loadUsers() {
@@ -374,13 +387,10 @@
 			if (!uid) return;
 			const fields = $('.scope-field-cb:checked').map(function () { return $(this).val(); }).get();
 			const categories = $('.scope-cat-cb:checked').map(function () { return $(this).val(); }).get();
-			const areas = ($('#scope-areas-input').val() || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-
 			api('/system/users/' + uid + '/scope', 'POST', {
 				allAccess: $('#scope-all-access').is(':checked'),
 				fields: fields,
 				categories: categories,
-				areas: areas,
 			}).done(function () {
 				showNotice('Đã lưu phân quyền dữ liệu cho cán bộ.');
 				loadUsers();
@@ -479,8 +489,10 @@
 			pgd_admin: 'Quản trị',
 			pgd_editor: 'Biên tập',
 			pgd_moderator: 'Kiểm duyệt',
-			pgd_handler: 'Xử lý',
+			pgd_handler: 'Cán bộ tiếp nhận',
 			pgd_leader: 'Lãnh đạo',
+			pgd_hamlet_leader: 'Trưởng ấp',
+			pgd_government: 'Chính quyền',
 		};
 
 		function loadLogs(p) {
