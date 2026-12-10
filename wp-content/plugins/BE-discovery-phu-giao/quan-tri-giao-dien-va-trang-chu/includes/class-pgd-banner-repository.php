@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 
 class PGD_Banner_Repository {
 
-	const ALLOWED_POSITIONS   = array( 'hero_home', 'market' );
+	const ALLOWED_POSITIONS   = array( 'hero_home' );
 	const ALLOWED_SLIDE_TYPES = array( 'overview', 'destination' );
 	const ALLOWED_MEDIA_TYPES = array( 'image', 'video' );
 

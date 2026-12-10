@@ -33,6 +33,7 @@ class PGD_Content_REST {
 								'category'        => $r->get_param( 'category' ) ?: 'all',
 								'workflow_status' => $r->get_param( 'workflow_status' ) ?: 'all',
 								'search'          => $r->get_param( 'search' ) ?: '',
+								'slug'            => $r->get_param( 'slug' ) ?: '',
 								'only_public'     => ! $include_all,
 							)
 						);
@@ -51,6 +52,18 @@ class PGD_Content_REST {
 					},
 					'permission_callback' => array( $this, 'editor_check' ),
 				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/article-categories',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => function () {
+					return rest_ensure_response( array( 'data' => PGD_Article_Repo::get_categories() ) );
+				},
+				'permission_callback' => '__return_true',
 			)
 		);
 

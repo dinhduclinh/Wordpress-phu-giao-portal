@@ -14,7 +14,6 @@
 
 	const POSITION_LABELS = {
 		hero_home: 'Hero Trang chủ',
-		market: 'Banner Sản phẩm',
 	};
 
 	function normText(s) {

@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_LOCAL_VERSION', '1.2.0' );
+define( 'PGD_LOCAL_VERSION', '1.3.0' );
 define( 'PGD_LOCAL_DB_VERSION', '1.2.0' );
 define( 'PGD_LOCAL_FILE', __FILE__ );
 define( 'PGD_LOCAL_DIR', plugin_dir_path( __FILE__ ) );

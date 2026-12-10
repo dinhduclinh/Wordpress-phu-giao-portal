@@ -135,6 +135,20 @@ class PGD_Biz_Admin {
 									<td><input type="text" id="pgd-bz-image" class="regular-text" /> <button type="button" class="button" id="pgd-bz-upload">Chọn ảnh</button></td>
 								</tr>
 								<tr><th><label for="pgd-bz-desc">Giới thiệu</label></th><td><textarea id="pgd-bz-desc" class="large-text" rows="3"></textarea></td></tr>
+								<tr>
+									<th><label>Sản phẩm / Dịch vụ tiêu biểu</label></th>
+									<td>
+										<div id="pgd-bz-products-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+										<button type="button" class="button" id="pgd-bz-add-product">+ Thêm sản phẩm / dịch vụ</button>
+									</td>
+								</tr>
+								<tr>
+									<th><label>Thư viện hình ảnh</label></th>
+									<td>
+										<div id="pgd-bz-gallery-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+										<button type="button" class="button" id="pgd-bz-add-gallery">+ Thêm ảnh</button>
+									</td>
+								</tr>
 							</tbody>
 						</table>
 						<div class="pgd-modal-footer">

@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_BANNER_VERSION', '1.3.0' );
-define( 'PGD_BANNER_DB_VERSION', '1.3.1' );
+define( 'PGD_BANNER_VERSION', '1.4.1' );
+define( 'PGD_BANNER_DB_VERSION', '1.4.1' );
 define( 'PGD_BANNER_FILE', __FILE__ );
 define( 'PGD_BANNER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGD_BANNER_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,7 @@ require_once PGD_BANNER_DIR . 'includes/class-pgd-slogan-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-slogan-rest.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-overview-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-home-sections-repository.php';
+require_once PGD_BANNER_DIR . 'includes/class-pgd-highlight-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-link-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-library-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-library-rest.php';

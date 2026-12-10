@@ -64,6 +64,15 @@ class PGD_Admin {
 
 		add_submenu_page(
 			'pgd-banners',
+			__( 'Thông tin nổi bật', 'be-discovery-phu-giao' ),
+			__( 'Thông tin nổi bật', 'be-discovery-phu-giao' ),
+			'pgd_cap_ui_manage',
+			'pgd-highlights',
+			array( $this, 'render_highlights_page' )
+		);
+
+		add_submenu_page(
+			'pgd-banners',
 			__( 'Quản lý Liên kết', 'be-discovery-phu-giao' ),
 			__( 'Quản lý Liên kết', 'be-discovery-phu-giao' ),
 			'pgd_cap_ui_manage',
@@ -86,9 +95,10 @@ class PGD_Admin {
 		$is_slogan        = false !== strpos( $hook, 'pgd-slogan' );
 		$is_overview      = false !== strpos( $hook, 'pgd-overview' );
 		$is_home_sections = false !== strpos( $hook, 'pgd-home-sections' );
+		$is_highlights    = false !== strpos( $hook, 'pgd-highlights' );
 		$is_links         = false !== strpos( $hook, 'pgd-links' );
 		$is_library       = false !== strpos( $hook, 'pgd-library' );
-		$is_ui_module     = $is_overview || $is_home_sections || $is_links;
+		$is_ui_module     = $is_overview || $is_home_sections || $is_highlights || $is_links;
 
 		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module && ! $is_library ) {
 			return;
@@ -144,7 +154,10 @@ class PGD_Admin {
 		}
 
 		if ( $is_ui_module ) {
-			if ( $is_home_sections || $is_links ) {
+			if ( $is_highlights ) {
+				wp_enqueue_media();
+			}
+			if ( $is_home_sections || $is_highlights || $is_links ) {
 				wp_enqueue_script( 'jquery-ui-sortable' );
 			}
 
@@ -204,8 +217,7 @@ class PGD_Admin {
 
 			<ul class="subsubsub">
 				<li><a href="#" class="pgd-filter-btn current" data-position="all">Tất cả</a> |</li>
-				<li><a href="#" class="pgd-filter-btn" data-position="hero_home">Hero Trang chủ</a> |</li>
-				<li><a href="#" class="pgd-filter-btn" data-position="market">Banner Sản phẩm</a></li>
+				<li><a href="#" class="pgd-filter-btn" data-position="hero_home">Hero Trang chủ</a></li>
 			</ul>
 
 			<div class="tablenav top">
@@ -250,7 +262,6 @@ class PGD_Admin {
 								<td>
 									<select id="pgd-field-position">
 										<option value="hero_home">Hero Trang chủ</option>
-										<option value="market">Banner Sản phẩm</option>
 									</select>
 									<select id="pgd-field-type" style="margin-left:8px;">
 										<option value="overview">Tổng quan</option>
@@ -479,6 +490,138 @@ class PGD_Admin {
 				</thead>
 				<tbody id="pgd-home-sections-tbody"></tbody>
 			</table>
+
+			<div id="pgd-section-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog" style="max-width:560px;width:calc(100% - 32px);">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-section-modal-title">Sửa khối nội dung trang chủ</h2>
+						<button type="button" class="pgd-modal-close pgd-sec-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-section-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-sec-key" value="" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr>
+									<th scope="row">Mã định danh</th>
+									<td><code id="pgd-sec-key-code"></code></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-sec-label">Tên khối nội dung <span class="required">*</span></label></th>
+									<td><input type="text" id="pgd-sec-label" class="regular-text" required style="width:100%;" /></td>
+								</tr>
+								<tr>
+									<th scope="row">Hiển thị</th>
+									<td><label><input type="checkbox" id="pgd-sec-vis" /> Hiển thị trên trang chủ</label></td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-sec-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu thay đổi</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * UC I.1.4: Quản lý Thông tin nổi bật (Chỉ tiêu, Thành tựu, Hoạt động tiêu biểu).
+	 */
+	public function render_highlights_page() {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Thông tin nổi bật', 'be-discovery-phu-giao' ); ?></h1>
+			<a href="#" class="page-title-action" id="pgd-add-hl-btn"><?php esc_html_e( 'Thêm thông tin nổi bật', 'be-discovery-phu-giao' ); ?></a>
+			<hr class="wp-header-end">
+
+			<div id="pgd-ui-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<ul class="subsubsub" id="pgd-hl-filter-tabs">
+				<li><a href="#" class="current" data-category="all">Tất cả</a> |</li>
+				<li><a href="#" data-category="chi_tieu">Chỉ tiêu phát triển</a> |</li>
+				<li><a href="#" data-category="thanh_tuu">Thành tựu nổi bật</a> |</li>
+				<li><a href="#" data-category="hoat_dong">Hoạt động tiêu biểu</a></li>
+			</ul>
+
+			<table class="wp-list-table widefat fixed striped table-view-list pgd-banner-table" style="margin-top:12px;">
+				<thead>
+					<tr>
+						<th scope="col" class="manage-column" style="width:3%;text-align:center;" title="Kéo để sắp xếp"></th>
+						<th scope="col" class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th scope="col" class="manage-column" style="width:16%;">Phân loại</th>
+						<th scope="col" class="manage-column column-primary" style="width:36%;">Tiêu đề &amp; Mô tả</th>
+						<th scope="col" class="manage-column" style="width:18%;">Giá trị / Số liệu</th>
+						<th scope="col" class="manage-column" style="width:10%;">Hình ảnh</th>
+						<th scope="col" class="manage-column" style="width:12%;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-highlights-tbody">
+					<tr><td colspan="7">Đang tải thông tin nổi bật...</td></tr>
+				</tbody>
+			</table>
+
+			<div id="pgd-hl-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog" style="max-width:780px;width:calc(100% - 32px);">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-hl-modal-title">Thêm thông tin nổi bật</h2>
+						<button type="button" class="pgd-modal-close pgd-hl-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-hl-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-hl-id" value="" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr>
+									<th scope="row"><label for="pgd-hl-category">Phân loại <span class="required">*</span></label></th>
+									<td>
+										<select id="pgd-hl-category">
+											<option value="chi_tieu">Chỉ tiêu phát triển</option>
+											<option value="thanh_tuu">Thành tựu nổi bật</option>
+											<option value="hoat_dong">Hoạt động tiêu biểu</option>
+										</select>
+										<label style="margin-left:14px;">
+											<input type="checkbox" id="pgd-hl-active" checked /> Hiển thị trên trang chủ
+										</label>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-hl-title">Tiêu đề <span class="required">*</span></label></th>
+									<td><input type="text" id="pgd-hl-title" class="regular-text" required placeholder="VD: Tỷ lệ hộ sử dụng nước sạch" /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-hl-metric">Giá trị / Số liệu (tuỳ chọn)</label></th>
+									<td><input type="text" id="pgd-hl-metric" class="regular-text" placeholder="VD: 98.5% hoặc Giải Nhất cấp tỉnh" /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-hl-desc">Mô tả chi tiết</label></th>
+									<td><textarea id="pgd-hl-desc" class="large-text" rows="3"></textarea></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-hl-image">Hình ảnh minh hoạ</label></th>
+									<td>
+										<input type="text" id="pgd-hl-image" class="regular-text" placeholder="URL hình ảnh..." />
+										<button type="button" class="button" id="pgd-hl-upload">Chọn ảnh</button>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-hl-link">Liên kết chi tiết (tuỳ chọn)</label></th>
+									<td><input type="text" id="pgd-hl-link" class="regular-text" placeholder="/tin-tuc/... hoặc https://..." /></td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-hl-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu thông tin nổi bật</button>
+						</div>
+					</form>
+				</div>
+			</div>
 		</div>
 		<?php
 	}

@@ -204,6 +204,14 @@ class PGD_Article_Repo {
 		if ( ! empty( $args['category'] ) && 'all' !== $args['category'] ) {
 			$q_args['category_name'] = sanitize_title( $args['category'] );
 		}
+		if ( ! empty( $args['slug'] ) ) {
+			$raw_slug = trim( (string) $args['slug'] );
+			if ( ctype_digit( $raw_slug ) && get_post( absint( $raw_slug ) ) ) {
+				$q_args['p'] = absint( $raw_slug );
+			} else {
+				$q_args['name'] = sanitize_title( rawurldecode( $raw_slug ) );
+			}
+		}
 		if ( ! empty( $args['search'] ) ) {
 			$q_args['s'] = sanitize_text_field( $args['search'] );
 		}
@@ -274,6 +282,81 @@ class PGD_Article_Repo {
 			}
 		);
 		return $items;
+	}
+
+	public static function get_categories() {
+		self::ensure_default_categories();
+		$public_articles = self::get_all(
+			array(
+				'content_type' => 'article',
+				'only_public'  => true,
+			)
+		);
+
+		$counts = array();
+		$labels_from_posts = array();
+		foreach ( $public_articles as $art ) {
+			$slug = (string) ( $art['category'] ?? '' );
+			if ( '' === $slug ) {
+				continue;
+			}
+			$counts[ $slug ] = ( $counts[ $slug ] ?? 0 ) + 1;
+			if ( ! empty( $art['categoryLabel'] ) ) {
+				$labels_from_posts[ $slug ] = (string) $art['categoryLabel'];
+			}
+		}
+
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'category',
+				'hide_empty' => false,
+				'orderby'    => 'term_id',
+				'order'      => 'ASC',
+			)
+		);
+
+		$ignored_when_empty = array( 'uncategorized', 'khong-phan-loai', 'chua-phan-loai', 'admin' );
+		$by_slug            = array();
+
+		if ( ! is_wp_error( $terms ) && is_array( $terms ) ) {
+			foreach ( $terms as $term ) {
+				$slug  = (string) $term->slug;
+				$count = (int) ( $counts[ $slug ] ?? 0 );
+				if ( in_array( $slug, $ignored_when_empty, true ) && 0 === $count ) {
+					continue;
+				}
+				$by_slug[ $slug ] = array(
+					'id'    => $slug,
+					'slug'  => $slug,
+					'label' => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ),
+					'count' => $count,
+				);
+			}
+		}
+
+		foreach ( $counts as $slug => $count ) {
+			if ( ! isset( $by_slug[ $slug ] ) ) {
+				$by_slug[ $slug ] = array(
+					'id'    => $slug,
+					'slug'  => $slug,
+					'label' => $labels_from_posts[ $slug ] ?? ( self::CATEGORY_LABELS[ $slug ] ?? $slug ),
+					'count' => (int) $count,
+				);
+			}
+		}
+
+		$ordered = array();
+		foreach ( array_keys( self::CATEGORY_LABELS ) as $pref_slug ) {
+			if ( isset( $by_slug[ $pref_slug ] ) ) {
+				$ordered[] = $by_slug[ $pref_slug ];
+				unset( $by_slug[ $pref_slug ] );
+			}
+		}
+		foreach ( $by_slug as $item ) {
+			$ordered[] = $item;
+		}
+
+		return $ordered;
 	}
 
 	public static function get_by_id( $id ) {
@@ -657,7 +740,7 @@ class PGD_Article_Repo {
 		$id     = (int) $post->ID;
 		$ctype  = get_post_meta( $id, '_pgd_content_type', true ) ?: 'article';
 		$cats   = get_the_category( $id );
-		$cat    = ! empty( $cats ) ? $cats[0]->slug : 'digital';
+		$cat    = ! empty( $cats ) ? $cats[0]->slug : '';
 		$cat_lb = html_entity_decode( ! empty( $cats ) ? $cats[0]->name : ( self::CATEGORY_LABELS[ $cat ] ?? '' ), ENT_QUOTES, 'UTF-8' );
 
 		$thumb_url = get_the_post_thumbnail_url( $id, 'full' ) ?: (string) get_post_meta( $id, '_pgd_hero_image', true );

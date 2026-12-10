@@ -124,6 +124,111 @@ class PGD_UI_REST {
 				),
 			)
 		);
+
+		// UC I.1.4: Thông tin nổi bật (Chỉ tiêu, Thành tựu, Hoạt động tiêu biểu)
+		register_rest_route(
+			$ns,
+			'/highlights',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$include_inactive = filter_var( $request->get_param( 'include_inactive' ), FILTER_VALIDATE_BOOLEAN );
+						$only_active      = ! ( $include_inactive && current_user_can( 'manage_options' ) );
+						$items            = PGD_Highlight_Repository::get_all(
+							array(
+								'category'    => $request->get_param( 'category' ) ?: ( $request->get_param( 'type' ) ?: 'all' ),
+								'only_active' => $only_active,
+							)
+						);
+						return rest_ensure_response( array( 'data' => $items ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$res = PGD_Highlight_Repository::create( (array) $request->get_json_params() );
+						return is_wp_error( $res ) ? $res : new WP_REST_Response( array( 'data' => $res ), 201 );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => 'PUT, PATCH',
+					'callback'            => function ( WP_REST_Request $request ) {
+						$body = (array) $request->get_json_params();
+						$id   = absint( $request->get_param( 'id' ) ?: ( $body['id'] ?? 0 ) );
+						if ( ! $id ) {
+							return new WP_Error( 'pgd_missing_id', __( 'Thiếu ID mục thông tin nổi bật.', 'be-discovery-phu-giao' ), array( 'status' => 400 ) );
+						}
+						$res = PGD_Highlight_Repository::update( $id, $body );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$body = (array) $request->get_json_params();
+						$id   = absint( $request->get_param( 'id' ) ?: ( $body['id'] ?? 0 ) );
+						if ( ! $id ) {
+							return new WP_Error( 'pgd_missing_id', __( 'Thiếu ID mục thông tin nổi bật.', 'be-discovery-phu-giao' ), array( 'status' => 400 ) );
+						}
+						$res = PGD_Highlight_Repository::delete( $id );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => array( 'deleted' => true, 'id' => $id ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/highlights/reorder',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => function ( WP_REST_Request $request ) {
+					$ids = ( $request->get_json_params() )['ids'] ?? array();
+					return rest_ensure_response( array( 'data' => PGD_Highlight_Repository::reorder( (array) $ids ) ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/highlights/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$item = PGD_Highlight_Repository::get_by_id( $request->get_param( 'id' ) );
+						if ( ! $item || ( empty( $item['isActive'] ) && ! current_user_can( 'manage_options' ) ) ) {
+							return new WP_Error( 'pgd_not_found', __( 'Không tìm thấy mục thông tin nổi bật.', 'be-discovery-phu-giao' ), array( 'status' => 404 ) );
+						}
+						return rest_ensure_response( array( 'data' => $item ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$res = PGD_Highlight_Repository::update( $request->get_param( 'id' ), (array) $request->get_json_params() );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$id  = absint( $request->get_param( 'id' ) );
+						$res = PGD_Highlight_Repository::delete( $id );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => array( 'deleted' => true, 'id' => $id ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
 	}
 
 	public function admin_check() {

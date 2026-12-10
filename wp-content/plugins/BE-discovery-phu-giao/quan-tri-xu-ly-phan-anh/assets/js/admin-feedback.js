@@ -136,14 +136,11 @@
 				rowActionHtml = `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
 			} else if (item.moderationStatus === 'pending') {
 				rowActionHtml = canAssign ? `<span class="view"><a href="${esc(titleUrl)}">Tiếp nhận</a></span>` : `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
-			} else if (canHandle && item.processStatus === 'processing') {
-				const replyPageUrl = `${replyUrl || listUrl}&feedback_id=${item.id}`;
-				rowActionHtml = `<span class="edit"><a href="${esc(replyPageUrl)}">Trả lời</a></span>`;
 			} else if (item.processStatus === 'resolved' || item.moderationStatus === 'rejected' || item.moderationStatus === 'spam') {
 				rowActionHtml = canHandle ? `<span class="trash"><a href="#" class="pgd-fb-close-btn" data-id="${item.id}">Đóng</a></span>` : `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
-			} else if (item.moderationStatus === 'verified') {
-				titleUrl = `${listPageUrl}&feedback_id=${item.id}&action=assign`;
-				rowActionHtml = canAssign ? `<span class="edit"><a href="${esc(titleUrl)}">Phân công</a></span>` : `<span class="view"><a href="${esc(listPageUrl)}&feedback_id=${item.id}&action=view">Xem</a></span>`;
+			} else if (canHandle && (item.processStatus === 'processing' || item.processStatus === 'received')) {
+				const replyPageUrl = `${replyUrl || listUrl}&feedback_id=${item.id}`;
+				rowActionHtml = `<span class="edit"><a href="${esc(replyPageUrl)}">Trả lời</a></span>`;
 			} else {
 				rowActionHtml = `<span class="view"><a href="${esc(titleUrl)}">Xem</a></span>`;
 			}
@@ -175,7 +172,7 @@
 				<td>
 					<div><strong>${esc(item.processLabel)}</strong>${overdueHtml}</div>
 					${item.assignedDepartment ? `<div class="description">${esc(item.assignedDepartment)}</div>` : ''}
-					${item.assignedStaff ? `<div class="description">Cán bộ: ${esc(item.assignedStaff)}</div>` : ''}
+					${item.assignedStaff ? `<div class="description">${esc(item.assignedStaff)}</div>` : ''}
 					${item.dueDate ? `<div class="description">Hạn: ${esc(item.dueDate)}</div>` : ''}
 					${satHtml}
 				</td>
@@ -324,7 +321,7 @@
 		api(`/feedbacks/${feedbackId}`).done((res) => {
 			const item = res.data;
 			if (!item) return;
-			const modePrefix = detailMode === 'assign' ? 'Phân công xử lý' : (detailMode === 'reply' ? 'Trả lời phản ánh' : 'Chi tiết phản ánh');
+			const modePrefix = detailMode === 'reply' ? 'Trả lời phản ánh' : 'Chi tiết phản ánh';
 			$('#pgd-fb-page-title').text(`${modePrefix} ${item.ticketCode}`);
 			updateStatusBadge(item);
 
@@ -361,15 +358,14 @@
 				`).join(''));
 			}
 
-			let currentItem = item;
-			const assignedHandler = ['truong_ap', 'chinh_quyen'].includes(item.handlerType) ? item.handlerType : (item.requestedHandlerType || 'chinh_quyen');
+			const assignedHandler = ['truong_ap', 'chinh_quyen'].includes(item.handlerType) ? item.handlerType : (item.requestedHandlerType || 'truong_ap');
 			$('#pgd-fb-mod-handler').val(assignedHandler);
-			$('#pgd-fb-handler').val(assignedHandler);
+			$('#pgd-fb-mod-due').val(item.dueDate || '');
 
 			function updateHandlerHint(ht) {
 				if (ht === 'truong_ap') {
 					const ld = findHamletLeader(item.area);
-					$('#pgd-fb-mod-handler-hint').text(ld ? `Sẽ chuyển cho: ${ld.name} (Trưởng ${ld.area}${ld.phone ? ` - ${ld.phone}` : ''})` : `Ấp ${item.area || 'này'} chưa có tài khoản Trưởng ấp được gán. Hãy tạo hoặc gán đúng ấp cho tài khoản trước khi chuyển đơn.`);
+					$('#pgd-fb-mod-handler-hint').text(ld ? `Sẽ chuyển thẳng cho: ${ld.name} (Trưởng ${ld.area}${ld.phone ? ` - ${ld.phone}` : ''})` : `Ấp ${item.area || 'này'} chưa có tài khoản Trưởng ấp được gán. Hãy tạo hoặc gán đúng ấp cho tài khoản trước khi chuyển đơn.`);
 				} else {
 					$('#pgd-fb-mod-handler-hint').text('Sẽ chuyển về UBND Xã Phú Giáo xử lý');
 				}
@@ -377,25 +373,6 @@
 			updateHandlerHint(assignedHandler);
 			$('#pgd-fb-mod-handler').off('change').on('change', function () {
 				updateHandlerHint($(this).val());
-			});
-			$('#pgd-fb-btn-switch-handler').off('click').on('click', function () {
-				const nextHt = $('#pgd-fb-mod-handler').val();
-				api(`/feedbacks/${feedbackId}`, 'PUT', { handlerType: nextHt }).done((r) => {
-					currentItem = r.data || currentItem;
-					showNotice(`Đã chuyển đối tượng xử lý sang: ${currentItem.handlerTypeLabel}.`);
-				}).fail((x) => showNotice(x.responseJSON?.message || 'Không thể đổi đối tượng.', 'error'));
-			});
-
-			$('#pgd-fb-handler').off('change').on('change', function () {
-				const ht = $(this).val();
-				if (ht === 'truong_ap') {
-					const ld = findHamletLeader(item.area);
-					$('#pgd-fb-dept').val(ld ? `Ban điều hành ${ld.area}` : '');
-					$('#pgd-fb-staff').val(ld ? `${ld.name} (Trưởng ${ld.area}${ld.phone ? ` - ${ld.phone}` : ''})` : '');
-				} else {
-					$('#pgd-fb-dept').val('UBND Xã Phú Giáo');
-					$('#pgd-fb-staff').val('');
-				}
 			});
 
 			if ($('#pgd-fb-btn-transfer-handler').length) {
@@ -418,16 +395,19 @@
 				$('#pgd-fb-form').find('#pgd-fb-response').closest('.pgd-fb-section').hide();
 			}
 			if (detailMode === 'view') {
-				const isModerated = item.moderationStatus !== 'pending' || item.processStatus === 'closed';
+				const isModerated = (item.moderationStatus !== 'pending' && item.processStatus !== 'received') || item.processStatus === 'closed';
 				if (isModerated) {
 					$('#pgd-fb-mod-box').hide();
+				} else if (item.processStatus === 'received') {
+					$('#pgd-fb-btn-received span').text('Chuyển xử lý');
 				}
 				if (item.responseContent) {
 					$('#pgd-fb-ro-heading').html('<span class="dashicons dashicons-yes-alt"></span> Kết quả trả lời của cơ quan chức năng');
 					$('#pgd-fb-ro-meta').html(
-						`<strong>Đơn vị xử lý:</strong> ${esc(item.assignedDepartment || '-')} &nbsp;|&nbsp; ` +
-						`<strong>Cán bộ:</strong> ${esc(item.assignedStaff || '-')} &nbsp;|&nbsp; ` +
-						`<strong>Thời gian trả lời:</strong> ${esc(item.respondedAt || '-')}`
+						`<strong>Đối tượng:</strong> ${esc(item.handlerTypeLabel || '-')} &nbsp;|&nbsp; ` +
+						`<strong>Đơn vị xử lý:</strong> ${esc(item.assignedDepartment || '-')}` +
+						(item.assignedStaff ? ` &nbsp;|&nbsp; <strong>Người phụ trách:</strong> ${esc(item.assignedStaff)}` : '') +
+						` &nbsp;|&nbsp; <strong>Thời gian trả lời:</strong> ${esc(item.respondedAt || '-')}`
 					);
 					$('#pgd-fb-ro-content').text(item.responseContent);
 					if (evidenceDraft.length) {
@@ -453,15 +433,13 @@
 					$('#pgd-fb-readonly-response-box').show();
 				}
 			}
-			$('#pgd-fb-dept').val(item.assignedDepartment || '');
-			$('#pgd-fb-staff').val(item.assignedStaff || '');
-			$('#pgd-fb-due').val(item.dueDate || '');
 			$('#pgd-fb-response').val(item.responseContent || '');
 			if ($('#pgd-fb-assign-summary').length) {
 				$('#pgd-fb-assign-summary').html(
-					`<strong>Đơn vị xử lý:</strong> ${esc(item.assignedDepartment || 'Chưa phân công')} &nbsp;|&nbsp; ` +
-					`<strong>Cán bộ phụ trách:</strong> ${esc(item.assignedStaff || 'Chưa phân công')} &nbsp;|&nbsp; ` +
-					`<strong>Hạn xử lý:</strong> ${esc(item.dueDate || '-')}`
+					`<strong>Đối tượng xử lý:</strong> ${esc(item.handlerTypeLabel || '-')} &nbsp;|&nbsp; ` +
+					`<strong>Đơn vị xử lý:</strong> ${esc(item.assignedDepartment || '-')}` +
+					(item.assignedStaff ? ` (${esc(item.assignedStaff)})` : '') +
+					` &nbsp;|&nbsp; <strong>Hạn xử lý:</strong> ${esc(item.dueDate || '-')}`
 				);
 			}
 			renderEvidenceList();
@@ -515,10 +493,18 @@
 			if (event.key === 'Escape' && $('#pgd-fb-note-modal').is(':visible')) closeModerationNoteModal();
 		});
 
-		$('#pgd-fb-btn-received').on('click', () => api('/feedbacks/received', 'POST', { id: feedbackId }).done(() => {
-			showNotice('Đã tiếp nhận phản ánh.');
-			window.location.reload();
-		}).fail((x) => showNotice(x.responseJSON?.message || 'Không thể tiếp nhận phản ánh.', 'error')));
+		$('#pgd-fb-btn-received').on('click', () => {
+			const handlerType = $('#pgd-fb-mod-handler').val() || 'truong_ap';
+			const dueDate = $('#pgd-fb-mod-due').val() || '';
+			api('/feedbacks/received', 'POST', { id: feedbackId, handlerType, dueDate }).done(() => {
+				try {
+					sessionStorage.setItem('pgd_fb_toast', JSON.stringify({ msg: 'Đã tiếp nhận và chuyển xử lý phản ánh.', type: 'success' }));
+				} catch (err) {
+					// ignore storage error
+				}
+				window.location.href = $('#pgd-fb-detail-page').data('back-url') || listUrl;
+			}).fail((x) => showNotice(x.responseJSON?.message || 'Không thể tiếp nhận phản ánh.', 'error'));
+		});
 		$('#pgd-fb-btn-reject, #pgd-fb-btn-spam').prop('disabled', !canAssign);
 		$('#pgd-fb-btn-reject').on('click', () => openModerationNoteModal('rejected'));
 		$('#pgd-fb-btn-spam').on('click', () => openModerationNoteModal('spam'));
@@ -547,40 +533,20 @@
 		});
 		$('#pgd-fb-form').on('submit', function (e) {
 			e.preventDefault();
-			let payload = {};
-			if (detailMode === 'reply') {
-				const respText = $('#pgd-fb-response').val().trim();
-				if (!respText) {
-					showNotice('Vui lòng nhập nội dung trả lời phản ánh.', 'error');
-					$('#pgd-fb-response').focus();
-					return;
-				}
-				payload = {
-					responseContent: respText,
-					evidenceFiles: evidenceDraft,
-				};
-			} else {
-				const dept = $('#pgd-fb-dept').val().trim();
-				const staff = $('#pgd-fb-staff').val().trim();
-				if (!dept || !staff) {
-					showNotice('Vui lòng nhập đầy đủ Bộ phận phụ trách và Cán bộ xử lý.', 'error');
-					(!dept ? $('#pgd-fb-dept') : $('#pgd-fb-staff')).focus();
-					return;
-				}
-				payload = {
-					handlerType: $('#pgd-fb-handler').val() || 'chinh_quyen',
-					assignedDepartment: dept,
-					assignedStaff: staff,
-					dueDate: $('#pgd-fb-due').val(),
-				};
+			const respText = $('#pgd-fb-response').val().trim();
+			if (!respText) {
+				showNotice('Vui lòng nhập nội dung trả lời phản ánh.', 'error');
+				$('#pgd-fb-response').focus();
+				return;
 			}
+			const payload = {
+				responseContent: respText,
+				evidenceFiles: evidenceDraft,
+			};
 			const backUrl = $('#pgd-fb-detail-page').data('back-url') || listUrl;
 			api(`/feedbacks/${feedbackId}`, 'PUT', payload).done(() => {
-				const okMsg = detailMode === 'assign'
-					? 'Đã lưu phân công xử lý (Đang xử lý).'
-					: (detailMode === 'reply' ? 'Đã gửi trả lời phản ánh (Đã giải quyết).' : 'Đã lưu xử lý phản ánh.');
 				try {
-					sessionStorage.setItem('pgd_fb_toast', JSON.stringify({ msg: okMsg, type: 'success' }));
+					sessionStorage.setItem('pgd_fb_toast', JSON.stringify({ msg: 'Đã gửi trả lời phản ánh (Đã giải quyết).', type: 'success' }));
 				} catch (err) {
 					// ignore storage error
 				}
@@ -640,7 +606,7 @@
 						<div class="row-actions"><span class="edit"><a href="${esc(listUrl)}&feedback_id=${u.id}">Xử lý ngay</a></span></div>
 					</td>
 					<td>${esc(u.area || '-')}</td>
-					<td>${esc(u.assignedDepartment || 'Chưa phân công')}</td>
+					<td>${esc(u.assignedDepartment || 'Chưa xác định')}</td>
 					<td>${u.dueDate ? esc(u.dueDate) : '-'}${u.isOverdue ? ' <span class="pgd-fb-badge pgd-fb-badge-overdue">Quá hạn</span>' : ''}</td>
 				</tr>
 			`).join('') : '<tr><td colspan="6">Không có phản ánh quá hạn hay khẩn cấp tồn đọng.</td></tr>';

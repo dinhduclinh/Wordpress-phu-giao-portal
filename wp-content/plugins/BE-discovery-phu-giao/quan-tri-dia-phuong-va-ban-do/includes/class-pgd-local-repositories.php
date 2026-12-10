@@ -8,31 +8,101 @@ defined( 'ABSPATH' ) || exit;
 /* ── UC 1: Quản lý thông tin xã ── */
 class PGD_Commune_Info_Repo {
 
-	const OPTION_KEY = 'pgd_commune_info';
+	const OPTION_KEY          = 'pgd_commune_info';
+	const BOUNDARY_OPTION_KEY = 'pgd_commune_boundary_polygon';
 
 	public static function defaults() {
 		return array(
-			'history'   => 'Xã Phú Giáo mang đậm dấu ấn lịch sử cách mạng hào hùng với mốc son Chiến thắng Phước Thành ngày 18/9/1961.',
-			'geography' => 'Nằm ở phía Bắc Thành phố Hồ Chí Minh, có diện tích tự nhiên 130,8 km² với dòng Sông Bé hiền hòa chảy qua, địa hình đồi gò thoai thoải.',
-			'economy'   => 'Phát triển mạnh nông nghiệp công nghệ cao (dưa lưới, bưởi da xanh, nấm linh chi, cây ăn trái), tiểu thủ công nghiệp và dịch vụ du lịch sinh thái.',
-			'society'   => 'Gồm 17 ấp/khu phố với 38.812 nhân khẩu và 13.290 hộ dân; hệ thống trường học, y tế, thiết chế văn hóa đạt chuẩn quốc gia.',
+			'history'         => 'Xã Phú Giáo mang đậm dấu ấn lịch sử cách mạng hào hùng với mốc son Chiến thắng Phước Thành ngày 18/9/1961.',
+			'geography'       => 'Nằm ở phía Bắc Thành phố Hồ Chí Minh, có diện tích tự nhiên 130,8 km² với dòng Sông Bé hiền hòa chảy qua, địa hình đồi gò thoai thoải.',
+			'economy'         => 'Phát triển mạnh nông nghiệp công nghệ cao (dưa lưới, bưởi da xanh, nấm linh chi, cây ăn trái), tiểu thủ công nghiệp và dịch vụ du lịch sinh thái.',
+			'society'         => 'Gồm 17 ấp/khu phố với 38.812 nhân khẩu và 13.290 hộ dân; hệ thống trường học, y tế, thiết chế văn hóa đạt chuẩn quốc gia.',
+			'address'         => 'Trung tâm hành chính, Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh',
+			'phone'           => '0274 376 0123',
+			'email'           => 'ubnd-phugiao@binhduong.gov.vn',
+			'workingHours'    => '07:30 - 17:00 (Thứ 2 - Thứ 6)',
+			'portalUrl'       => 'https://phugiao.binhduong.gov.vn',
+			'centerCoords'    => array( 106.794756, 11.296818 ),
+			'mapCenterCoords' => array( 106.864, 11.307 ),
 		);
+	}
+
+	public static function get_boundary_polygon() {
+		$custom = get_option( self::BOUNDARY_OPTION_KEY, null );
+		if ( is_array( $custom ) && count( $custom ) >= 3 ) {
+			return $custom;
+		}
+		$file = PGD_LOCAL_DIR . 'assets/data/phu-giao-boundary-polygon.json';
+		if ( file_exists( $file ) ) {
+			$decoded = json_decode( (string) file_get_contents( $file ), true );
+			if ( is_array( $decoded ) && count( $decoded ) >= 3 ) {
+				return $decoded;
+			}
+		}
+		return array();
 	}
 
 	public static function get() {
 		$saved = get_option( self::OPTION_KEY, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		$data  = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		if ( ! is_array( $data['centerCoords'] ?? null ) || count( $data['centerCoords'] ) !== 2 ) {
+			$data['centerCoords'] = array( 106.794756, 11.296818 );
+		} else {
+			$data['centerCoords'] = array( (float) $data['centerCoords'][0], (float) $data['centerCoords'][1] );
+		}
+		if ( ! is_array( $data['mapCenterCoords'] ?? null ) || count( $data['mapCenterCoords'] ) !== 2 ) {
+			$data['mapCenterCoords'] = array( 106.864, 11.307 );
+		} else {
+			$data['mapCenterCoords'] = array( (float) $data['mapCenterCoords'][0], (float) $data['mapCenterCoords'][1] );
+		}
+		$data['boundaryPolygon'] = self::get_boundary_polygon();
+		return $data;
 	}
 
 	public static function update( array $data ) {
-		$cur     = self::get();
+		$cur = self::get();
+
+		$center_lng = isset( $data['centerLng'] ) ? (float) $data['centerLng'] : (float) ( $data['centerCoords'][0] ?? $cur['centerCoords'][0] );
+		$center_lat = isset( $data['centerLat'] ) ? (float) $data['centerLat'] : (float) ( $data['centerCoords'][1] ?? $cur['centerCoords'][1] );
+
+		$map_lng = isset( $data['mapCenterLng'] ) ? (float) $data['mapCenterLng'] : (float) ( $data['mapCenterCoords'][0] ?? $cur['mapCenterCoords'][0] );
+		$map_lat = isset( $data['mapCenterLat'] ) ? (float) $data['mapCenterLat'] : (float) ( $data['mapCenterCoords'][1] ?? $cur['mapCenterCoords'][1] );
+
 		$payload = array(
-			'history'   => wp_kses_post( $data['history'] ?? $cur['history'] ),
-			'geography' => wp_kses_post( $data['geography'] ?? $cur['geography'] ),
-			'economy'   => wp_kses_post( $data['economy'] ?? $cur['economy'] ),
-			'society'   => wp_kses_post( $data['society'] ?? $cur['society'] ),
+			'history'         => wp_kses_post( $data['history'] ?? $cur['history'] ),
+			'geography'       => wp_kses_post( $data['geography'] ?? $cur['geography'] ),
+			'economy'         => wp_kses_post( $data['economy'] ?? $cur['economy'] ),
+			'society'         => wp_kses_post( $data['society'] ?? $cur['society'] ),
+			'address'         => sanitize_text_field( $data['address'] ?? $cur['address'] ),
+			'phone'           => sanitize_text_field( $data['phone'] ?? $cur['phone'] ),
+			'email'           => sanitize_email( $data['email'] ?? $cur['email'] ),
+			'workingHours'    => sanitize_text_field( $data['workingHours'] ?? $cur['workingHours'] ),
+			'portalUrl'       => esc_url_raw( $data['portalUrl'] ?? $cur['portalUrl'] ),
+			'centerCoords'    => array( $center_lng, $center_lat ),
+			'mapCenterCoords' => array( $map_lng, $map_lat ),
 		);
 		update_option( self::OPTION_KEY, $payload );
+
+		if ( array_key_exists( 'boundaryPolygon', $data ) ) {
+			$poly = $data['boundaryPolygon'];
+			if ( is_string( $poly ) ) {
+				$poly = json_decode( $poly, true );
+			}
+			if ( is_array( $poly ) && count( $poly ) >= 3 ) {
+				$clean_poly = array();
+				foreach ( $poly as $pt ) {
+					if ( is_array( $pt ) && count( $pt ) >= 2 ) {
+						$clean_poly[] = array( (float) $pt[0], (float) $pt[1] );
+					}
+				}
+				if ( count( $clean_poly ) >= 3 ) {
+					update_option( self::BOUNDARY_OPTION_KEY, $clean_poly, false );
+				}
+			} elseif ( empty( $poly ) ) {
+				delete_option( self::BOUNDARY_OPTION_KEY );
+			}
+		}
+
 		return self::get();
 	}
 }

@@ -102,6 +102,37 @@ class PGD_Local_Admin {
 							<th scope="row"><label for="pgd-ci-society">Xã hội</label></th>
 							<td><textarea id="pgd-ci-society" class="large-text" rows="4"></textarea></td>
 						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ci-address">Địa chỉ trụ sở</label></th>
+							<td><input type="text" id="pgd-ci-address" class="large-text" /></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ci-phone">Điện thoại &amp; Email</label></th>
+							<td>
+								<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+									<input type="text" id="pgd-ci-phone" class="regular-text" placeholder="Số điện thoại" />
+									<input type="email" id="pgd-ci-email" class="regular-text" placeholder="Email liên hệ" />
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ci-hours">Giờ làm việc &amp; Cổng TTĐT</label></th>
+							<td>
+								<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+									<input type="text" id="pgd-ci-hours" class="regular-text" placeholder="VD: 07:30 - 17:00 (Thứ 2 - Thứ 6)" />
+									<input type="url" id="pgd-ci-portal-url" class="regular-text" placeholder="https://..." />
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="pgd-ci-center-lng">Tọa độ trụ sở hành chính</label></th>
+							<td>
+								<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+									<input type="text" id="pgd-ci-center-lng" placeholder="Kinh độ (Lng)" style="width:160px;" />
+									<input type="text" id="pgd-ci-center-lat" placeholder="Vĩ độ (Lat)" style="width:160px;" />
+								</div>
+							</td>
+						</tr>
 					</tbody>
 				</table>
 				<p class="submit"><button type="submit" class="button button-primary">Lưu thông tin xã</button></p>

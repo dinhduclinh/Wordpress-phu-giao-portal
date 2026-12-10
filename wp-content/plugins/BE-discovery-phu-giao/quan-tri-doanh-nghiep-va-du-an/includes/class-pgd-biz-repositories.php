@@ -168,7 +168,7 @@ class PGD_Industry_Repo {
 		// Phân loại lại toàn bộ doanh nghiệp hiện có vào đúng 5 ngành nghề chuẩn UC
 		$businesses = $wpdb->get_results( "SELECT id, name FROM {$biz_table}", ARRAY_A );
 		if ( is_array( $businesses ) ) {
-			$wpdb->query( "TRUNCATE TABLE {$piv_table}" );
+			$wpdb->query( "DELETE FROM {$piv_table}" );
 			foreach ( $businesses as $b ) {
 				$bid   = (int) $b['id'];
 				$lower = function_exists( 'mb_strtolower' ) ? mb_strtolower( (string) $b['name'], 'UTF-8' ) : strtolower( (string) $b['name'] );
@@ -218,6 +218,10 @@ class PGD_Business_Repo {
 		$where         = array( '1=1' );
 		$params        = array();
 
+		if ( ! empty( $args['slug'] ) ) {
+			$where[]  = 'b.slug = %s';
+			$params[] = sanitize_title( (string) $args['slug'] );
+		}
 		if ( ! empty( $args['industry_id'] ) ) {
 			$ind_id   = absint( $args['industry_id'] );
 			$where[]  = "(b.industry_id = %d OR EXISTS (SELECT 1 FROM {$biz_ind_table} bi WHERE bi.business_id = b.id AND bi.industry_id = %d))";
@@ -247,6 +251,26 @@ class PGD_Business_Repo {
 		global $wpdb;
 		$table = PGD_Biz_DB::businesses_table();
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", absint( $id ) ), ARRAY_A );
+		if ( ! $row ) {
+			return null;
+		}
+		$list = self::format_rows_with_industries( array( $row ) );
+		return $list[0] ?? null;
+	}
+
+	public static function get_by_slug( $slug, $only_active = true ) {
+		global $wpdb;
+		$slug = sanitize_title( (string) $slug );
+		if ( '' === $slug ) {
+			return null;
+		}
+		$table = PGD_Biz_DB::businesses_table();
+		$sql   = "SELECT * FROM {$table} WHERE slug = %s";
+		if ( $only_active ) {
+			$sql .= " AND status = 'active'";
+		}
+		$sql .= ' LIMIT 1';
+		$row  = $wpdb->get_row( $wpdb->prepare( $sql, $slug ), ARRAY_A );
 		if ( ! $row ) {
 			return null;
 		}
@@ -382,6 +406,12 @@ class PGD_Business_Repo {
 			return $clean;
 		}
 		unset( $clean['slug'] );
+		if ( ! array_key_exists( 'productsServices', $data ) ) {
+			unset( $clean['products_services_json'] );
+		}
+		if ( ! array_key_exists( 'gallery', $data ) ) {
+			unset( $clean['gallery_json'] );
+		}
 		$wpdb->update( PGD_Biz_DB::businesses_table(), $clean, array( 'id' => $id ) );
 		if ( isset( $data['industryIds'] ) || isset( $data['industryId'] ) ) {
 			self::sync_business_industries( $id, self::extract_industry_ids( $data ) );
@@ -475,46 +505,109 @@ class PGD_Business_Repo {
 			$status = 'active';
 		}
 
+		$products_services = array();
+		if ( is_array( $data['productsServices'] ?? null ) ) {
+			foreach ( $data['productsServices'] as $ps ) {
+				if ( ! is_array( $ps ) ) {
+					continue;
+				}
+				$p_name = sanitize_text_field( $ps['name'] ?? '' );
+				if ( '' === $p_name ) {
+					continue;
+				}
+				$entry   = array(
+					'name'        => $p_name,
+					'description' => sanitize_textarea_field( $ps['description'] ?? '' ),
+				);
+				$p_price = sanitize_text_field( $ps['price'] ?? '' );
+				if ( '' !== $p_price ) {
+					$entry['price'] = $p_price;
+				}
+				$p_img = esc_url_raw( $ps['image'] ?? '' );
+				if ( '' !== $p_img ) {
+					$entry['image'] = $p_img;
+				}
+				$products_services[] = $entry;
+			}
+		}
+
+		$gallery = array();
+		if ( is_array( $data['gallery'] ?? null ) ) {
+			foreach ( $data['gallery'] as $img ) {
+				$url = esc_url_raw( (string) $img );
+				if ( '' !== $url ) {
+					$gallery[] = $url;
+				}
+			}
+		}
+
 		return array(
-			'slug'          => sanitize_title( $data['slug'] ?? $name ),
-			'name'          => $name,
-			'industry_id'   => $industry_id,
-			'industry_name' => $industry_name,
-			'owner_name'    => sanitize_text_field( $data['ownerName'] ?? '' ),
-			'tax_code'      => sanitize_text_field( $data['taxCode'] ?? '' ),
-			'phone'         => sanitize_text_field( $data['phone'] ?? '' ),
-			'email'         => sanitize_email( $data['email'] ?? '' ),
-			'website'       => esc_url_raw( $data['website'] ?? '' ),
-			'address'       => sanitize_text_field( $data['address'] ?? '' ),
-			'hamlet_name'   => sanitize_text_field( $data['hamletName'] ?? '' ),
-			'lng'           => (float) ( $data['lng'] ?? $data['coords'][0] ?? 106.793477 ),
-			'lat'           => (float) ( $data['lat'] ?? $data['coords'][1] ?? 11.287678 ),
-			'hero_image'    => esc_url_raw( $data['heroImage'] ?? '' ),
-			'description'   => sanitize_textarea_field( $data['description'] ?? '' ),
-			'status'        => $status,
+			'slug'                   => sanitize_title( $data['slug'] ?? $name ),
+			'name'                   => $name,
+			'industry_id'            => $industry_id,
+			'industry_name'          => $industry_name,
+			'owner_name'             => sanitize_text_field( $data['ownerName'] ?? '' ),
+			'tax_code'               => sanitize_text_field( $data['taxCode'] ?? '' ),
+			'phone'                  => sanitize_text_field( $data['phone'] ?? '' ),
+			'email'                  => sanitize_email( $data['email'] ?? '' ),
+			'website'                => esc_url_raw( $data['website'] ?? '' ),
+			'address'                => sanitize_text_field( $data['address'] ?? '' ),
+			'hamlet_name'            => sanitize_text_field( $data['hamletName'] ?? '' ),
+			'lng'                    => (float) ( $data['lng'] ?? $data['coords'][0] ?? 106.793477 ),
+			'lat'                    => (float) ( $data['lat'] ?? $data['coords'][1] ?? 11.287678 ),
+			'hero_image'             => esc_url_raw( $data['heroImage'] ?? '' ),
+			'description'            => sanitize_textarea_field( $data['description'] ?? '' ),
+			'products_services_json' => wp_json_encode( $products_services, JSON_UNESCAPED_UNICODE ),
+			'gallery_json'           => wp_json_encode( $gallery ),
+			'status'                 => $status,
 		);
 	}
 
 	private static function format_row( array $row ) {
+		$raw_ps            = json_decode( (string) ( $row['products_services_json'] ?? '[]' ), true );
+		$products_services = array();
+		if ( is_array( $raw_ps ) ) {
+			foreach ( $raw_ps as $ps ) {
+				if ( is_array( $ps ) && ! empty( $ps['name'] ) ) {
+					$entry = array(
+						'name'        => (string) $ps['name'],
+						'description' => (string) ( $ps['description'] ?? '' ),
+					);
+					if ( ! empty( $ps['price'] ) ) {
+						$entry['price'] = (string) $ps['price'];
+					}
+					if ( ! empty( $ps['image'] ) ) {
+						$entry['image'] = (string) $ps['image'];
+					}
+					$products_services[] = $entry;
+				}
+			}
+		}
+
+		$raw_gal = json_decode( (string) ( $row['gallery_json'] ?? '[]' ), true );
+		$gallery = is_array( $raw_gal ) ? array_values( array_filter( $raw_gal, 'is_string' ) ) : array();
+
 		return array(
-			'id'           => (int) $row['id'],
-			'slug'         => $row['slug'],
-			'name'         => $row['name'],
-			'industryId'   => (int) $row['industry_id'],
-			'industryName' => $row['industry_name'],
-			'ownerName'    => $row['owner_name'],
-			'taxCode'      => $row['tax_code'],
-			'phone'        => $row['phone'],
-			'email'        => $row['email'],
-			'website'      => $row['website'],
-			'address'      => $row['address'],
-			'hamletName'   => $row['hamlet_name'],
-			'coords'       => array( (float) $row['lng'], (float) $row['lat'] ),
-			'lng'          => (float) $row['lng'],
-			'lat'          => (float) $row['lat'],
-			'heroImage'    => $row['hero_image'],
-			'description'  => (string) ( $row['description'] ?? '' ),
-			'status'       => $row['status'],
+			'id'               => (int) $row['id'],
+			'slug'             => $row['slug'],
+			'name'             => $row['name'],
+			'industryId'       => (int) $row['industry_id'],
+			'industryName'     => $row['industry_name'],
+			'ownerName'        => $row['owner_name'],
+			'taxCode'          => $row['tax_code'],
+			'phone'            => $row['phone'],
+			'email'            => $row['email'],
+			'website'          => $row['website'],
+			'address'          => $row['address'],
+			'hamletName'       => $row['hamlet_name'],
+			'coords'           => array( (float) $row['lng'], (float) $row['lat'] ),
+			'lng'              => (float) $row['lng'],
+			'lat'              => (float) $row['lat'],
+			'heroImage'        => $row['hero_image'],
+			'description'      => (string) ( $row['description'] ?? '' ),
+			'productsServices' => $products_services,
+			'gallery'          => $gallery,
+			'status'           => $row['status'],
 		);
 	}
 

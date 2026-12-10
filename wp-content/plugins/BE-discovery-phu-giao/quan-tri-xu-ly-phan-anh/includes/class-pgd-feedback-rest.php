@@ -29,7 +29,7 @@ class PGD_Feedback_REST {
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'lookup_feedback' ),
-				'permission_callback' => array( $this, 'can_manage' ),
+				'permission_callback' => '__return_true',
 			)
 		);
 
@@ -149,8 +149,9 @@ class PGD_Feedback_REST {
 	}
 
 	public function lookup_feedback( WP_REST_Request $req ) {
-		$code = (string) $req->get_param( 'code' );
-		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::lookup( $code ) ) );
+		$code        = (string) $req->get_param( 'code' );
+		$only_public = ! $this->can_manage();
+		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::lookup( $code, $only_public ) ) );
 	}
 
 	public function upload_attachment( WP_REST_Request $req ) {
@@ -215,7 +216,15 @@ class PGD_Feedback_REST {
 		$id = absint( $params['id'] ?? 0 );
 		$item = PGD_Feedback_Repo::get_by_id( $id );
 		if ( ! $item ) { return new WP_Error( 'pgd_not_found', 'Không tìm thấy phản ánh.', array( 'status' => 404 ) ); }
-		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::mark_received( $id ) ) );
+		$res = PGD_Feedback_Repo::mark_received(
+			$id,
+			(string) ( $params['handlerType'] ?? '' ),
+			(string) ( $params['dueDate'] ?? '' )
+		);
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		return rest_ensure_response( array( 'data' => $res ) );
 	}
 
 	public function update_feedback( WP_REST_Request $req ) {

@@ -180,22 +180,34 @@ class PGD_Feedback_Repo {
 		return $row ? self::format_row( $row ) : null;
 	}
 
-	public static function lookup( $code ) {
+	public static function lookup( $code, $only_public = true ) {
 		global $wpdb;
 		$table = PGD_Feedback_DB::table();
 		$clean = sanitize_text_field( trim( (string) $code ) );
 		if ( '' === $clean ) {
 			return array();
 		}
-		$rows = $wpdb->get_results(
+		$clean_phone = preg_replace( '/[\s.\-]+/', '', $clean );
+		$rows        = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE (ticket_code = %s OR sender_phone = %s) AND moderation_status != 'spam' ORDER BY id DESC LIMIT 20",
+				"SELECT * FROM {$table} WHERE (ticket_code = %s OR sender_phone = %s OR sender_phone = %s) AND moderation_status != 'spam' ORDER BY id DESC LIMIT 20",
 				$clean,
-				$clean
+				$clean,
+				$clean_phone
 			),
 			ARRAY_A
 		);
-		return is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+		$items = is_array( $rows ) ? array_map( array( __CLASS__, 'format_row' ), $rows ) : array();
+		if ( $only_public ) {
+			foreach ( $items as &$it ) {
+				$it['senderName']     = '';
+				$it['senderPhone']    = '';
+				$it['senderEmail']    = '';
+				$it['moderationNote'] = '';
+			}
+			unset( $it );
+		}
+		return $items;
 	}
 
 	public static function create( array $data ) {
@@ -221,6 +233,9 @@ class PGD_Feedback_Repo {
 		$sender_email = '' !== $raw_email ? sanitize_email( $raw_email ) : '';
 		$area         = sanitize_text_field( trim( (string) ( $data['area'] ?? '' ) ) );
 		$addr_detail  = sanitize_text_field( trim( (string) ( $data['addressDetail'] ?? '' ) ) );
+		$raw_consent  = sanitize_text_field( trim( (string) ( $data['consentAt'] ?? $data['consent_at'] ?? '' ) ) );
+		$consent_ts   = '' !== $raw_consent ? strtotime( $raw_consent ) : false;
+		$consent_at   = false !== $consent_ts ? wp_date( 'Y-m-d H:i:s', $consent_ts ) : null;
 		$latitude     = isset( $data['latitude'] ) && is_numeric( $data['latitude'] ) ? (float) $data['latitude'] : null;
 		$longitude    = isset( $data['longitude'] ) && is_numeric( $data['longitude'] ) ? (float) $data['longitude'] : null;
 		if ( null === $latitude || null === $longitude || $latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180 ) {
@@ -309,16 +324,63 @@ class PGD_Feedback_Repo {
 		return $created;
 	}
 
-	public static function mark_received( $id ) {
+	/**
+	 * Resolve department and staff assignment from handler type and hamlet area.
+	 *
+	 * @param string $handler_type Target handler ('truong_ap' or 'chinh_quyen').
+	 * @param string $area         Hamlet area name.
+	 * @return array<string,string>|WP_Error
+	 */
+	private static function resolve_handler_assignment( $handler_type, $area ) {
+		if ( 'truong_ap' === $handler_type ) {
+			$leader = self::get_hamlet_leader( $area );
+			if ( ! $leader ) {
+				return new WP_Error( 'pgd_no_hamlet_leader', 'Ấp này chưa có tài khoản Trưởng ấp đang hoạt động được gán. Hãy tạo hoặc gán đúng ấp cho tài khoản trước khi chuyển đơn.', array( 'status' => 409 ) );
+			}
+			return array(
+				'handler_type'        => 'truong_ap',
+				'assigned_department' => 'Ban điều hành ' . $leader['area'],
+				'assigned_staff'      => $leader['name'] . ' (Trưởng ' . $leader['area'] . ( $leader['phone'] ? ' - ' . $leader['phone'] : '' ) . ')',
+			);
+		}
+		return array(
+			'handler_type'        => 'chinh_quyen',
+			'assigned_department' => 'UBND Xã Phú Giáo',
+			'assigned_staff'      => '',
+		);
+	}
+
+	public static function mark_received( $id, $handler_type = '', $due_date = '' ) {
 		global $wpdb;
 		$existing = self::get_by_id( $id );
 		if ( ! $existing ) {
 			return null;
 		}
-		if ( 'submitted' === $existing['processStatus'] ) {
+		if ( in_array( $existing['processStatus'], array( 'submitted', 'received' ), true ) ) {
+			$ht = sanitize_key( (string) $handler_type );
+			if ( ! in_array( $ht, array( 'truong_ap', 'chinh_quyen' ), true ) ) {
+				$ht = in_array( $existing['handlerType'], array( 'truong_ap', 'chinh_quyen' ), true )
+					? $existing['handlerType']
+					: ( in_array( $existing['requestedHandlerType'] ?? '', array( 'truong_ap', 'chinh_quyen' ), true ) ? $existing['requestedHandlerType'] : 'truong_ap' );
+			}
+			$resolved = self::resolve_handler_assignment( $ht, $existing['area'] );
+			if ( ! is_array( $resolved ) ) {
+				return $resolved;
+			}
+			$fields = array_merge(
+				$resolved,
+				array(
+					'moderation_status' => 'verified',
+					'process_status'    => 'processing',
+				)
+			);
+			$due = sanitize_text_field( (string) $due_date );
+			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $due ) ) {
+				$fields['due_date'] = $due;
+			}
 			$wpdb->update(
 				PGD_Feedback_DB::table(),
-				array( 'moderation_status' => 'verified', 'process_status' => 'received' ),
+				$fields,
 				array( 'id' => absint( $id ) )
 			);
 			$updated = self::get_by_id( $id );
@@ -339,18 +401,11 @@ class PGD_Feedback_Repo {
 		if ( isset( $data['handlerType'] ) ) {
 			$ht = sanitize_key( $data['handlerType'] );
 			if ( in_array( $ht, array( 'truong_ap', 'chinh_quyen' ), true ) ) {
-				$fields['handler_type'] = $ht;
-				if ( 'truong_ap' === $ht ) {
-					$leader = self::get_hamlet_leader( $existing['area'] );
-					if ( ! $leader ) {
-						return new WP_Error( 'pgd_no_hamlet_leader', 'Ấp này chưa có tài khoản Trưởng ấp đang hoạt động được gán. Hãy tạo hoặc gán đúng ấp cho tài khoản trước khi chuyển đơn.', array( 'status' => 409 ) );
-					}
-					$fields['assigned_department'] = 'Ban điều hành ' . $leader['area'];
-					$fields['assigned_staff']      = $leader['name'] . ' (Trưởng ' . $leader['area'] . ( $leader['phone'] ? ' - ' . $leader['phone'] : '' ) . ')';
-				} else {
-					$fields['assigned_department'] = 'UBND Xã Phú Giáo';
-					$fields['assigned_staff']      = '';
+				$resolved = self::resolve_handler_assignment( $ht, $existing['area'] );
+				if ( ! is_array( $resolved ) ) {
+					return $resolved;
 				}
+				$fields = array_merge( $fields, $resolved );
 			}
 		}
 		if ( isset( $data['moderationStatus'] ) && isset( self::MODERATION_LABELS[ sanitize_key( $data['moderationStatus'] ) ] ) ) {
@@ -359,32 +414,25 @@ class PGD_Feedback_Repo {
 		if ( isset( $data['moderationNote'] ) ) {
 			$fields['moderation_note'] = sanitize_text_field( $data['moderationNote'] );
 		}
-		if ( isset( $data['assignedDepartment'] ) && 'truong_ap' !== ( $fields['handler_type'] ?? '' ) ) {
-			$fields['assigned_department'] = sanitize_text_field( $data['assignedDepartment'] );
-		}
-		if ( isset( $data['assignedStaff'] ) && 'truong_ap' !== ( $fields['handler_type'] ?? '' ) ) {
-			$fields['assigned_staff'] = sanitize_text_field( $data['assignedStaff'] );
-		}
 		if ( isset( $data['dueDate'] ) ) {
 			$due = sanitize_text_field( $data['dueDate'] );
 			$fields['due_date'] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $due ) ? $due : '';
 		}
-		$next_mod   = $fields['moderation_status'] ?? $existing['moderationStatus'];
-		$next_dept  = $fields['assigned_department'] ?? $existing['assignedDepartment'];
-		$next_staff = $fields['assigned_staff'] ?? $existing['assignedStaff'];
-		$cur_proc   = self::normalize_process_status( $existing['processStatus'] );
+		$next_mod     = $fields['moderation_status'] ?? $existing['moderationStatus'];
+		$next_handler = $fields['handler_type'] ?? $existing['handlerType'];
+		$cur_proc     = self::normalize_process_status( $existing['processStatus'] );
 
 		if ( ! empty( $data['closeTicket'] ) ) {
 			$fields['process_status'] = 'closed';
 		} elseif ( isset( $fields['moderation_status'] ) ) {
 			if ( 'verified' === $fields['moderation_status'] && 'submitted' === $cur_proc ) {
-				$fields['process_status'] = 'received';
+				$fields['process_status'] = in_array( $next_handler, array( 'truong_ap', 'chinh_quyen' ), true ) ? 'processing' : 'received';
 			} elseif ( in_array( $fields['moderation_status'], array( 'rejected', 'spam' ), true ) ) {
 				$fields['process_status'] = 'rejected';
 			}
 		}
 
-		if ( 'verified' === $next_mod && '' !== trim( $next_dept ) && '' !== trim( $next_staff ) ) {
+		if ( 'verified' === $next_mod && in_array( $next_handler, array( 'truong_ap', 'chinh_quyen' ), true ) ) {
 			if ( in_array( $fields['process_status'] ?? $cur_proc, array( 'submitted', 'received' ), true ) ) {
 				$fields['process_status'] = 'processing';
 			}

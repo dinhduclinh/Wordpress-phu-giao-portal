@@ -65,12 +65,16 @@ class PGD_Biz_REST {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => function ( WP_REST_Request $r ) {
-						$include_all = filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN ) && current_user_can( 'manage_options' );
-						$items       = PGD_Business_Repo::get_all(
+						$include_inactive = (
+							filter_var( $r->get_param( 'include_inactive' ), FILTER_VALIDATE_BOOLEAN ) ||
+							filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN )
+						) && current_user_can( 'manage_options' );
+						$items            = PGD_Business_Repo::get_all(
 							array(
+								'slug'        => $r->get_param( 'slug' ) ?: '',
 								'industry_id' => $r->get_param( 'industry_id' ),
 								'search'      => $r->get_param( 'search' ) ?: '',
-								'only_active' => ! $include_all,
+								'only_active' => ! $include_inactive,
 							)
 						);
 						return rest_ensure_response( array( 'data' => $items ) );
@@ -85,6 +89,26 @@ class PGD_Biz_REST {
 					},
 					'permission_callback' => array( $this, 'admin_check' ),
 				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/businesses/by-slug/(?P<slug>[a-zA-Z0-9_-]+)',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => function ( WP_REST_Request $r ) {
+					$include_inactive = (
+						filter_var( $r->get_param( 'include_inactive' ), FILTER_VALIDATE_BOOLEAN ) ||
+						filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN )
+					) && current_user_can( 'manage_options' );
+					$item             = PGD_Business_Repo::get_by_slug( $r->get_param( 'slug' ), ! $include_inactive );
+					if ( ! $item ) {
+						return new WP_Error( 'pgd_not_found', 'Không tìm thấy hồ sơ doanh nghiệp.', array( 'status' => 404 ) );
+					}
+					return rest_ensure_response( array( 'data' => $item ) );
+				},
+				'permission_callback' => '__return_true',
 			)
 		);
 

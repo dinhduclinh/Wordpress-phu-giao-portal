@@ -66,6 +66,8 @@ class PGD_Biz_DB {
 			lat decimal(10,6) NOT NULL DEFAULT 11.287678,
 			hero_image varchar(1000) NOT NULL DEFAULT '',
 			description text NULL,
+			products_services_json longtext NULL,
+			gallery_json longtext NULL,
 			status varchar(30) NOT NULL DEFAULT 'active',
 			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -109,7 +111,56 @@ class PGD_Biz_DB {
 		dbDelta( $sql_businesses );
 		dbDelta( $sql_biz_industries );
 		dbDelta( $sql_projects );
-		$wpdb->query( "INSERT IGNORE INTO {$biz_ind_table} (business_id, industry_id) SELECT id, industry_id FROM {$businesses_table} WHERE industry_id > 0" );
+
+		if ( defined( 'PG4WP_ROOT' ) ) {
+			try {
+				$wpdb->query( "ALTER TABLE {$businesses_table} ADD COLUMN products_services_json text NULL" );
+			} catch ( \Throwable $e ) {
+				// Ignore if column already exists.
+			}
+			try {
+				$wpdb->query( "ALTER TABLE {$businesses_table} ADD COLUMN gallery_json text NULL" );
+			} catch ( \Throwable $e ) {
+				// Ignore if column already exists.
+			}
+		} else {
+			try {
+				$biz_cols = $wpdb->get_col( "SHOW COLUMNS FROM {$businesses_table}", 0 );
+				if ( is_array( $biz_cols ) ) {
+					if ( ! in_array( 'products_services_json', $biz_cols, true ) ) {
+						$wpdb->query( "ALTER TABLE {$businesses_table} ADD COLUMN products_services_json longtext NULL AFTER description" );
+					}
+					if ( ! in_array( 'gallery_json', $biz_cols, true ) ) {
+						$wpdb->query( "ALTER TABLE {$businesses_table} ADD COLUMN gallery_json longtext NULL AFTER products_services_json" );
+					}
+				}
+			} catch ( \Throwable $e ) {
+				// Ignore on non-MySQL drivers.
+			}
+		}
+
+		$biz_rows = $wpdb->get_results( "SELECT id, industry_id FROM {$businesses_table} WHERE industry_id > 0", ARRAY_A );
+		if ( is_array( $biz_rows ) ) {
+			foreach ( $biz_rows as $br ) {
+				$exists = (int) $wpdb->get_var(
+					$wpdb->prepare(
+						"SELECT COUNT(*) FROM {$biz_ind_table} WHERE business_id = %d AND industry_id = %d",
+						(int) $br['id'],
+						(int) $br['industry_id']
+					)
+				);
+				if ( 0 === $exists ) {
+					$wpdb->insert(
+						$biz_ind_table,
+						array(
+							'business_id' => (int) $br['id'],
+							'industry_id' => (int) $br['industry_id'],
+						),
+						array( '%d', '%d' )
+					);
+				}
+			}
+		}
 		update_option( 'pgd_biz_db_version', PGD_BIZ_DB_VERSION );
 	}
 

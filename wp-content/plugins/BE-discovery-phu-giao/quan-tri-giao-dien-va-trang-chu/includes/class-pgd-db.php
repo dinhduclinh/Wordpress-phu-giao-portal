@@ -32,6 +32,14 @@ class PGD_DB {
 	}
 
 	/**
+	 * Return full table name for home highlights.
+	 */
+	public static function highlights_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_highlights';
+	}
+
+	/**
 	 * Create or update database tables using dbDelta.
 	 */
 	public static function install() {
@@ -107,9 +115,30 @@ class PGD_DB {
 			KEY idx_lib_type_cat (media_type, category, is_active, sort_order)
 		) {$charset_collate};";
 
+		$highlights_table = self::highlights_table();
+		$sql_highlights   = "CREATE TABLE {$highlights_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			category varchar(40) NOT NULL DEFAULT 'chi_tieu',
+			title varchar(255) NOT NULL,
+			metric_value varchar(120) NOT NULL DEFAULT '',
+			description text NULL,
+			image_url varchar(1000) NOT NULL DEFAULT '',
+			link_url varchar(1000) NOT NULL DEFAULT '',
+			sort_order int(11) NOT NULL DEFAULT 0,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY idx_cat_active_order (category, is_active, sort_order)
+		) {$charset_collate};";
+
 		dbDelta( $sql_banners );
 		dbDelta( $sql_links );
 		dbDelta( $sql_library );
+		dbDelta( $sql_highlights );
+		if ( class_exists( 'PGD_Home_Sections_Repository' ) ) {
+			PGD_Home_Sections_Repository::migrate_legacy_labels();
+		}
 		update_option( 'pgd_banner_db_version', PGD_BANNER_DB_VERSION );
 	}
 

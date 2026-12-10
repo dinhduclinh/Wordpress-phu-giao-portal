@@ -129,9 +129,64 @@
 		});
 	}
 	if ($('#pgd-biz-tbody').length) {
+		function addProductRow(item = {}) {
+			const $row = $(`
+				<div class="pgd-bz-prod-row" style="padding:8px 10px;border:1px solid #dcdcde;border-radius:4px;background:#f9fafb;display:flex;flex-direction:column;gap:6px;">
+					<div style="display:flex;gap:6px;align-items:center;">
+						<input type="text" class="pgd-bz-prod-name" placeholder="Tên sản phẩm / dịch vụ *" style="flex:2;" />
+						<input type="text" class="pgd-bz-prod-price" placeholder="Giá tham khảo (tuỳ chọn)" style="flex:1;" />
+						<button type="button" class="button button-small pgd-bz-prod-del">&times;</button>
+					</div>
+					<div style="display:flex;gap:6px;align-items:center;">
+						<input type="text" class="pgd-bz-prod-image" placeholder="URL hình ảnh (tuỳ chọn)" style="flex:1;" />
+						<button type="button" class="button button-small pgd-bz-prod-upload">Chọn ảnh</button>
+					</div>
+					<input type="text" class="pgd-bz-prod-desc" placeholder="Mô tả ngắn sản phẩm / dịch vụ" style="width:100%;" />
+				</div>
+			`);
+			$row.find('.pgd-bz-prod-name').val(item.name || '');
+			$row.find('.pgd-bz-prod-price').val(item.price || '');
+			$row.find('.pgd-bz-prod-image').val(item.image || '');
+			$row.find('.pgd-bz-prod-desc').val(item.description || '');
+			$('#pgd-bz-products-list').append($row);
+		}
+		function addGalleryRow(url = '') {
+			const $row = $(`
+				<div class="pgd-bz-gal-row" style="display:flex;gap:6px;align-items:center;">
+					<input type="text" class="pgd-bz-gal-url regular-text" placeholder="URL hình ảnh..." style="flex:1;" />
+					<button type="button" class="button button-small pgd-bz-gal-upload">Chọn ảnh</button>
+					<button type="button" class="button button-small pgd-bz-gal-del">&times;</button>
+				</div>
+			`);
+			$row.find('.pgd-bz-gal-url').val(url || '');
+			$('#pgd-bz-gallery-list').append($row);
+		}
+		function renderProductsAndGallery(products, gallery) {
+			$('#pgd-bz-products-list').empty();
+			(Array.isArray(products) ? products : []).forEach((p) => addProductRow(p));
+			$('#pgd-bz-gallery-list').empty();
+			(Array.isArray(gallery) ? gallery : []).forEach((u) => addGalleryRow(u));
+		}
+		$('#pgd-bz-add-product').on('click', () => addProductRow());
+		$('#pgd-bz-add-gallery').on('click', () => addGalleryRow());
+		$(document).on('click', '.pgd-bz-prod-del', function () { $(this).closest('.pgd-bz-prod-row').remove(); });
+		$(document).on('click', '.pgd-bz-gal-del', function () { $(this).closest('.pgd-bz-gal-row').remove(); });
+		$(document).on('click', '.pgd-bz-prod-upload', function () {
+			const $input = $(this).closest('.pgd-bz-prod-row').find('.pgd-bz-prod-image');
+			const frame = wp.media({ title: 'Chọn ảnh sản phẩm / dịch vụ', library: { type: 'image' }, multiple: false });
+			frame.on('select', () => $input.val(frame.state().get('selection').first().toJSON().url));
+			frame.open();
+		});
+		$(document).on('click', '.pgd-bz-gal-upload', function () {
+			const $input = $(this).closest('.pgd-bz-gal-row').find('.pgd-bz-gal-url');
+			const frame = wp.media({ title: 'Chọn ảnh thư viện', library: { type: 'image' }, multiple: false });
+			frame.on('select', () => $input.val(frame.state().get('selection').first().toJSON().url));
+			frame.open();
+		});
+
 		loadIndustriesSelect();
 		loadBusinesses();
-		$('#pgd-add-biz-btn').on('click', (e) => { e.preventDefault(); $('#pgd-biz-form')[0].reset(); $('.pgd-bz-ind-cb').prop('checked', false); $('#pgd-bz-id').val(''); $('#pgd-biz-modal-title').text('Thêm doanh nghiệp'); $('#pgd-biz-modal').fadeIn(120); });
+		$('#pgd-add-biz-btn').on('click', (e) => { e.preventDefault(); $('#pgd-biz-form')[0].reset(); $('.pgd-bz-ind-cb').prop('checked', false); renderProductsAndGallery([], []); $('#pgd-bz-id').val(''); $('#pgd-biz-modal-title').text('Thêm doanh nghiệp'); $('#pgd-biz-modal').fadeIn(120); });
 		$(document).on('click', '.pgd-biz-close, #pgd-biz-modal .pgd-modal-backdrop', () => $('#pgd-biz-modal').fadeOut(120));
 		$('#pgd-bz-upload').on('click', () => {
 			const frame = wp.media({ title: 'Chọn ảnh doanh nghiệp', library: { type: 'image' }, multiple: false });
@@ -159,6 +214,7 @@
 			$('#pgd-bz-hamlet').val(b.hamletName || '');
 			$('#pgd-bz-image').val(b.heroImage || '');
 			$('#pgd-bz-desc').val(b.description || '');
+			renderProductsAndGallery(b.productsServices || [], b.gallery || []);
 			$('#pgd-biz-modal').fadeIn(120);
 		});
 		$(document).on('click', '.pgd-bz-del', function (e) {
@@ -183,6 +239,13 @@
 				hamletName: $('#pgd-bz-hamlet').val().trim(),
 				heroImage: $('#pgd-bz-image').val().trim(),
 				description: $('#pgd-bz-desc').val().trim(),
+				productsServices: $('#pgd-bz-products-list .pgd-bz-prod-row').map((_, el) => ({
+					name: $(el).find('.pgd-bz-prod-name').val().trim(),
+					description: $(el).find('.pgd-bz-prod-desc').val().trim(),
+					price: $(el).find('.pgd-bz-prod-price').val().trim(),
+					image: $(el).find('.pgd-bz-prod-image').val().trim(),
+				})).get().filter((p) => p.name),
+				gallery: $('#pgd-bz-gallery-list .pgd-bz-gal-url').map((_, el) => $(el).val().trim()).get().filter(Boolean),
 			}).done(() => { $('#pgd-biz-modal').fadeOut(120); showNotice('Đã lưu doanh nghiệp.'); loadBusinesses(); })
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu doanh nghiệp.', 'error'));
 		});

@@ -110,6 +110,15 @@
 			$('#pgd-ci-geography').val(d.geography || '');
 			$('#pgd-ci-economy').val(d.economy || '');
 			$('#pgd-ci-society').val(d.society || '');
+			$('#pgd-ci-address').val(d.address || '');
+			$('#pgd-ci-phone').val(d.phone || '');
+			$('#pgd-ci-email').val(d.email || '');
+			$('#pgd-ci-hours').val(d.workingHours || '');
+			$('#pgd-ci-portal-url').val(d.portalUrl || '');
+			if (Array.isArray(d.centerCoords) && d.centerCoords.length === 2) {
+				$('#pgd-ci-center-lng').val(d.centerCoords[0]);
+				$('#pgd-ci-center-lat').val(d.centerCoords[1]);
+			}
 		});
 		$('#pgd-commune-form').on('submit', function (e) {
 			e.preventDefault();
@@ -118,6 +127,13 @@
 				geography: $('#pgd-ci-geography').val(),
 				economy: $('#pgd-ci-economy').val(),
 				society: $('#pgd-ci-society').val(),
+				address: $('#pgd-ci-address').val(),
+				phone: $('#pgd-ci-phone').val(),
+				email: $('#pgd-ci-email').val(),
+				workingHours: $('#pgd-ci-hours').val(),
+				portalUrl: $('#pgd-ci-portal-url').val(),
+				centerLng: $('#pgd-ci-center-lng').val(),
+				centerLat: $('#pgd-ci-center-lat').val(),
 			}).done(() => showNotice('Đã lưu thông tin xã.')).fail(() => showNotice('Lỗi lưu thông tin xã.', 'error'));
 		});
 	}

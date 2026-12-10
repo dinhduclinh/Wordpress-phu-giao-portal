@@ -49,9 +49,7 @@ class PGD_Feedback_Admin {
 	}
 
 	public function render_list_page() {
-		$action = sanitize_key( $_GET['action'] ?? 'view' );
-		$mode   = 'assign' === $action ? 'assign' : 'view';
-		$this->render_mode_page( $mode, 'pgd-feedbacks', 'Danh sách phản ánh' );
+		$this->render_mode_page( 'view', 'pgd-feedbacks', 'Danh sách phản ánh' );
 	}
 
 	public function render_reply_page() {
@@ -118,7 +116,7 @@ class PGD_Feedback_Admin {
 						<th style="width:29%;">Tiêu đề &amp; Người gửi</th>
 						<th style="width:19%;">Phân loại</th>
 						<th style="width:13%;">Kiểm duyệt</th>
-						<th style="width:20%;">Phân công &amp; Tiến độ</th>
+						<th style="width:20%;">Đơn vị xử lý &amp; Tiến độ</th>
 					</tr>
 				</thead>
 				<tbody id="pgd-fb-tbody">
@@ -135,7 +133,7 @@ class PGD_Feedback_Admin {
 
 	private function render_detail_page( $feedback_id, $mode = 'view', $page_slug = 'pgd-feedbacks' ) {
 		$back_url  = admin_url( 'admin.php?page=' . $page_slug );
-		$btn_label = 'assign' === $mode ? 'Lưu phân công xử lý' : 'Gửi trả lời phản ánh';
+		$btn_label = 'Gửi trả lời phản ánh';
 		?>
 		<div class="wrap pgd-fb-admin-wrap" id="pgd-fb-detail-page" data-id="<?php echo esc_attr( $feedback_id ); ?>" data-mode="<?php echo esc_attr( $mode ); ?>" data-back-url="<?php echo esc_url( $back_url ); ?>">
 			<div class="pgd-fb-page-header">
@@ -165,16 +163,21 @@ class PGD_Feedback_Admin {
 
 			<?php if ( 'view' === $mode ) : ?>
 			<div class="pgd-fb-section pgd-fb-moderation-card" id="pgd-fb-mod-box">
-				<h4><span class="dashicons dashicons-shield"></span> Kiểm duyệt &amp; Tiếp nhận & chuyển đơn</h4>
-				<p class="description" style="margin:0 0 10px;">Xem xét nội dung công dân gửi, sau đó chọn <strong>Tiếp nhận</strong> để chuyển sang bước phân công xử lý, hoặc <strong>Từ chối</strong> / <strong>Đánh dấu Spam</strong> nếu không hợp lệ.</p>
-				<label for="pgd-fb-mod-handler" style="display:block;margin-bottom:4px;font-weight:600;">Đối tượng tiếp nhận xử lý</label>
-				<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-					<select id="pgd-fb-mod-handler" style="width:auto;min-width:220px;">
-						<option value="truong_ap">Trưởng ấp</option>
-						<option value="chinh_quyen">Chính quyền (UBND Xã)</option>
-					</select>
-					<button type="button" id="pgd-fb-btn-switch-handler" class="button">Lưu đổi đối tượng</button>
-					<span id="pgd-fb-mod-handler-hint" class="description"></span>
+				<h4><span class="dashicons dashicons-shield"></span> Kiểm duyệt &amp; Tiếp nhận đơn</h4>
+				<p class="description" style="margin:0 0 10px;">Xem xét nội dung công dân gửi, chọn đối tượng tiếp nhận (mặc định chuyển trực tiếp cho Trưởng ấp) rồi bấm <strong>Tiếp nhận đơn</strong> để chuyển sang <strong>Đang xử lý</strong>, hoặc <strong>Từ chối</strong> / <strong>Đánh dấu Spam</strong> nếu không hợp lệ.</p>
+				<div style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+					<div>
+						<label for="pgd-fb-mod-handler" style="display:block;margin-bottom:4px;font-weight:600;">Đối tượng tiếp nhận xử lý</label>
+						<select id="pgd-fb-mod-handler" style="width:auto;min-width:220px;">
+							<option value="truong_ap">Trưởng ấp</option>
+							<option value="chinh_quyen">Chính quyền (UBND Xã)</option>
+						</select>
+					</div>
+					<div>
+						<label for="pgd-fb-mod-due" style="display:block;margin-bottom:4px;font-weight:600;">Thời hạn giải quyết</label>
+						<input type="date" id="pgd-fb-mod-due" />
+					</div>
+					<span id="pgd-fb-mod-handler-hint" class="description" style="padding-bottom:6px;"></span>
 				</div>
 				<div class="pgd-fb-mod-actions" id="pgd-fb-mod-actions">
 					<button type="button" id="pgd-fb-btn-received" class="pgd-fb-action-btn pgd-fb-btn-accept"><span>Tiếp nhận đơn</span></button>
@@ -213,35 +216,8 @@ class PGD_Feedback_Admin {
 			<?php else : ?>
 			<form id="pgd-fb-form">
 				<input type="hidden" id="pgd-fb-id" value="<?php echo esc_attr( $feedback_id ); ?>" />
-				<?php if ( 'assign' === $mode ) : ?>
-				<div class="pgd-fb-section">
-					<h4><span class="dashicons dashicons-groups"></span> Phân công đơn vị &amp; cán bộ xử lý</h4>
-					<div class="pgd-fb-grid" style="margin-top:8px;">
-						<div>
-							<label for="pgd-fb-handler">Đối tượng xử lý <span style="color:#d63638;">*</span></label>
-							<select id="pgd-fb-handler" style="width:100%;">
-								<option value="truong_ap">Trưởng ấp</option>
-								<option value="chinh_quyen">Chính quyền (UBND Xã)</option>
-							</select>
-						</div>
-						<div>
-							<label for="pgd-fb-dept">Bộ phận phụ trách <span style="color:#d63638;">*</span></label>
-							<input type="text" id="pgd-fb-dept" required placeholder="VD: Tổ Đô thị, Công an Xã, Địa chính..." />
-						</div>
-						<div>
-							<label for="pgd-fb-staff">Cán bộ xử lý <span style="color:#d63638;">*</span></label>
-							<input type="text" id="pgd-fb-staff" required placeholder="Họ tên cán bộ phụ trách..." />
-						</div>
-						<div>
-							<label for="pgd-fb-due">Thời hạn giải quyết</label>
-							<input type="date" id="pgd-fb-due" />
-						</div>
-					</div>
-					<p class="description" style="margin-top:12px;">Khi lưu phân công đầy đủ bộ phận và cán bộ xử lý, trạng thái tự động chuyển sang <strong>Đang xử lý</strong>.</p>
-				</div>
-				<?php else : ?>
 				<div class="pgd-fb-section" style="margin-bottom:14px;">
-					<h4><span class="dashicons dashicons-businessperson"></span> Thông tin phân công xử lý</h4>
+					<h4><span class="dashicons dashicons-businessperson"></span> Thông tin đơn vị xử lý</h4>
 					<div id="pgd-fb-assign-summary" class="description" style="font-size:13px;color:#1e293b;">Đang tải...</div>
 					<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
 						<span class="description">Nếu đơn vị hiện tại không xử lý được, có thể chuyển đối tượng:</span>
@@ -260,7 +236,6 @@ class PGD_Feedback_Admin {
 					</div>
 					<div id="pgd-fb-evidence-list" class="pgd-fb-gallery" style="margin-top:12px;"></div>
 				</div>
-				<?php endif; ?>
 
 				<div class="pgd-fb-page-actions">
 					<a href="<?php echo esc_url( $back_url ); ?>" class="pgd-fb-back-btn">
