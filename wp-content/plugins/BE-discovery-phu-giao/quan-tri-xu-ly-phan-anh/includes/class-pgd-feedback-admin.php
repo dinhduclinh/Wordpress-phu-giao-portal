@@ -68,6 +68,7 @@ class PGD_Feedback_Admin {
 			<hr class="wp-header-end">
 			<div id="pgd-fb-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 
+			<?php $is_hamlet_leader = in_array( 'pgd_hamlet_leader', (array) wp_get_current_user()->roles, true ); ?>
 			<div class="pgd-fb-filters">
 				<select id="pgd-fb-f-field">
 					<option value="all">Tất cả lĩnh vực</option>
@@ -75,24 +76,28 @@ class PGD_Feedback_Admin {
 						<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<?php if ( ! $is_hamlet_leader ) : ?>
 				<select id="pgd-fb-f-area">
 					<option value="all">Tất cả địa bàn</option>
 					<?php foreach ( PGD_Feedback_Repo::get_area_options() as $area_opt ) : ?>
 						<option value="<?php echo esc_attr( $area_opt ); ?>"><?php echo esc_html( $area_opt ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<?php endif; ?>
 				<select id="pgd-fb-f-priority">
 					<option value="all">Tất cả mức ưu tiên</option>
 					<?php foreach ( PGD_Feedback_Repo::PRIORITY_LABELS as $k => $v ) : ?>
 						<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<?php if ( ! $is_hamlet_leader ) : ?>
 				<select id="pgd-fb-f-handler">
 					<option value="all">Tất cả đối tượng xử lý</option>
 					<?php foreach ( PGD_Feedback_Repo::HANDLER_TYPES as $k => $v ) : ?>
 						<option value="<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $v ); ?></option>
 					<?php endforeach; ?>
 				</select>
+				<?php endif; ?>
 				<select id="pgd-fb-f-mod">
 					<option value="all">Tất cả kiểm duyệt</option>
 					<?php foreach ( PGD_Feedback_Repo::MODERATION_LABELS as $k => $v ) : ?>

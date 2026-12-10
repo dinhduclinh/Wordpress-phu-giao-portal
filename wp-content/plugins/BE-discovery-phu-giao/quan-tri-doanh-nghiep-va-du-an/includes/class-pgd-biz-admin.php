@@ -27,6 +27,7 @@ class PGD_Biz_Admin {
 
 		$submenus = array(
 			array( $parent, 'Quản lý doanh nghiệp', 'render_businesses_page' ),
+			array( 'pgd-industrial-parks', 'Quản lý Khu công nghiệp', 'render_industrial_parks_page' ),
 			array( 'pgd-industries', 'Quản lý ngành nghề', 'render_industries_page' ),
 			array( 'pgd-business-locations', 'Vị trí doanh nghiệp', 'render_business_locations_page' ),
 			array( 'pgd-projects', 'Quản lý công trình, dự án', 'render_projects_page' ),
@@ -39,7 +40,7 @@ class PGD_Biz_Admin {
 	}
 
 	public function enqueue_assets( $hook ) {
-		$slugs = array( 'pgd-businesses', 'pgd-industries', 'pgd-business-locations', 'pgd-projects', 'pgd-project-progress' );
+		$slugs = array( 'pgd-businesses', 'pgd-industrial-parks', 'pgd-industries', 'pgd-business-locations', 'pgd-projects', 'pgd-project-progress' );
 		$match = false;
 		foreach ( $slugs as $slug ) {
 			if ( false !== strpos( $hook, $slug ) ) {
@@ -350,6 +351,182 @@ class PGD_Biz_Admin {
 						<div class="pgd-modal-footer">
 							<button type="button" class="button pgd-prog-close">Hủy</button>
 							<button type="submit" class="button button-primary">Lưu tiến độ</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	public function render_industrial_parks_page() {
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline">Quản lý Khu công nghiệp</h1>
+			<a href="#" class="page-title-action" id="pgd-add-ip-btn">Thêm Khu công nghiệp</a>
+			<hr class="wp-header-end">
+			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<h2 style="margin-top:16px;">1. Danh sách Khu công nghiệp</h2>
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:8px;">
+				<thead>
+					<tr>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column column-primary" style="width:28%;">Tên Khu công nghiệp</th>
+						<th class="manage-column" style="width:12%;">Mã KCN</th>
+						<th class="manage-column" style="width:15%;">Ấp / Địa bàn</th>
+						<th class="manage-column" style="width:12%;">Diện tích</th>
+						<th class="manage-column" style="width:14%;">Số công ty / lô</th>
+						<th class="manage-column" style="width:14%;">Hiển thị</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-ip-tbody"></tbody>
+			</table>
+
+			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:28px;">
+				<h2 style="margin:0;">2. Công ty / Phân lô trong Khu công nghiệp</h2>
+				<div style="display:flex;align-items:center;gap:8px;">
+					<label for="pgd-ipc-filter-park" style="font-weight:600;">Lọc theo KCN:</label>
+					<select id="pgd-ipc-filter-park" style="min-width:220px;">
+						<option value="0">Tất cả Khu công nghiệp</option>
+					</select>
+					<a href="#" class="button button-primary" id="pgd-add-ipc-btn">+ Thêm công ty trong KCN</a>
+				</div>
+			</div>
+
+			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:10px;">
+				<thead>
+					<tr>
+						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+						<th class="manage-column" style="width:10%;">Mã lô</th>
+						<th class="manage-column column-primary" style="width:27%;">Tên công ty</th>
+						<th class="manage-column" style="width:18%;">Khu công nghiệp</th>
+						<th class="manage-column" style="width:16%;">Ngành nghề</th>
+						<th class="manage-column" style="width:10%;">Diện tích</th>
+						<th class="manage-column" style="width:14%;">Trạng thái</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-ipc-tbody"></tbody>
+			</table>
+
+			<!-- Modal Khu công nghiệp -->
+			<div id="pgd-ip-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog" style="max-width:720px;">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-ip-modal-title">Thêm mới Khu công nghiệp</h2>
+						<button type="button" class="pgd-modal-close pgd-ip-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-ip-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-ip-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr><th><label for="pgd-ip-name">Tên Khu công nghiệp *</label></th><td><input type="text" id="pgd-ip-name" class="regular-text" required placeholder="VD: Khu công nghiệp Tam Lập" /></td></tr>
+								<tr>
+									<th><label for="pgd-ip-code">Mã KCN &amp; Ấp/Địa bàn</label></th>
+									<td>
+										<div class="pgd-flex-row">
+											<input type="text" id="pgd-ip-code" placeholder="Mã: KCN-TL01" style="width:140px;" />
+											<input type="text" id="pgd-ip-hamlet" placeholder="VD: Ấp Tam Lập" style="flex:1;" />
+										</div>
+									</td>
+								</tr>
+								<tr><th><label for="pgd-ip-address">Địa chỉ</label></th><td><input type="text" id="pgd-ip-address" class="regular-text" placeholder="Ấp Tam Lập, Xã Phú Giáo" /></td></tr>
+								<tr>
+									<th><label for="pgd-ip-area">Diện tích (ha) &amp; Màu viền</label></th>
+									<td>
+										<div class="pgd-flex-row">
+											<input type="number" step="0.01" id="pgd-ip-area" style="width:130px;" placeholder="120" />
+											<input type="color" id="pgd-ip-color" value="#ea580c" style="width:48px;height:32px;padding:2px;" />
+											<label style="display:inline-flex;align-items:center;gap:6px;margin-left:10px;">
+												<input type="checkbox" id="pgd-ip-active" checked /> Hiển thị trên bản đồ
+											</label>
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-ip-polygon">Chuỗi tọa độ ranh giới *</label></th>
+									<td>
+										<textarea id="pgd-ip-polygon" rows="5" class="large-text code" required placeholder="[[106.892, 11.298], [106.924, 11.298], [106.924, 11.320], [106.892, 11.320], [106.892, 11.298]]"></textarea>
+										<p class="description">Nhập mảng JSON <code>[[kinh_do, vi_do], ...]</code>, GeoJSON Polygon, hoặc mỗi dòng một cặp <code>kinh_do, vi_do</code>. Hệ thống tự động đóng vòng và tính tọa độ tâm.</p>
+									</td>
+								</tr>
+								<tr><th><label for="pgd-ip-desc">Mô tả</label></th><td><textarea id="pgd-ip-desc" rows="3" class="large-text"></textarea></td></tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-ip-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu Khu công nghiệp</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Modal Công ty trong Khu công nghiệp -->
+			<div id="pgd-ipc-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog" style="max-width:720px;">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-ipc-modal-title">Thêm công ty trong Khu công nghiệp</h2>
+						<button type="button" class="pgd-modal-close pgd-ipc-close" aria-label="Đóng">&times;</button>
+					</div>
+					<form id="pgd-ipc-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-ipc-id" />
+						<table class="form-table" role="presentation">
+							<tbody>
+								<tr>
+									<th><label for="pgd-ipc-park">Thuộc Khu công nghiệp *</label></th>
+									<td><select id="pgd-ipc-park" required style="min-width:260px;"></select></td>
+								</tr>
+								<tr>
+									<th><label for="pgd-ipc-lot">Mã lô &amp; Tên công ty *</label></th>
+									<td>
+										<div class="pgd-flex-row">
+											<input type="text" id="pgd-ipc-lot" placeholder="VD: Lô A1" style="width:110px;" />
+											<input type="text" id="pgd-ipc-name" required placeholder="Tên công ty / nhà máy..." style="flex:1;" />
+										</div>
+									</td>
+								</tr>
+								<tr><th><label for="pgd-ipc-industry">Ngành nghề sản xuất</label></th><td><input type="text" id="pgd-ipc-industry" class="regular-text" placeholder="VD: Chế biến gỗ, Cơ khí chính xác..." /></td></tr>
+								<tr>
+									<th><label for="pgd-ipc-rep">Đại diện &amp; SĐT liên hệ</label></th>
+									<td>
+										<div class="pgd-flex-row">
+											<input type="text" id="pgd-ipc-rep" placeholder="Họ tên người đại diện" style="flex:1;" />
+											<input type="text" id="pgd-ipc-phone" placeholder="Số điện thoại" style="width:170px;" />
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-ipc-area">Diện tích (ha), Trạng thái &amp; Màu lô</label></th>
+									<td>
+										<div class="pgd-flex-row">
+											<input type="number" step="0.01" id="pgd-ipc-area" style="width:100px;" placeholder="25" />
+											<select id="pgd-ipc-status">
+												<option value="operating">Đang hoạt động</option>
+												<option value="constructing">Đang xây dựng</option>
+												<option value="available">Đất trống / Kêu gọi đầu tư</option>
+											</select>
+											<input type="color" id="pgd-ipc-color" value="#f97316" style="width:48px;height:32px;padding:2px;" />
+											<label style="display:inline-flex;align-items:center;gap:6px;">
+												<input type="checkbox" id="pgd-ipc-active" checked /> Hiển thị
+											</label>
+										</div>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-ipc-polygon">Chuỗi tọa độ lô công ty *</label></th>
+									<td>
+										<textarea id="pgd-ipc-polygon" rows="5" class="large-text code" required placeholder="[[106.892, 11.309], [106.908, 11.309], [106.908, 11.320], [106.892, 11.320], [106.892, 11.309]]"></textarea>
+										<p class="description">Nhập mảng JSON <code>[[kinh_do, vi_do], ...]</code>, GeoJSON Polygon, hoặc mỗi dòng <code>kinh_do, vi_do</code> để vẽ miếng lô công ty trên bản đồ.</p>
+									</td>
+								</tr>
+								<tr><th><label for="pgd-ipc-desc">Mô tả</label></th><td><textarea id="pgd-ipc-desc" rows="3" class="large-text"></textarea></td></tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-ipc-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu công ty</button>
 						</div>
 					</form>
 				</div>

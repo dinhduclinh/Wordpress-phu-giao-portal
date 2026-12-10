@@ -27,6 +27,16 @@ class PGD_Biz_DB {
 		return $wpdb->prefix . 'pgd_projects';
 	}
 
+	public static function industrial_parks_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_industrial_parks';
+	}
+
+	public static function industrial_park_companies_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'pgd_industrial_park_companies';
+	}
+
 	public static function install() {
 		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -36,6 +46,8 @@ class PGD_Biz_DB {
 		$businesses_table = self::businesses_table();
 		$biz_ind_table    = self::business_industries_table();
 		$projects_table   = self::projects_table();
+		$parks_table      = self::industrial_parks_table();
+		$park_cos_table   = self::industrial_park_companies_table();
 
 		$sql_industries = "CREATE TABLE {$industries_table} (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -107,10 +119,54 @@ class PGD_Biz_DB {
 			KEY idx_industry (industry_id)
 		) {$charset_collate};";
 
+		$sql_parks = "CREATE TABLE {$parks_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			code varchar(60) NOT NULL DEFAULT '',
+			name varchar(255) NOT NULL,
+			hamlet varchar(120) NOT NULL DEFAULT '',
+			address varchar(500) NOT NULL DEFAULT '',
+			area_ha decimal(10,2) NOT NULL DEFAULT 0,
+			color varchar(20) NOT NULL DEFAULT '#ea580c',
+			description longtext NULL,
+			polygon_json longtext NULL,
+			center_lat decimal(10,6) NOT NULL DEFAULT 0,
+			center_lng decimal(10,6) NOT NULL DEFAULT 0,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY idx_active (is_active)
+		) {$charset_collate};";
+
+		$sql_park_cos = "CREATE TABLE {$park_cos_table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			park_id bigint(20) unsigned NOT NULL,
+			lot_code varchar(60) NOT NULL DEFAULT '',
+			name varchar(255) NOT NULL,
+			industry varchar(255) NOT NULL DEFAULT '',
+			area_ha decimal(10,2) NOT NULL DEFAULT 0,
+			representative varchar(255) NOT NULL DEFAULT '',
+			contact_phone varchar(80) NOT NULL DEFAULT '',
+			status varchar(30) NOT NULL DEFAULT 'operating',
+			color varchar(20) NOT NULL DEFAULT '#f97316',
+			description longtext NULL,
+			polygon_json longtext NULL,
+			center_lat decimal(10,6) NOT NULL DEFAULT 0,
+			center_lng decimal(10,6) NOT NULL DEFAULT 0,
+			is_active tinyint(1) NOT NULL DEFAULT 1,
+			created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			PRIMARY KEY  (id),
+			KEY idx_park (park_id),
+			KEY idx_active (is_active)
+		) {$charset_collate};";
+
 		dbDelta( $sql_industries );
 		dbDelta( $sql_businesses );
 		dbDelta( $sql_biz_industries );
 		dbDelta( $sql_projects );
+		dbDelta( $sql_parks );
+		dbDelta( $sql_park_cos );
 
 		if ( defined( 'PG4WP_ROOT' ) ) {
 			try {

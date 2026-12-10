@@ -238,8 +238,8 @@ class PGD_Feedback_Repo {
 		$consent_at   = false !== $consent_ts ? wp_date( 'Y-m-d H:i:s', $consent_ts ) : null;
 		$latitude     = isset( $data['latitude'] ) && is_numeric( $data['latitude'] ) ? (float) $data['latitude'] : null;
 		$longitude    = isset( $data['longitude'] ) && is_numeric( $data['longitude'] ) ? (float) $data['longitude'] : null;
-		if ( null === $latitude || null === $longitude || $latitude < -90 || $latitude > 90 || $longitude < -180 || $longitude > 180 ) {
-			return new WP_Error( 'pgd_invalid_location', 'Vui lòng chọn tọa độ vị trí phản ánh trên bản đồ trước khi gửi.', array( 'status' => 400 ) );
+		if ( ( null !== $latitude && ( $latitude < -90 || $latitude > 90 ) ) || ( null !== $longitude && ( $longitude < -180 || $longitude > 180 ) ) ) {
+			return new WP_Error( 'pgd_invalid_location', 'Tọa độ vị trí phản ánh không hợp lệ.', array( 'status' => 400 ) );
 		}
 		$title        = sanitize_text_field( trim( (string) ( $data['title'] ?? '' ) ) );
 		$content      = wp_kses_post( trim( (string) ( $data['content'] ?? '' ) ) );

@@ -315,11 +315,12 @@ class PGD_Map_Layer_Repo {
 			array( 'key' => 'medical', 'label' => 'Y tế', 'description' => 'Trung tâm y tế, trạm y tế & phòng khám', 'color' => '#dc2626', 'isVisible' => true, 'sortOrder' => 3 ),
 			array( 'key' => 'culture', 'label' => 'Văn hóa & Di tích', 'description' => 'Di tích lịch sử & Thiết chế văn hóa', 'color' => '#b45309', 'isVisible' => true, 'sortOrder' => 4 ),
 			array( 'key' => 'nature', 'label' => 'Du lịch sinh thái', 'description' => 'Khu du lịch sinh thái & Cảnh quan thiên nhiên', 'color' => '#059669', 'isVisible' => true, 'sortOrder' => 5 ),
-			array( 'key' => 'business', 'label' => 'Doanh nghiệp & KCN', 'description' => 'Doanh nghiệp, siêu thị & nông nghiệp CNC', 'color' => '#475569', 'isVisible' => true, 'sortOrder' => 6 ),
-			array( 'key' => 'market', 'label' => 'Chợ & Thương mại', 'description' => 'Chợ dân sinh & Trung tâm thương mại', 'color' => '#d97706', 'isVisible' => true, 'sortOrder' => 7 ),
-			array( 'key' => 'ocop', 'label' => 'Nông sản & OCOP', 'description' => 'Nông sản sạch & Sản phẩm OCOP', 'color' => '#16a34a', 'isVisible' => true, 'sortOrder' => 8 ),
-			array( 'key' => 'food', 'label' => 'Ẩm thực', 'description' => 'Địa điểm ăn uống & Cafe', 'color' => '#ea580c', 'isVisible' => true, 'sortOrder' => 9 ),
-			array( 'key' => 'stay', 'label' => 'Lưu trú', 'description' => 'Khách sạn, nhà nghỉ & Homestay', 'color' => '#7c3aed', 'isVisible' => true, 'sortOrder' => 10 ),
+			array( 'key' => 'business', 'label' => 'Doanh nghiệp', 'description' => 'Doanh nghiệp, siêu thị & nông nghiệp CNC', 'color' => '#475569', 'isVisible' => true, 'sortOrder' => 6 ),
+			array( 'key' => 'industrial_park', 'label' => 'Khu công nghiệp', 'description' => 'Khu công nghiệp và phân lô các công ty theo tọa độ', 'color' => '#ea580c', 'isVisible' => true, 'sortOrder' => 7 ),
+			array( 'key' => 'market', 'label' => 'Chợ & Thương mại', 'description' => 'Chợ dân sinh & Trung tâm thương mại', 'color' => '#d97706', 'isVisible' => true, 'sortOrder' => 8 ),
+			array( 'key' => 'ocop', 'label' => 'Nông sản & OCOP', 'description' => 'Nông sản sạch & Sản phẩm OCOP', 'color' => '#16a34a', 'isVisible' => true, 'sortOrder' => 9 ),
+			array( 'key' => 'food', 'label' => 'Ẩm thực', 'description' => 'Địa điểm ăn uống & Cafe', 'color' => '#ea580c', 'isVisible' => true, 'sortOrder' => 10 ),
+			array( 'key' => 'stay', 'label' => 'Lưu trú', 'description' => 'Khách sạn, nhà nghỉ & Homestay', 'color' => '#7c3aed', 'isVisible' => true, 'sortOrder' => 11 ),
 		);
 	}
 
@@ -332,19 +333,35 @@ class PGD_Map_Layer_Repo {
 		foreach ( self::defaults() as $def ) {
 			$defaults_by_key[ $def['key'] ] = $def;
 		}
+		$has_ip  = false;
+		$changed = false;
 		foreach ( $saved as &$item ) {
 			$k = $item['key'] ?? '';
+			if ( 'industrial_park' === $k ) {
+				$has_ip = true;
+			}
+			if ( 'business' === $k && 'Doanh nghiệp & KCN' === ( $item['label'] ?? '' ) ) {
+				$item['label'] = 'Doanh nghiệp';
+				$changed       = true;
+			}
 			if ( isset( $defaults_by_key[ $k ] ) && empty( $item['description'] ) ) {
 				$item['description'] = $defaults_by_key[ $k ]['description'];
 			}
 		}
 		unset( $item );
+		if ( ! $has_ip && isset( $defaults_by_key['industrial_park'] ) ) {
+			$saved[] = $defaults_by_key['industrial_park'];
+			$changed = true;
+		}
 		usort(
 			$saved,
 			function ( $a, $b ) {
 				return (int) ( $a['sortOrder'] ?? 0 ) <=> (int) ( $b['sortOrder'] ?? 0 );
 			}
 		);
+		if ( $changed ) {
+			update_option( self::OPTION_KEY, array_values( $saved ) );
+		}
 		return array_values( $saved );
 	}
 
@@ -396,7 +413,7 @@ class PGD_Place_Repo {
 		'medical'  => 'Y tế',
 		'culture'  => 'Văn hóa & Di tích',
 		'nature'   => 'Du lịch sinh thái',
-		'business' => 'Doanh nghiệp & KCN',
+		'business' => 'Doanh nghiệp',
 		'market'   => 'Chợ & Thương mại',
 		'ocop'     => 'Nông sản & OCOP',
 		'food'     => 'Ẩm thực',
@@ -561,7 +578,7 @@ class PGD_Place_Repo {
 		$payload = array(
 			'slug'          => $place['slug'],
 			'name'          => $place['title'],
-			'industry_name' => $place['categoryLabel'] ?: 'Doanh nghiệp & KCN',
+			'industry_name' => $place['categoryLabel'] ?: 'Doanh nghiệp',
 			'phone'         => $place['phone'] ?? '',
 			'address'       => $place['address'] ?? '',
 			'hamlet_name'   => $place['hamletName'] ?? '',

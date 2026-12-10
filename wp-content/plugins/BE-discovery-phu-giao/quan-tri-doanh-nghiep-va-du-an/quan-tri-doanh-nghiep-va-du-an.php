@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_BIZ_VERSION', '1.2.0' );
-define( 'PGD_BIZ_DB_VERSION', '1.2.0' );
+define( 'PGD_BIZ_VERSION', '1.3.0' );
+define( 'PGD_BIZ_DB_VERSION', '1.3.0' );
 define( 'PGD_BIZ_FILE', __FILE__ );
 define( 'PGD_BIZ_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PGD_BIZ_URL', plugin_dir_url( __FILE__ ) );
@@ -24,6 +24,7 @@ if ( ! defined( 'PGD_REST_NAMESPACE' ) ) {
 
 require_once PGD_BIZ_DIR . 'includes/class-pgd-biz-db.php';
 require_once PGD_BIZ_DIR . 'includes/class-pgd-biz-repositories.php';
+require_once PGD_BIZ_DIR . 'includes/class-pgd-industrial-park-repo.php';
 require_once PGD_BIZ_DIR . 'includes/class-pgd-biz-rest.php';
 require_once PGD_BIZ_DIR . 'includes/class-pgd-biz-admin.php';
 
@@ -33,6 +34,7 @@ function pgd_biz_activate_plugin() {
 	PGD_Business_Repo::seed_defaults_if_empty();
 	PGD_Industry_Repo::sync_uc_industries_v1();
 	PGD_Project_Repo::seed_defaults_if_empty();
+	PGD_Industrial_Park_Repo::seed_defaults_if_empty();
 }
 register_activation_hook( __FILE__, 'pgd_biz_activate_plugin' );
 
@@ -42,6 +44,7 @@ function pgd_biz_init_plugin() {
 	PGD_Business_Repo::seed_defaults_if_empty();
 	PGD_Industry_Repo::sync_uc_industries_v1();
 	PGD_Project_Repo::seed_defaults_if_empty();
+	PGD_Industrial_Park_Repo::seed_defaults_if_empty();
 
 	$rest = new PGD_Biz_REST();
 	add_action( 'rest_api_init', array( $rest, 'register_routes' ) );

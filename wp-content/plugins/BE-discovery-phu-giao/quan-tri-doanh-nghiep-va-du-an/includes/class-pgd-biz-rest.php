@@ -208,6 +208,108 @@ class PGD_Biz_REST {
 				'permission_callback' => array( $this, 'admin_check' ),
 			)
 		);
+
+		// Khu công nghiệp & Công ty trong Khu công nghiệp
+		register_rest_route(
+			$ns,
+			'/industrial-parks',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$include_all = filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN ) && current_user_can( 'manage_options' );
+						return rest_ensure_response( array( 'data' => PGD_Industrial_Park_Repo::get_all( ! $include_all ) ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Industrial_Park_Repo::create( (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : new WP_REST_Response( array( 'data' => $res ), 201 );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/industrial-parks/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$item = PGD_Industrial_Park_Repo::get_by_id( $r->get_param( 'id' ) );
+						return $item ? rest_ensure_response( array( 'data' => $item ) ) : new WP_Error( 'pgd_not_found', 'Không tìm thấy khu công nghiệp.', array( 'status' => 404 ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Industrial_Park_Repo::update( $r->get_param( 'id' ), (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						PGD_Industrial_Park_Repo::delete( $r->get_param( 'id' ) );
+						return rest_ensure_response( array( 'data' => array( 'deleted' => true ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/industrial-park-companies',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$include_all = filter_var( $r->get_param( 'include_all' ), FILTER_VALIDATE_BOOLEAN ) && current_user_can( 'manage_options' );
+						$park_id     = absint( $r->get_param( 'park_id' ) );
+						return rest_ensure_response( array( 'data' => PGD_Industrial_Park_Repo::get_companies( $park_id, ! $include_all ) ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Industrial_Park_Repo::create_company( (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : new WP_REST_Response( array( 'data' => $res ), 201 );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/industrial-park-companies/(?P<id>\d+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						$res = PGD_Industrial_Park_Repo::update_company( $r->get_param( 'id' ), (array) $r->get_json_params() );
+						return is_wp_error( $res ) ? $res : rest_ensure_response( array( 'data' => $res ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => function ( WP_REST_Request $r ) {
+						PGD_Industrial_Park_Repo::delete_company( $r->get_param( 'id' ) );
+						return rest_ensure_response( array( 'data' => array( 'deleted' => true ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
 	}
 
 	public function admin_check() {
