@@ -362,52 +362,53 @@ class PGD_Biz_Admin {
 	public function render_industrial_parks_page() {
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline">Quản lý Khu công nghiệp</h1>
-			<a href="#" class="page-title-action" id="pgd-add-ip-btn">Thêm Khu công nghiệp</a>
-			<hr class="wp-header-end">
 			<div id="pgd-biz-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 
-			<h2 style="margin-top:16px;">1. Danh sách Khu công nghiệp</h2>
-			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:8px;">
-				<thead>
-					<tr>
-						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
-						<th class="manage-column column-primary" style="width:28%;">Tên Khu công nghiệp</th>
-						<th class="manage-column" style="width:12%;">Mã KCN</th>
-						<th class="manage-column" style="width:15%;">Ấp / Địa bàn</th>
-						<th class="manage-column" style="width:12%;">Diện tích</th>
-						<th class="manage-column" style="width:14%;">Số công ty / lô</th>
-						<th class="manage-column" style="width:14%;">Hiển thị</th>
-					</tr>
-				</thead>
-				<tbody id="pgd-ip-tbody"></tbody>
-			</table>
+			<div id="pgd-ip-list-view">
+				<h1 class="wp-heading-inline">Quản lý Khu công nghiệp</h1>
+				<a href="#" class="page-title-action" id="pgd-add-ip-btn">Thêm Khu công nghiệp</a>
+				<hr class="wp-header-end">
 
-			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:28px;">
-				<h2 style="margin:0;">2. Công ty / Phân lô trong Khu công nghiệp</h2>
-				<div style="display:flex;align-items:center;gap:8px;">
-					<label for="pgd-ipc-filter-park" style="font-weight:600;">Lọc theo KCN:</label>
-					<select id="pgd-ipc-filter-park" style="min-width:220px;">
-						<option value="0">Tất cả Khu công nghiệp</option>
-					</select>
-					<a href="#" class="button button-primary" id="pgd-add-ipc-btn">+ Thêm công ty trong KCN</a>
-				</div>
+				<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+					<thead>
+						<tr>
+							<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+							<th class="manage-column column-primary" style="width:28%;">Tên Khu công nghiệp</th>
+							<th class="manage-column" style="width:12%;">Mã KCN</th>
+							<th class="manage-column" style="width:15%;">Ấp / Địa bàn</th>
+							<th class="manage-column" style="width:12%;">Diện tích</th>
+							<th class="manage-column" style="width:14%;">Số công ty / lô</th>
+							<th class="manage-column" style="width:14%;">Hiển thị</th>
+						</tr>
+					</thead>
+					<tbody id="pgd-ip-tbody"></tbody>
+				</table>
 			</div>
 
-			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:10px;">
-				<thead>
-					<tr>
-						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
-						<th class="manage-column" style="width:10%;">Mã lô</th>
-						<th class="manage-column column-primary" style="width:27%;">Tên công ty</th>
-						<th class="manage-column" style="width:18%;">Khu công nghiệp</th>
-						<th class="manage-column" style="width:16%;">Ngành nghề</th>
-						<th class="manage-column" style="width:10%;">Diện tích</th>
-						<th class="manage-column" style="width:14%;">Trạng thái</th>
-					</tr>
-				</thead>
-				<tbody id="pgd-ipc-tbody"></tbody>
-			</table>
+			<div id="pgd-ip-detail-view" style="display:none;">
+				<div style="margin-bottom:10px;">
+					<a href="#" class="button" id="pgd-ip-back-btn">&larr; Quay lại danh sách Khu công nghiệp</a>
+				</div>
+				<h1 class="wp-heading-inline" id="pgd-ip-detail-title">Khu công nghiệp</h1>
+				<a href="#" class="page-title-action" id="pgd-add-ipc-btn">+ Thêm công ty trong KCN</a>
+				<a href="#" class="page-title-action" id="pgd-ip-edit-current">Sửa thông tin KCN</a>
+				<hr class="wp-header-end">
+				<p id="pgd-ip-detail-meta" class="description" style="margin:8px 0 12px;font-size:13px;"></p>
+
+				<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:8px;">
+					<thead>
+						<tr>
+							<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+							<th class="manage-column" style="width:11%;">Mã lô</th>
+							<th class="manage-column column-primary" style="width:32%;">Tên công ty</th>
+							<th class="manage-column" style="width:22%;">Ngành nghề</th>
+							<th class="manage-column" style="width:12%;">Diện tích</th>
+							<th class="manage-column" style="width:18%;">Trạng thái</th>
+						</tr>
+					</thead>
+					<tbody id="pgd-ipc-tbody"></tbody>
+				</table>
+			</div>
 
 			<!-- Modal Khu công nghiệp -->
 			<div id="pgd-ip-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">

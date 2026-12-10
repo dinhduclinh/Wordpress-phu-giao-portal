@@ -492,14 +492,36 @@
 	if ($('#pgd-ip-tbody').length) {
 		let ipCache = [];
 		let ipcCache = [];
+		let selectedParkId = 0;
 		const ipPageState = { page: 1 };
 		const ipcPageState = { page: 1 };
 
 		function syncParkSelects() {
-			const curFilter = $('#pgd-ipc-filter-park').val() || '0';
 			const opts = ipCache.map((p) => `<option value="${p.id}">${esc(p.name)}${p.hamlet ? ` (${esc(p.hamlet)})` : ''}</option>`).join('');
-			$('#pgd-ipc-filter-park').html('<option value="0">Tất cả Khu công nghiệp</option>' + opts).val(curFilter);
 			$('#pgd-ipc-park').html(opts || '<option value="">-- Chưa có KCN --</option>');
+		}
+
+		function openParkDetail(parkId) {
+			const p = ipCache.find((x) => Number(x.id) === Number(parkId));
+			if (!p) return;
+			selectedParkId = Number(p.id);
+			ipcPageState.page = 1;
+			$('#pgd-ip-detail-title').text(p.name);
+			const metaParts = [];
+			if (p.code) metaParts.push(`Mã: ${p.code}`);
+			if (p.hamlet) metaParts.push(`Địa bàn: ${p.hamlet}`);
+			if (p.areaHa) metaParts.push(`Diện tích: ${p.areaHa} ha`);
+			metaParts.push(`Số công ty / lô: ${(p.companies || []).length}`);
+			$('#pgd-ip-detail-meta').text(metaParts.join(' • '));
+			$('#pgd-ip-list-view').hide();
+			$('#pgd-ip-detail-view').show();
+			renderCompaniesTable();
+		}
+
+		function backToParkList() {
+			selectedParkId = 0;
+			$('#pgd-ip-detail-view').hide();
+			$('#pgd-ip-list-view').show();
 		}
 
 		function loadIndustrialParks() {
@@ -518,28 +540,34 @@
 						<td class="title column-title has-row-actions column-primary">
 							<strong>
 								<span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:${esc(p.color)};margin-right:6px;vertical-align:middle;"></span>
-								<a href="#" class="row-title pgd-ip-edit" data-id="${p.id}">${esc(p.name)}</a>
+								<a href="#" class="row-title pgd-ip-open" data-id="${p.id}">${esc(p.name)}</a>
 							</strong>
 							<div class="row-actions">
+								<span class="view"><a href="#" class="pgd-ip-open" data-id="${p.id}">Quản lý công ty (${(p.companies || []).length})</a> | </span>
 								<span class="edit"><a href="#" class="pgd-ip-edit" data-id="${p.id}">Sửa</a> | </span>
-								<span class="view"><a href="#" class="pgd-ip-filter" data-id="${p.id}">Xem công ty (${(p.companies || []).length})</a> | </span>
 								<span class="trash"><a href="#" class="submitdelete pgd-ip-del" data-id="${p.id}">Xóa</a></span>
 							</div>
 						</td>
 						<td><code>${esc(p.code || '-')}</code></td>
 						<td>${esc(p.hamlet || '-')}</td>
 						<td>${p.areaHa ? `${p.areaHa} ha` : '-'}</td>
-						<td><strong>${(p.companies || []).length}</strong> lô / công ty</td>
+						<td><strong><a href="#" class="pgd-ip-open" data-id="${p.id}">${(p.companies || []).length} lô / công ty</a></strong></td>
 						<td><span class="pgd-badge ${p.isActive ? 'pgd-badge-green' : 'pgd-badge-gray'}">${p.isActive ? 'Đang hiển thị' : 'Đang ẩn'}</span></td>
 					</tr>
 				`, '<tr><td colspan="7">Chưa có Khu công nghiệp nào.</td></tr>', ipPageState);
-				renderCompaniesTable();
+
+				if (selectedParkId > 0) {
+					if (ipCache.some((x) => Number(x.id) === selectedParkId)) {
+						openParkDetail(selectedParkId);
+					} else {
+						backToParkList();
+					}
+				}
 			});
 		}
 
 		function renderCompaniesTable() {
-			const parkFilter = Number($('#pgd-ipc-filter-park').val() || 0);
-			const list = parkFilter > 0 ? ipcCache.filter((c) => Number(c.parkId) === parkFilter) : ipcCache;
+			const list = selectedParkId > 0 ? ipcCache.filter((c) => Number(c.parkId) === selectedParkId) : [];
 			paginateTable('#pgd-ipc-tbody', list, (c, stt) => `
 				<tr>
 					<td style="text-align:center;">${stt}</td>
@@ -555,23 +583,28 @@
 							<span class="trash"><a href="#" class="submitdelete pgd-ipc-del" data-id="${c.id}">Xóa</a></span>
 						</div>
 					</td>
-					<td>${esc(c.parkName || '-')}</td>
 					<td>${esc(c.industry || '-')}</td>
 					<td>${c.areaHa ? `${c.areaHa} ha` : '-'}</td>
 					<td><span class="pgd-badge ${c.status === 'operating' ? 'pgd-badge-green' : (c.status === 'constructing' ? 'pgd-badge-amber' : 'pgd-badge-gray')}">${esc(c.statusLabel || c.status)}</span></td>
 				</tr>
-			`, '<tr><td colspan="7">Chưa có công ty nào trong Khu công nghiệp này.</td></tr>', ipcPageState);
+			`, '<tr><td colspan="6">Chưa có công ty nào trong Khu công nghiệp này.</td></tr>', ipcPageState);
 		}
 
 		loadIndustrialParks();
 
-		$('#pgd-ipc-filter-park').on('change', () => {
-			ipcPageState.page = 1;
-			renderCompaniesTable();
-		});
-		$(document).on('click', '.pgd-ip-filter', function (e) {
+		$(document).on('click', '.pgd-ip-open', function (e) {
 			e.preventDefault();
-			$('#pgd-ipc-filter-park').val(String($(this).data('id'))).trigger('change');
+			openParkDetail($(this).data('id'));
+		});
+		$('#pgd-ip-back-btn').on('click', function (e) {
+			e.preventDefault();
+			backToParkList();
+		});
+		$('#pgd-ip-edit-current').on('click', function (e) {
+			e.preventDefault();
+			if (selectedParkId > 0) {
+				$(`.pgd-ip-edit[data-id="${selectedParkId}"]`).first().trigger('click');
+			}
 		});
 
 		// Modal KCN
@@ -638,8 +671,7 @@
 			}
 			$('#pgd-ipc-form')[0].reset();
 			$('#pgd-ipc-id').val('');
-			const curFilter = Number($('#pgd-ipc-filter-park').val() || 0);
-			$('#pgd-ipc-park').val(String(curFilter > 0 ? curFilter : ipCache[0].id));
+			$('#pgd-ipc-park').val(String(selectedParkId > 0 ? selectedParkId : ipCache[0].id));
 			$('#pgd-ipc-color').val('#f97316');
 			$('#pgd-ipc-status').val('operating');
 			$('#pgd-ipc-active').prop('checked', true);
