@@ -64,6 +64,15 @@ class PGD_Admin {
 
 		add_submenu_page(
 			'pgd-banners',
+			__( 'Bản đồ số 360°', 'be-discovery-phu-giao' ),
+			__( 'Bản đồ số 360°', 'be-discovery-phu-giao' ),
+			'pgd_cap_ui_manage',
+			'pgd-map-hub',
+			array( $this, 'render_map_hub_page' )
+		);
+
+		add_submenu_page(
+			'pgd-banners',
 			__( 'Thông tin nổi bật', 'be-discovery-phu-giao' ),
 			__( 'Thông tin nổi bật', 'be-discovery-phu-giao' ),
 			'pgd_cap_ui_manage',
@@ -95,10 +104,11 @@ class PGD_Admin {
 		$is_slogan        = false !== strpos( $hook, 'pgd-slogan' );
 		$is_overview      = false !== strpos( $hook, 'pgd-overview' );
 		$is_home_sections = false !== strpos( $hook, 'pgd-home-sections' );
+		$is_map_hub       = false !== strpos( $hook, 'pgd-map-hub' );
 		$is_highlights    = false !== strpos( $hook, 'pgd-highlights' );
 		$is_links         = false !== strpos( $hook, 'pgd-links' );
 		$is_library       = false !== strpos( $hook, 'pgd-library' );
-		$is_ui_module     = $is_overview || $is_home_sections || $is_highlights || $is_links;
+		$is_ui_module     = $is_overview || $is_home_sections || $is_map_hub || $is_highlights || $is_links;
 
 		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module && ! $is_library ) {
 			return;
@@ -154,18 +164,19 @@ class PGD_Admin {
 		}
 
 		if ( $is_ui_module ) {
-			if ( $is_highlights ) {
+			if ( $is_highlights || $is_map_hub ) {
 				wp_enqueue_media();
 			}
-			if ( $is_home_sections || $is_highlights || $is_links ) {
+			if ( $is_home_sections || $is_map_hub || $is_highlights || $is_links ) {
 				wp_enqueue_script( 'jquery-ui-sortable' );
 			}
 
+			$ui_js_ver = @filemtime( PGD_BANNER_DIR . 'assets/js/admin-ui-modules.js' ) ?: PGD_BANNER_VERSION;
 			wp_enqueue_script(
 				'pgd-admin-ui-modules',
 				PGD_BANNER_URL . 'assets/js/admin-ui-modules.js',
 				array( 'jquery' ),
-				PGD_BANNER_VERSION,
+				$ui_js_ver,
 				true
 			);
 
@@ -174,6 +185,7 @@ class PGD_Admin {
 				'pgdUiConfig',
 				array(
 					'restBase' => esc_url_raw( rest_url( PGD_REST_NAMESPACE ) ),
+					'adminUrl' => esc_url_raw( admin_url() ),
 					'nonce'    => wp_create_nonce( 'wp_rest' ),
 				)
 			);
@@ -886,6 +898,170 @@ class PGD_Admin {
 						<div class="pgd-modal-footer">
 							<button type="button" class="button pgd-modal-close">Hủy</button>
 							<button type="submit" class="button button-primary">Lưu tư liệu</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	public function render_map_hub_page() {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap pgd-wrap">
+			<h1 class="wp-heading-inline">Quản lý khối Bản đồ số 360°</h1>
+			<a href="#" id="pgd-mh-add-btn" class="page-title-action">+ Thêm thẻ mới</a>
+			<hr class="wp-header-end">
+
+			<div id="pgd-ui-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<div class="card" style="max-width:100%;margin-bottom:20px;padding:16px 20px;">
+				<h2 style="margin-top:0;">1. Ảnh nền &amp; Phụ đề khối Bản đồ số 360°</h2>
+				<p class="description" style="margin-top:0;">Tiêu đề chính (<code>Bản đồ số 360°</code>) quản lý tại mục <strong>Khối nội dung trang chủ</strong>. Tại đây bạn chỉnh sửa dòng phụ đề và ảnh nền hiển thị phía sau bản đồ.</p>
+				<form id="pgd-mh-general-form">
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr>
+								<th scope="row"><label for="pgd-mh-subtitle">Dòng phụ đề</label></th>
+								<td>
+									<input type="text" id="pgd-mh-subtitle" class="regular-text" style="width:100%;max-width:520px;" placeholder="Khám phá – Kết nối – Trải nghiệm" />
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-mh-bg">Ảnh nền khối</label></th>
+								<td>
+									<div style="display:flex;gap:8px;align-items:center;max-width:680px;">
+										<input type="text" id="pgd-mh-bg" class="regular-text" style="flex:1;min-width:0;" placeholder="/images/hero-phu-giao-nature.jpg hoặc chọn từ Media" />
+										<button type="button" id="pgd-mh-bg-upload" class="button">Chọn ảnh từ Media</button>
+									</div>
+									<div id="pgd-mh-bg-preview" style="margin-top:10px;display:none;">
+										<img src="" alt="Preview nền" style="max-width:340px;max-height:130px;object-fit:cover;border-radius:6px;border:1px solid #dcdcde;" />
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<p class="submit" style="margin-top:8px;padding-top:0;">
+						<button type="submit" class="button button-primary">Lưu ảnh nền &amp; phụ đề</button>
+					</p>
+				</form>
+			</div>
+
+			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+				<h2 style="margin:0;">2. Danh sách các thẻ danh mục hai bên (kéo thả để đổi thứ tự)</h2>
+				<div style="display:flex;gap:8px;">
+					<button type="button" id="pgd-mh-save-order" class="button button-primary">Lưu thứ tự thẻ</button>
+					<button type="button" id="pgd-mh-reset-btn" class="button">Khôi phục mặc định 8 thẻ</button>
+				</div>
+			</div>
+
+			<table class="wp-list-table widefat fixed striped">
+				<thead>
+					<tr>
+						<th style="width:44px;">Kéo</th>
+						<th style="width:90px;">Vị trí cột</th>
+						<th style="width:240px;">Nhãn &amp; Tiêu đề thẻ</th>
+						<th style="width:150px;">Lớp bản đồ</th>
+						<th>Đường dẫn (Link)</th>
+						<th style="width:95px;">Màu sắc</th>
+						<th style="width:90px;">Hiển thị</th>
+						<th style="width:120px;">Thao tác</th>
+					</tr>
+				</thead>
+				<tbody id="pgd-mh-tbody">
+					<tr><td colspan="8">Đang tải danh sách thẻ...</td></tr>
+				</tbody>
+			</table>
+
+			<div id="pgd-mh-modal" class="pgd-modal" style="display:none;">
+				<div class="pgd-modal-backdrop"></div>
+				<div class="pgd-modal-dialog" style="max-width:640px;">
+					<div class="pgd-modal-header">
+						<h2 id="pgd-mh-modal-title">Thêm thẻ danh mục</h2>
+						<button type="button" class="pgd-mh-close">&times;</button>
+					</div>
+					<form id="pgd-mh-card-form" class="pgd-modal-body">
+						<input type="hidden" id="pgd-mh-card-index" value="-1" />
+						<input type="hidden" id="pgd-mh-card-id" value="" />
+						<table class="form-table">
+							<tbody>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-badge">Nhãn trên (chữ hoa) *</label></th>
+									<td><input type="text" id="pgd-mh-card-badge" class="large-text" placeholder="VD: ĐỊA GIỚI HÀNH CHÍNH, Y TẾ..." required /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-title">Tiêu đề thẻ *</label></th>
+									<td><input type="text" id="pgd-mh-card-title" class="large-text" placeholder="VD: 17 ấp xã Phú Giáo, Cơ sở y tế & Sức khỏe..." required /></td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-side">Vị trí hiển thị</label></th>
+									<td>
+										<select id="pgd-mh-card-side">
+											<option value="left">Cột bên trái bản đồ</option>
+											<option value="right">Cột bên phải bản đồ</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-layer">Lớp điểm hiển thị trên bản đồ</label></th>
+									<td>
+										<select id="pgd-mh-card-layer">
+											<option value="">Đang tải lớp bản đồ...</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-icon">Biểu tượng (Icon)</label></th>
+									<td>
+										<select id="pgd-mh-card-icon">
+											<option value="map">Bản đồ (Map)</option>
+											<option value="landmark">Cơ quan / Di tích (Landmark)</option>
+											<option value="heart">Y tế (HeartPulse)</option>
+											<option value="graduation">Giáo dục (GraduationCap)</option>
+											<option value="building">Doanh nghiệp (Building2)</option>
+											<option value="culture">Văn hóa (Landmark)</option>
+											<option value="trees">Cảnh quan / Cây xanh (Trees)</option>
+											<option value="store">Chợ / Thương mại (Store)</option>
+											<option value="compass">Khám phá (Compass)</option>
+											<option value="utensils">Ẩm thực (Utensils)</option>
+											<option value="bed">Lưu trú (Bed)</option>
+											<option value="leaf">Nông sản / OCOP (Leaf)</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-theme">Màu sắc chủ đạo</label></th>
+									<td>
+										<select id="pgd-mh-card-theme">
+											<option value="teal">Xanh cổ vịt (Teal)</option>
+											<option value="emerald">Xanh ngọc (Emerald)</option>
+											<option value="red">Đỏ (Red)</option>
+											<option value="sky">Xanh dương nhạt (Sky)</option>
+											<option value="indigo">Xanh chàm (Indigo)</option>
+											<option value="rose">Hồng đậm (Rose)</option>
+											<option value="amber">Vàng cam (Amber)</option>
+											<option value="purple">Tím (Purple)</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row"><label for="pgd-mh-card-href">Đường dẫn khi bấm vào (Link) *</label></th>
+									<td>
+										<input type="text" id="pgd-mh-card-href" class="large-text" placeholder="Nhập đường dẫn" required />
+									</td>
+								</tr>
+								<tr>
+									<th scope="row">Trạng thái</th>
+									<td><label><input type="checkbox" id="pgd-mh-card-active" checked /> Hiển thị thẻ này trên trang chủ</label></td>
+								</tr>
+							</tbody>
+						</table>
+						<div class="pgd-modal-footer">
+							<button type="button" class="button pgd-mh-close">Hủy</button>
+							<button type="submit" class="button button-primary">Lưu thẻ</button>
 						</div>
 					</form>
 				</div>

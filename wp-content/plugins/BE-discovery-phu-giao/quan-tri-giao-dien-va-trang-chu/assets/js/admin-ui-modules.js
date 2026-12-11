@@ -1,7 +1,7 @@
 (function ($) {
 	'use strict';
 
-	const { restBase, nonce } = window.pgdUiConfig || {};
+	const { restBase, adminUrl = '', nonce } = window.pgdUiConfig || {};
 	if (!restBase) return;
 
 	function showNotice(msg, type = 'success') {
@@ -128,21 +128,48 @@
 	}
 
 	/* ── UC 4: Home Sections ── */
+	const HOME_SECTION_MANAGE_PATHS = {
+		hero: 'admin.php?page=pgd-banners',
+		news_ticker: 'edit.php?page=pgd-article-notices',
+		map_hub: 'admin.php?page=pgd-map-hub',
+		highlights: 'admin.php?page=pgd-highlights',
+		digital_portals: 'admin.php?page=pgd-links',
+		arcgis_map: 'admin.php?page=pgd-places',
+		news_magazine: 'edit.php?pgd_content_type=article',
+		events_poster: 'edit.php?pgd_content_type=event',
+	};
+
+	function getSectionManageUrl(key) {
+		const rel = HOME_SECTION_MANAGE_PATHS[key];
+		if (!rel) return '#';
+		const base = adminUrl ? adminUrl.replace(/\/+$/, '') + '/' : '';
+		return base + rel;
+	}
+
 	function renderHomeSectionRows(list) {
-		const rows = (list || []).map((s, idx) => `
+		const rows = (list || []).map((s, idx) => {
+			const manageUrl = getSectionManageUrl(s.key);
+			const hasLink = manageUrl !== '#';
+			return `
 			<tr data-key="${esc(s.key)}" data-label="${esc(s.label)}">
 				<td style="text-align:center;"><span class="pgd-drag-handle" title="Kéo để sắp xếp"><span class="dashicons dashicons-menu"></span></span></td>
 				<td style="text-align:center;">${idx + 1}</td>
 				<td class="title column-title has-row-actions column-primary">
-					<strong><a href="#" class="row-title pgd-sec-edit" data-key="${esc(s.key)}">${esc(s.label)}</a></strong>
+					<strong>${
+						hasLink
+							? `<a href="${esc(manageUrl)}" class="row-title">${esc(s.label)}</a>`
+							: `<a href="#" class="row-title pgd-sec-edit" data-key="${esc(s.key)}">${esc(s.label)}</a>`
+					}</strong>
 					<div class="row-actions">
-						<span class="edit"><a href="#" class="pgd-sec-edit" data-key="${esc(s.key)}">Sửa</a></span>
+						${hasLink ? `<span class="view"><a href="${esc(manageUrl)}">Quản lý nội dung</a> | </span>` : ''}
+						<span class="edit"><a href="#" class="pgd-sec-edit" data-key="${esc(s.key)}">Sửa tên</a></span>
 					</div>
 				</td>
 				<td><code>${esc(s.key)}</code></td>
 				<td><label><input type="checkbox" class="pgd-sec-vis" ${s.isVisible ? 'checked' : ''} /> Hiển thị</label></td>
 			</tr>
-		`).join('');
+		`;
+		}).join('');
 		$('#pgd-home-sections-tbody').html(rows).sortable({ handle: '.pgd-drag-handle', axis: 'y' });
 		attachRowSearch('#pgd-home-sections-tbody');
 	}
@@ -442,6 +469,252 @@
 			api(id ? `/highlights/${id}` : '/highlights', id ? 'PUT' : 'POST', payload)
 				.done(() => { $('#pgd-hl-modal').fadeOut(120); showNotice('Đã lưu thông tin nổi bật.'); loadHighlights(); })
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu thông tin nổi bật.', 'error'));
+		});
+	}
+
+	/* ── Bản đồ số 360° (Map Hub: Ảnh nền, Phụ đề, Danh sách thẻ & link) ── */
+	let mhLayerLabels = {};
+	const MH_THEME_SWATCH = {
+		teal: { label: 'Teal', color: '#0d9488' },
+		emerald: { label: 'Emerald', color: '#047857' },
+		red: { label: 'Đỏ', color: '#ef4444' },
+		sky: { label: 'Sky', color: '#0284c7' },
+		indigo: { label: 'Indigo', color: '#4f46e5' },
+		rose: { label: 'Rose', color: '#e11d48' },
+		amber: { label: 'Amber', color: '#d97706' },
+		purple: { label: 'Tím', color: '#7c3aed' },
+	};
+
+	let mhState = { subtitle: '', backgroundImage: '', cards: [] };
+
+	function updateMhBgPreview(url) {
+		const val = String(url || '').trim();
+		const $box = $('#pgd-mh-bg-preview');
+		if (val && /^https?:\/\//i.test(val)) {
+			$box.find('img').attr('src', val);
+			$box.show();
+		} else {
+			$box.hide();
+		}
+	}
+
+	function renderMapHubTable() {
+		const $tb = $('#pgd-mh-tbody').empty();
+		const cards = mhState.cards || [];
+		if (!cards.length) {
+			$tb.append('<tr><td colspan="8">Chưa có thẻ nào. Bấm "+ Thêm thẻ mới" hoặc "Khôi phục mặc định 8 thẻ".</td></tr>');
+			return;
+		}
+		cards.forEach((c, idx) => {
+			const sideBadge = c.side === 'right'
+				? '<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#eef2ff;color:#3730a3;font-weight:600;font-size:12px;">Cột phải</span>'
+				: '<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:#ecfdf5;color:#065f46;font-weight:600;font-size:12px;">Cột trái</span>';
+			const sw = MH_THEME_SWATCH[c.colorTheme] || MH_THEME_SWATCH.emerald;
+			const layerLbl = mhLayerLabels[c.mapCategory] || c.mapCategory || '';
+			$tb.append(`
+				<tr data-card-id="${esc(c.id)}">
+					<td style="text-align:center;cursor:move;" class="pgd-drag-handle" title="Kéo để sắp xếp">☰</td>
+					<td>${sideBadge}</td>
+					<td>
+						<div style="font-size:11px;font-weight:700;color:${sw.color};text-transform:uppercase;">${esc(c.badge)}</div>
+						<div style="font-weight:600;color:#1d2327;margin-top:2px;">${esc(c.title)}</div>
+					</td>
+					<td><code>${esc(c.mapCategory)}</code><div style="font-size:11px;color:#646970;">${esc(layerLbl)}</div></td>
+					<td><code style="word-break:break-all;">${esc(c.detailHref)}</code></td>
+					<td>
+						<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+							<span style="width:12px;height:12px;border-radius:3px;background:${sw.color};display:inline-block;"></span>
+							${esc(sw.label)}
+						</span>
+					</td>
+					<td>
+						<label style="cursor:pointer;">
+							<input type="checkbox" class="pgd-mh-toggle" data-idx="${idx}" ${c.isActive ? 'checked' : ''} />
+							${c.isActive ? 'Hiện' : 'Ẩn'}
+						</label>
+					</td>
+					<td>
+						<a href="#" class="pgd-mh-edit" data-idx="${idx}">Sửa</a> |
+						<a href="#" class="pgd-mh-del" data-idx="${idx}" style="color:#b32d2e;">Xóa</a>
+					</td>
+				</tr>
+			`);
+		});
+		if ($.fn.sortable) {
+			$tb.sortable({ handle: '.pgd-drag-handle', axis: 'y' });
+		}
+	}
+
+	function saveMapHubState(msg) {
+		return api('/map-hub', 'PUT', mhState)
+			.done((res) => {
+				mhState = res.data || mhState;
+				$('#pgd-mh-subtitle').val(mhState.subtitle || '');
+				$('#pgd-mh-bg').val(mhState.backgroundImage || '');
+				updateMhBgPreview(mhState.backgroundImage);
+				renderMapHubTable();
+				showNotice(msg || 'Đã lưu cấu hình Bản đồ số 360°.');
+			})
+			.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu cấu hình Bản đồ số 360°.', 'error'));
+	}
+
+	function loadMapHubLayers() {
+		return api('/map-layers').done((res) => {
+			const layers = Array.isArray(res?.data) ? res.data : [];
+			const $sel = $('#pgd-mh-card-layer').empty();
+			mhLayerLabels = {};
+			if (!layers.length) {
+				$sel.append('<option value="commune">Thôn / Ấp trực thuộc (commune)</option>');
+				return;
+			}
+			layers.forEach((l) => {
+				const key = String(l.key || '');
+				const label = String(l.label || key);
+				if (!key) return;
+				mhLayerLabels[key] = label;
+				$sel.append(`<option value="${esc(key)}">${esc(label)} (${esc(key)})</option>`);
+			});
+		});
+	}
+
+	function loadMapHub() {
+		$.when(loadMapHubLayers(), api('/map-hub')).done((_lRes, mhRes) => {
+			const res = Array.isArray(mhRes) ? mhRes[0] : mhRes;
+			mhState = res?.data || { subtitle: '', backgroundImage: '', cards: [] };
+			$('#pgd-mh-subtitle').val(mhState.subtitle || '');
+			$('#pgd-mh-bg').val(mhState.backgroundImage || '');
+			updateMhBgPreview(mhState.backgroundImage);
+			renderMapHubTable();
+		});
+	}
+
+	if ($('#pgd-mh-tbody').length) {
+		loadMapHub();
+
+		$('#pgd-mh-bg').on('input change', function () {
+			updateMhBgPreview($(this).val());
+		});
+
+		$('#pgd-mh-bg-upload').on('click', function () {
+			const frame = wp.media({ title: 'Chọn ảnh nền Bản đồ số 360°', library: { type: 'image' }, multiple: false });
+			frame.on('select', function () {
+				const url = frame.state().get('selection').first().toJSON().url;
+				$('#pgd-mh-bg').val(url);
+				updateMhBgPreview(url);
+			});
+			frame.open();
+		});
+
+		$('#pgd-mh-general-form').on('submit', function (e) {
+			e.preventDefault();
+			mhState.subtitle = $('#pgd-mh-subtitle').val().trim();
+			mhState.backgroundImage = $('#pgd-mh-bg').val().trim();
+			saveMapHubState('Đã lưu ảnh nền và phụ đề Bản đồ số 360°.');
+		});
+
+		$('#pgd-mh-add-btn').on('click', function (e) {
+			e.preventDefault();
+			$('#pgd-mh-card-form')[0].reset();
+			$('#pgd-mh-card-index').val('-1');
+			$('#pgd-mh-card-id').val('');
+			$('#pgd-mh-card-side').val('left');
+			$('#pgd-mh-card-layer').val('admin');
+			$('#pgd-mh-card-icon').val('map');
+			$('#pgd-mh-card-theme').val('emerald');
+			$('#pgd-mh-card-active').prop('checked', true);
+			$('#pgd-mh-modal-title').text('Thêm thẻ Bản đồ số 360°');
+			$('#pgd-mh-modal').fadeIn(120);
+		});
+
+		$(document).on('click', '.pgd-mh-close, #pgd-mh-modal .pgd-modal-backdrop', function () {
+			$('#pgd-mh-modal').fadeOut(120);
+		});
+
+		$(document).on('click', '.pgd-mh-edit', function (e) {
+			e.preventDefault();
+			const idx = Number($(this).data('idx'));
+			const c = (mhState.cards || [])[idx];
+			if (!c) return;
+			$('#pgd-mh-card-index').val(String(idx));
+			$('#pgd-mh-card-id').val(c.id || '');
+			$('#pgd-mh-card-badge').val(c.badge || '');
+			$('#pgd-mh-card-title').val(c.title || '');
+			$('#pgd-mh-card-side').val(c.side || 'left');
+			$('#pgd-mh-card-layer').val(c.mapCategory || 'commune');
+			$('#pgd-mh-card-icon').val(c.icon || 'map');
+			$('#pgd-mh-card-theme').val(c.colorTheme || 'emerald');
+			$('#pgd-mh-card-href').val(c.detailHref || '/ban-do-so');
+			$('#pgd-mh-card-active').prop('checked', Boolean(c.isActive));
+			$('#pgd-mh-modal-title').text(`Chỉnh sửa thẻ: ${c.badge || c.title}`);
+			$('#pgd-mh-modal').fadeIn(120);
+		});
+
+		$(document).on('change', '.pgd-mh-toggle', function () {
+			const idx = Number($(this).data('idx'));
+			if (!mhState.cards || !mhState.cards[idx]) return;
+			mhState.cards[idx].isActive = $(this).is(':checked');
+			saveMapHubState('Đã cập nhật trạng thái hiển thị thẻ.');
+		});
+
+		$(document).on('click', '.pgd-mh-del', function (e) {
+			e.preventDefault();
+			const idx = Number($(this).data('idx'));
+			const c = (mhState.cards || [])[idx];
+			if (!c) return;
+			if (!confirm(`Xóa thẻ "${c.title || c.badge}" khỏi Bản đồ số 360°?`)) return;
+			mhState.cards.splice(idx, 1);
+			saveMapHubState('Đã xóa thẻ khỏi Bản đồ số 360°.');
+		});
+
+		$('#pgd-mh-card-form').on('submit', function (e) {
+			e.preventDefault();
+			const idx = Number($('#pgd-mh-card-index').val());
+			const card = {
+				id: $('#pgd-mh-card-id').val() || `card_${Date.now()}`,
+				badge: $('#pgd-mh-card-badge').val().trim(),
+				title: $('#pgd-mh-card-title').val().trim(),
+				side: $('#pgd-mh-card-side').val() === 'right' ? 'right' : 'left',
+				mapCategory: $('#pgd-mh-card-layer').val(),
+				icon: $('#pgd-mh-card-icon').val(),
+				colorTheme: $('#pgd-mh-card-theme').val(),
+				detailHref: $('#pgd-mh-card-href').val().trim() || '/ban-do-so',
+				isActive: $('#pgd-mh-card-active').is(':checked'),
+			};
+			if (!Array.isArray(mhState.cards)) mhState.cards = [];
+			if (idx >= 0 && idx < mhState.cards.length) {
+				mhState.cards[idx] = card;
+			} else {
+				mhState.cards.push(card);
+			}
+			$('#pgd-mh-modal').fadeOut(120);
+			saveMapHubState(idx >= 0 ? 'Đã cập nhật thẻ danh mục.' : 'Đã thêm thẻ mới.');
+		});
+
+		$('#pgd-mh-save-order').on('click', function () {
+			const byId = new Map((mhState.cards || []).map((c) => [String(c.id), c]));
+			const reordered = [];
+			$('#pgd-mh-tbody tr[data-card-id]').each(function () {
+				const id = String($(this).data('card-id'));
+				if (byId.has(id)) reordered.push(byId.get(id));
+			});
+			if (reordered.length) {
+				mhState.cards = reordered;
+				saveMapHubState('Đã lưu thứ tự sắp xếp thẻ.');
+			}
+		});
+
+		$('#pgd-mh-reset-btn').on('click', function () {
+			if (!confirm('Khôi phục lại ảnh nền, phụ đề và 8 thẻ mặc định ban đầu?')) return;
+			api('/map-hub/reset', 'POST')
+				.done((res) => {
+					mhState = res.data || mhState;
+					$('#pgd-mh-subtitle').val(mhState.subtitle || '');
+					$('#pgd-mh-bg').val(mhState.backgroundImage || '');
+					updateMhBgPreview(mhState.backgroundImage);
+					renderMapHubTable();
+					showNotice('Đã khôi phục mặc định 8 thẻ Bản đồ số 360°.');
+				})
+				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi khôi phục mặc định.', 'error'));
 		});
 	}
 })(jQuery);

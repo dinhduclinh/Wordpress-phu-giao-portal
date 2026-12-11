@@ -229,10 +229,44 @@ class PGD_UI_REST {
 				),
 			)
 		);
+		// Bản đồ số 360° (Map Hub: Ảnh nền, Phụ đề, Danh sách thẻ & link)
+		register_rest_route(
+			$ns,
+			'/map-hub',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function () {
+						return rest_ensure_response( array( 'data' => PGD_Map_Hub_Repository::get() ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE . ',' . WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$body = (array) $request->get_json_params();
+						return rest_ensure_response( array( 'data' => PGD_Map_Hub_Repository::update( $body ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/map-hub/reset',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => function () {
+					return rest_ensure_response( array( 'data' => PGD_Map_Hub_Repository::reset_defaults() ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
 	}
 
 	public function admin_check() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'pgd_cap_ui_manage' ) ) {
 			return new WP_Error( 'pgd_forbidden', __( 'Bạn không có quyền thực hiện thao tác này.', 'be-discovery-phu-giao' ), array( 'status' => 403 ) );
 		}
 		return true;
