@@ -514,7 +514,7 @@ class PGD_Content_Admin {
 	public function add_post_columns( $columns ) {
 		$new = array();
 		foreach ( $columns as $k => $v ) {
-			if ( 'tags' === $k ) {
+			if ( in_array( $k, array( 'tags', 'comments' ), true ) ) {
 				continue;
 			}
 			$new[ $k ] = $v;
