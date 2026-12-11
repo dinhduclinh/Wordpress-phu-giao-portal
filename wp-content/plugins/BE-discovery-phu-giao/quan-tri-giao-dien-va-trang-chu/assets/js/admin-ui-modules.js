@@ -717,4 +717,273 @@
 				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi khôi phục mặc định.', 'error'));
 		});
 	}
+
+	/* ── Quản lý Chân trang (Footer: Bảng danh sách + trang chi tiết) ── */
+	let ftState = { blocks: [] };
+
+	function renderFooterLinkRow(label = '', href = '') {
+		return `
+			<div class="pgd-ft-link-row" style="display:flex;gap:8px;align-items:center;">
+				<input type="text" class="regular-text pgd-ft-link-label" style="flex:1;min-width:160px;" placeholder="Tên mục (VD: Về chúng tôi)" value="${esc(label)}" />
+				<input type="text" class="regular-text pgd-ft-link-href" style="flex:1.2;min-width:180px;" placeholder="Đường dẫn (VD: /gioi-thieu/ve-chung-toi)" value="${esc(href)}" />
+				<button type="button" class="button button-small pgd-ft-del-link" title="Xóa link">&times;</button>
+			</div>
+		`;
+	}
+
+	function renderFooterTable() {
+		const $tb = $('#pgd-ft-tbody').empty();
+		const blocks = ftState.blocks || [];
+		if (!blocks.length) {
+			$tb.append('<tr><td colspan="6">Chưa có khối nào. Bấm "+ Thêm khối cột mới" hoặc "Khôi phục mặc định".</td></tr>');
+			return;
+		}
+		const baseAdmin = adminUrl ? adminUrl.replace(/\/+$/, '') + '/' : '';
+		const sloganUrl = `${baseAdmin}admin.php?page=pgd-slogan`;
+
+		blocks.forEach((b, idx) => {
+			const bType = b.type || 'links';
+			let typeLabel = 'Khối liên kết';
+			let summary = `${(b.links || []).length} đường dẫn`;
+			let detailHref = '#';
+			let linkClass = 'row-title pgd-ft-open-detail';
+			let editClass = 'pgd-ft-open-detail';
+
+			if (bType === 'brand') {
+				typeLabel = 'Slogan';
+				summary = 'Logo, đoạn giới thiệu & MXH';
+				detailHref = sloganUrl;
+				linkClass = 'row-title';
+				editClass = '';
+			} else if (bType === 'admin_info') {
+				typeLabel = 'Thông tin hành chính';
+				summary = ftState.managingAgency || 'Cơ quan, địa chỉ, điện thoại';
+			}
+
+			$tb.append(`
+				<tr data-block-id="${esc(b.id)}">
+					<td style="text-align:center;cursor:move;" class="pgd-drag-handle" title="Kéo để sắp xếp"><span class="dashicons dashicons-menu"></span></td>
+					<td style="text-align:center;">${idx + 1}</td>
+					<td class="title column-title has-row-actions column-primary">
+						<strong><a href="${esc(detailHref)}" class="${linkClass}" data-idx="${idx}">${esc(b.title || '')}</a></strong>
+						<div class="row-actions">
+							<span class="edit"><a href="${esc(detailHref)}" class="${editClass}" data-idx="${idx}">Chỉnh sửa</a> | </span>
+							<span class="trash"><a href="#" class="submitdelete pgd-ft-del-col" data-idx="${idx}">Xóa</a></span>
+						</div>
+					</td>
+					<td>${esc(typeLabel)}</td>
+					<td>${esc(summary)}</td>
+					<td>
+						<label style="cursor:pointer;">
+							<input type="checkbox" class="pgd-ft-toggle" data-idx="${idx}" ${b.isVisible !== false ? 'checked' : ''} />
+							${b.isVisible !== false ? 'Hiện' : 'Ẩn'}
+						</label>
+					</td>
+				</tr>
+			`);
+		});
+
+		if ($.fn.sortable) {
+			$tb.sortable({ handle: '.pgd-drag-handle', axis: 'y' });
+		}
+	}
+
+	function fillFooterState(d) {
+		ftState = d || { blocks: [] };
+		$('#pgd-ft-bg').val(ftState.backgroundImage || '');
+		$('#pgd-ft-copyright').val(ftState.copyrightText || '');
+		const bg = String(ftState.backgroundImage || '').trim();
+		if (bg && /^https?:\/\//i.test(bg)) {
+			$('#pgd-ft-bg-preview img').attr('src', bg);
+			$('#pgd-ft-bg-preview').show();
+		} else {
+			$('#pgd-ft-bg-preview').hide();
+		}
+		renderFooterTable();
+	}
+
+	function openFooterDetail(idx) {
+		const isNew = idx < 0;
+		const b = isNew
+			? { id: `links_${Date.now()}`, type: 'links', title: '', isVisible: true, links: [{ label: '', href: '/' }] }
+			: (ftState.blocks || [])[idx];
+		if (!b) return;
+
+		$('#pgd-ft-detail-idx').val(String(idx));
+		$('#pgd-ft-detail-heading').text(isNew ? 'Thêm khối cột mới' : `Chi tiết: ${b.title || 'Khối chân trang'}`);
+		$('#pgd-ft-detail-title').val(b.title || '');
+		$('#pgd-ft-detail-vis').prop('checked', b.isVisible !== false);
+
+		if (b.type === 'admin_info') {
+			$('#pgd-ft-detail-admin-fields').show();
+			$('#pgd-ft-detail-links-fields').hide();
+			$('#pgd-ft-agency').val(ftState.managingAgency || '');
+			$('#pgd-ft-unit').val(ftState.responsibleUnit || '');
+			$('#pgd-ft-address').val(ftState.address || '');
+			$('#pgd-ft-phone').val(ftState.phone || '');
+			$('#pgd-ft-website').val(ftState.website || '');
+		} else {
+			$('#pgd-ft-detail-admin-fields').hide();
+			$('#pgd-ft-detail-links-fields').show();
+			const $list = $('#pgd-ft-detail-links-list').empty();
+			(b.links || []).forEach((l) => $list.append(renderFooterLinkRow(l.label, l.href)));
+		}
+
+		$('#pgd-ft-list-view').hide();
+		$('#pgd-ft-detail-view').fadeIn(120);
+	}
+
+	function saveFooterPayload(payload, msg) {
+		return api('/footer', 'PUT', payload)
+			.done((res) => {
+				fillFooterState(res?.data);
+				showNotice(msg || 'Đã lưu cấu hình chân trang.');
+			})
+			.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu cấu hình chân trang.', 'error'));
+	}
+
+	if ($('#pgd-ft-tbody').length) {
+		api('/footer').done((res) => fillFooterState(res?.data));
+
+		$('#pgd-ft-bg').on('input change', function () {
+			const val = String($(this).val() || '').trim();
+			if (val && /^https?:\/\//i.test(val)) {
+				$('#pgd-ft-bg-preview img').attr('src', val);
+				$('#pgd-ft-bg-preview').show();
+			} else {
+				$('#pgd-ft-bg-preview').hide();
+			}
+		});
+
+		$('#pgd-ft-bg-upload').on('click', function () {
+			const frame = wp.media({ title: 'Chọn ảnh nền chân trang', library: { type: 'image' }, multiple: false });
+			frame.on('select', function () {
+				const url = frame.state().get('selection').first().toJSON().url;
+				$('#pgd-ft-bg').val(url).trigger('change');
+			});
+			frame.open();
+		});
+
+		$('#pgd-footer-bg-form').on('submit', function (e) {
+			e.preventDefault();
+			saveFooterPayload(
+				{
+					backgroundImage: $('#pgd-ft-bg').val().trim(),
+					copyrightText: $('#pgd-ft-copyright').val().trim(),
+				},
+				'Đã lưu ảnh nền & dòng bản quyền chân trang.',
+			);
+		});
+
+		$('#pgd-ft-add-col').on('click', function (e) {
+			e.preventDefault();
+			openFooterDetail(-1);
+		});
+
+		$(document).on('click', '.pgd-ft-open-detail', function (e) {
+			e.preventDefault();
+			openFooterDetail(Number($(this).data('idx')));
+		});
+
+		$('#pgd-ft-back-list, #pgd-ft-detail-cancel').on('click', function (e) {
+			e.preventDefault();
+			$('#pgd-ft-detail-view').hide();
+			$('#pgd-ft-list-view').fadeIn(120);
+		});
+
+		$('#pgd-ft-detail-add-link').on('click', function () {
+			$('#pgd-ft-detail-links-list').append(renderFooterLinkRow('', '/'));
+		});
+
+		$(document).on('click', '.pgd-ft-del-link', function () {
+			$(this).closest('.pgd-ft-link-row').remove();
+		});
+
+		$(document).on('change', '.pgd-ft-toggle', function () {
+			const idx = Number($(this).data('idx'));
+			if (!ftState.blocks || !ftState.blocks[idx]) return;
+			ftState.blocks[idx].isVisible = $(this).is(':checked');
+			saveFooterPayload({ blocks: ftState.blocks }, 'Đã cập nhật trạng thái hiển thị khối.');
+		});
+
+		$(document).on('click', '.pgd-ft-del-col', function (e) {
+			e.preventDefault();
+			const idx = Number($(this).data('idx'));
+			const b = (ftState.blocks || [])[idx];
+			if (!b || !confirm(`Xóa khối "${b.title}" khỏi chân trang?`)) return;
+			ftState.blocks.splice(idx, 1);
+			saveFooterPayload({ blocks: ftState.blocks }, 'Đã xóa khối khỏi chân trang.');
+		});
+
+		$('#pgd-ft-save-list').on('click', function () {
+			const byId = new Map((ftState.blocks || []).map((b) => [String(b.id), b]));
+			const reordered = [];
+			$('#pgd-ft-tbody tr[data-block-id]').each(function () {
+				const id = String($(this).data('block-id'));
+				if (byId.has(id)) reordered.push(byId.get(id));
+			});
+			if (reordered.length) {
+				saveFooterPayload({ blocks: reordered }, 'Đã lưu thứ tự các khối chân trang.');
+			}
+		});
+
+		$('#pgd-ft-detail-form').on('submit', function (e) {
+			e.preventDefault();
+			const idx = Number($('#pgd-ft-detail-idx').val());
+			const isNew = idx < 0;
+			const existing = isNew
+				? { id: `links_${Date.now()}`, type: 'links', links: [] }
+				: ftState.blocks[idx];
+			if (!existing) return;
+
+			const updatedBlock = {
+				id: existing.id,
+				type: existing.type || 'links',
+				title: $('#pgd-ft-detail-title').val().trim(),
+				isVisible: $('#pgd-ft-detail-vis').is(':checked'),
+				links:
+					existing.type === 'admin_info'
+						? []
+						: $('#pgd-ft-detail-links-list .pgd-ft-link-row')
+								.map((_, row) => ({
+									label: $(row).find('.pgd-ft-link-label').val().trim(),
+									href: $(row).find('.pgd-ft-link-href').val().trim() || '/',
+								}))
+								.get()
+								.filter((l) => l.label),
+			};
+
+			if (!Array.isArray(ftState.blocks)) ftState.blocks = [];
+			if (isNew) {
+				ftState.blocks.push(updatedBlock);
+			} else {
+				ftState.blocks[idx] = updatedBlock;
+			}
+
+			const payload = { blocks: ftState.blocks };
+			if (existing.type === 'admin_info') {
+				payload.adminHeading = updatedBlock.title;
+				payload.managingAgency = $('#pgd-ft-agency').val().trim();
+				payload.responsibleUnit = $('#pgd-ft-unit').val().trim();
+				payload.address = $('#pgd-ft-address').val().trim();
+				payload.phone = $('#pgd-ft-phone').val().trim();
+				payload.website = $('#pgd-ft-website').val().trim();
+			}
+
+			saveFooterPayload(payload, isNew ? 'Đã thêm khối mới.' : 'Đã lưu chi tiết khối chân trang.').done(() => {
+				$('#pgd-ft-detail-view').hide();
+				$('#pgd-ft-list-view').fadeIn(120);
+			});
+		});
+
+		$('#pgd-ft-reset').on('click', function () {
+			if (!confirm('Khôi phục cấu hình chân trang về mặc định?')) return;
+			api('/footer/reset', 'POST')
+				.done((res) => {
+					fillFooterState(res?.data);
+					showNotice('Đã khôi phục cấu hình chân trang mặc định.');
+				})
+				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi khôi phục mặc định.', 'error'));
+		});
+	}
 })(jQuery);

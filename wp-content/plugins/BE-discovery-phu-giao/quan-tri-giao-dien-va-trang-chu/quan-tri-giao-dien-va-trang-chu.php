@@ -30,6 +30,7 @@ require_once PGD_BANNER_DIR . 'includes/class-pgd-slogan-rest.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-overview-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-home-sections-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-map-hub-repository.php';
+require_once PGD_BANNER_DIR . 'includes/class-pgd-footer-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-highlight-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-link-repository.php';
 require_once PGD_BANNER_DIR . 'includes/class-pgd-library-repository.php';

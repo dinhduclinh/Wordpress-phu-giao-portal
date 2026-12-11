@@ -97,6 +97,15 @@ class PGD_Admin {
 			'pgd-library',
 			array( $this, 'render_library_page' )
 		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Quản lý Chân trang', 'be-discovery-phu-giao' ),
+			__( 'Quản lý Chân trang', 'be-discovery-phu-giao' ),
+			'pgd_cap_ui_manage',
+			'pgd-footer',
+			array( $this, 'render_footer_page' )
+		);
 	}
 
 	public function enqueue_assets( $hook ) {
@@ -105,10 +114,11 @@ class PGD_Admin {
 		$is_overview      = false !== strpos( $hook, 'pgd-overview' );
 		$is_home_sections = false !== strpos( $hook, 'pgd-home-sections' );
 		$is_map_hub       = false !== strpos( $hook, 'pgd-map-hub' );
+		$is_footer        = false !== strpos( $hook, 'pgd-footer' );
 		$is_highlights    = false !== strpos( $hook, 'pgd-highlights' );
 		$is_links         = false !== strpos( $hook, 'pgd-links' );
 		$is_library       = false !== strpos( $hook, 'pgd-library' );
-		$is_ui_module     = $is_overview || $is_home_sections || $is_map_hub || $is_highlights || $is_links;
+		$is_ui_module     = $is_overview || $is_home_sections || $is_map_hub || $is_footer || $is_highlights || $is_links;
 
 		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module && ! $is_library ) {
 			return;
@@ -164,10 +174,10 @@ class PGD_Admin {
 		}
 
 		if ( $is_ui_module ) {
-			if ( $is_highlights || $is_map_hub ) {
+			if ( $is_highlights || $is_map_hub || $is_footer ) {
 				wp_enqueue_media();
 			}
-			if ( $is_home_sections || $is_map_hub || $is_highlights || $is_links ) {
+			if ( $is_home_sections || $is_map_hub || $is_footer || $is_highlights || $is_links ) {
 				wp_enqueue_script( 'jquery-ui-sortable' );
 			}
 
@@ -1065,6 +1075,131 @@ class PGD_Admin {
 						</div>
 					</form>
 				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	public function render_footer_page() {
+		if ( ! current_user_can( 'pgd_cap_ui_manage' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Bạn không có quyền truy cập trang này.', 'be-discovery-phu-giao' ) );
+		}
+		?>
+		<div class="wrap pgd-wrap">
+			<div id="pgd-ft-list-view">
+				<h1 class="wp-heading-inline">Quản lý Chân trang</h1>
+				<a href="#" id="pgd-ft-add-col" class="page-title-action">+ Thêm khối cột mới</a>
+				<hr class="wp-header-end">
+
+				<div id="pgd-ui-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+				<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0 10px;">
+					<p class="description" style="margin:0;">Click vào tên khối để vào trang chi tiết chỉnh sửa. Kéo thả để đổi thứ tự các khối.</p>
+					<div style="display:flex;gap:8px;">
+						<button type="button" id="pgd-ft-save-list" class="button button-primary">Lưu thứ tự &amp; hiển thị</button>
+						<button type="button" id="pgd-ft-reset" class="button">Khôi phục mặc định</button>
+					</div>
+				</div>
+
+				<table class="wp-list-table widefat fixed striped">
+					<thead>
+						<tr>
+							<th style="width:44px;">Kéo</th>
+							<th style="width:52px;">STT</th>
+							<th>Tiêu đề</th>
+							<th style="width:160px;">Loại khối</th>
+							<th style="width:240px;">Nội dung tóm tắt</th>
+							<th style="width:95px;">Hiển thị</th>
+						</tr>
+					</thead>
+					<tbody id="pgd-ft-tbody">
+						<tr><td colspan="6">Đang tải danh sách khối chân trang...</td></tr>
+					</tbody>
+				</table>
+
+				<form id="pgd-footer-bg-form" class="card" style="max-width:920px;padding:16px 20px;margin-top:20px;">
+					<h2 style="margin-top:0;">Ảnh nền &amp; Dòng bản quyền chân trang</h2>
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr>
+								<th scope="row"><label for="pgd-ft-bg">Ảnh nền chân trang</label></th>
+								<td>
+									<div style="display:flex;gap:8px;align-items:center;max-width:620px;">
+										<input type="text" id="pgd-ft-bg" class="regular-text" style="flex:1;min-width:0;" placeholder="/images/hero-phu-giao-sunrise-field.jpg" />
+										<button type="button" id="pgd-ft-bg-upload" class="button">Chọn ảnh từ Media</button>
+									</div>
+									<div id="pgd-ft-bg-preview" style="margin-top:10px;display:none;">
+										<img src="" alt="Preview nền chân trang" style="max-width:340px;max-height:120px;object-fit:cover;border-radius:6px;border:1px solid #dcdcde;" />
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-ft-copyright">Dòng bản quyền dưới cùng</label></th>
+								<td><input type="text" id="pgd-ft-copyright" class="regular-text" style="width:100%;max-width:520px;" placeholder="© 2026 Xã Phú Giáo · Cổng Thông Tin Số." /></td>
+							</tr>
+						</tbody>
+					</table>
+					<p class="submit" style="margin-top:6px;padding-top:0;">
+						<button type="submit" class="button button-primary">Lưu ảnh nền &amp; bản quyền</button>
+					</p>
+				</form>
+			</div>
+
+			<div id="pgd-ft-detail-view" style="display:none;">
+				<h1 class="wp-heading-inline" id="pgd-ft-detail-heading">Chi tiết khối chân trang</h1>
+				<a href="#" id="pgd-ft-back-list" class="page-title-action">&larr; Quay lại danh sách khối</a>
+				<hr class="wp-header-end">
+
+				<form id="pgd-ft-detail-form" class="card" style="max-width:860px;padding:18px 22px;margin-top:14px;">
+					<input type="hidden" id="pgd-ft-detail-idx" value="-1" />
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr>
+								<th scope="row"><label for="pgd-ft-detail-title">Tiêu đề khối *</label></th>
+								<td><input type="text" id="pgd-ft-detail-title" class="regular-text" style="width:100%;max-width:460px;" required /></td>
+							</tr>
+							<tr>
+								<th scope="row">Trạng thái</th>
+								<td><label><input type="checkbox" id="pgd-ft-detail-vis" checked /> Hiển thị khối này ở chân trang</label></td>
+							</tr>
+						</tbody>
+						<tbody id="pgd-ft-detail-admin-fields" style="display:none;">
+							<tr>
+								<th scope="row"><label for="pgd-ft-agency">Cơ quan chủ quản</label></th>
+								<td><input type="text" id="pgd-ft-agency" class="regular-text" style="width:100%;max-width:460px;" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-ft-unit">Chịu trách nhiệm chính</label></th>
+								<td><input type="text" id="pgd-ft-unit" class="regular-text" style="width:100%;max-width:460px;" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-ft-address">Địa chỉ</label></th>
+								<td><input type="text" id="pgd-ft-address" class="regular-text" style="width:100%;max-width:520px;" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-ft-phone">Điện thoại</label></th>
+								<td><input type="text" id="pgd-ft-phone" class="regular-text" /></td>
+							</tr>
+							<tr>
+								<th scope="row"><label for="pgd-ft-website">Website</label></th>
+								<td><input type="text" id="pgd-ft-website" class="regular-text" /></td>
+							</tr>
+						</tbody>
+						<tbody id="pgd-ft-detail-links-fields" style="display:none;">
+							<tr>
+								<th scope="row">Danh sách đường dẫn</th>
+								<td>
+									<div id="pgd-ft-detail-links-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+									<button type="button" id="pgd-ft-detail-add-link" class="button">+ Thêm đường dẫn</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<p class="submit" style="display:flex;gap:10px;align-items:center;">
+						<button type="submit" class="button button-primary">Lưu thay đổi</button>
+						<button type="button" id="pgd-ft-detail-cancel" class="button">Hủy</button>
+					</p>
+				</form>
 			</div>
 		</div>
 		<?php
