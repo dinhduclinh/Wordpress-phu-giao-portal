@@ -39,6 +39,36 @@ class PGD_Report_Repo {
 		);
 	}
 
+	private static function clean_page_title( $title, $path = '' ) {
+		$norm_path = '/' . trim( (string) $path, '/' );
+		$fixed_map = array(
+			'/'                         => 'Trang chủ',
+			'/ban-do-so'                => 'Bản đồ số',
+			'/ban-do-so-tim-kiem'       => 'Bản đồ số & Tìm kiếm',
+			'/doanh-nghiep'             => 'Doanh nghiệp',
+			'/phan-anh'                 => 'Phản ánh kiến nghị',
+			'/tin-tuc'                  => 'Tin tức',
+			'/tin-tuc/tin-tuc-chung'    => 'Tin tức',
+			'/tin-tuc/thong-bao'        => 'Thông báo hành chính',
+			'/tin-tuc/to-chuc-su-kien'  => 'Sự kiện',
+			'/gioi-thieu'               => 'Giới thiệu',
+			'/gioi-thieu/ve-chung-toi'  => 'Về chúng tôi',
+			'/gioi-thieu/co-cau-to-chuc'=> 'Cơ cấu tổ chức',
+			'/gioi-thieu/ban-lanh-dao'  => 'Ban lãnh đạo',
+			'/hinh-anh-dia-phuong'      => 'Hình ảnh địa phương',
+			'/y-te'                     => 'Cơ sở y tế',
+			'/truong-hoc'               => 'Cơ sở giáo dục',
+		);
+		if ( '' !== $path && isset( $fixed_map[ $norm_path ] ) ) {
+			return $fixed_map[ $norm_path ];
+		}
+
+		$t = (string) $title;
+		$t = preg_replace( '/\s*[-–—|]\s*(Phú Giáo Discovery|GIS Smart Map(\s*4\.0)?|Xã Phú Giáo)\s*$/iu', '', $t );
+		$t = preg_replace( '/\s*(Phú Giáo Discovery|GIS Smart Map(\s*4\.0)?)\s*/iu', ' ', $t );
+		return trim( preg_replace( '/\s{2,}/', ' ', $t ), " -–—|" );
+	}
+
 	/**
 	 * Record a real page/content visit from the frontend.
 	 */
@@ -54,7 +84,7 @@ class PGD_Report_Repo {
 			$content_type = 'page';
 		}
 		$object_id    = absint( $data['objectId'] ?? 0 );
-		$object_title = sanitize_text_field( substr( (string) ( $data['title'] ?? '' ), 0, 250 ) );
+		$object_title = self::clean_page_title( sanitize_text_field( substr( (string) ( $data['title'] ?? '' ), 0, 250 ) ), $page_path );
 		$session_raw  = sanitize_text_field( (string) ( $data['sessionId'] ?? '' ) );
 
 		if ( '' === $session_raw ) {
@@ -145,9 +175,10 @@ class PGD_Report_Repo {
 				ARRAY_A
 			);
 			foreach ( (array) $page_rows as $r ) {
+				$clean_title = self::clean_page_title( $r['title'] ?: $r['page_path'], $r['page_path'] );
 				$top_pages[] = array(
 					'path'        => $r['page_path'],
-					'title'       => $r['title'] ?: $r['page_path'],
+					'title'       => '' !== $clean_title ? $clean_title : $r['page_path'],
 					'contentType' => $r['content_type'],
 					'visits'      => (int) $r['visits'],
 					'visitors'    => (int) $r['visitors'],

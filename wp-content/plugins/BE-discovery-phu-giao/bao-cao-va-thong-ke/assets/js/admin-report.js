@@ -31,8 +31,14 @@
 		return Number(n || 0).toLocaleString('vi-VN');
 	}
 
+	function decodeHtml(str) {
+		var txt = document.createElement('textarea');
+		txt.innerHTML = String(str == null ? '' : str);
+		return txt.value;
+	}
+
 	function shortLabel(text, maxLen) {
-		var s = String(text || '').trim();
+		var s = decodeHtml(text).trim();
 		if (s.length <= maxLen) return s;
 		return s.slice(0, maxLen - 1) + '…';
 	}
@@ -204,6 +210,7 @@
 
 		var pages = t.topPages || [];
 		var topPagesSlice = pages.slice(0, 6);
+		var fullPageLabels = topPagesSlice.map(function (p) { return decodeHtml(p.title || p.path); });
 		mountChart('trafficPages', 'pgd-chart-traffic-pages', 'pgd-empty-traffic-pages', topPagesSlice.length > 0, function () {
 			return {
 				type: 'doughnut',
@@ -218,13 +225,28 @@
 				},
 				options: baseChartOptions({
 					cutout: '58%',
-					plugins: { legend: { position: 'right' } }
+					plugins: {
+						legend: { position: 'right' },
+						tooltip: {
+							callbacks: {
+								title: function (items) {
+									var idx = items && items[0] ? items[0].dataIndex : -1;
+									return idx >= 0 ? fullPageLabels[idx] : '';
+								},
+								label: function (ctx) {
+									var p = topPagesSlice[ctx.dataIndex];
+									return ' ' + fmtNum(ctx.parsed) + ' lượt xem' + (p ? ' (' + p.path + ')' : '');
+								}
+							}
+						}
+					}
 				})
 			};
 		});
 
 		var arts = t.topArticles || [];
 		var topArtsSlice = arts.slice(0, 6);
+		var fullArtLabels = topArtsSlice.map(function (a) { return decodeHtml(a.title); });
 		mountChart('trafficTopArticles', 'pgd-chart-traffic-top-articles', 'pgd-empty-traffic-top-articles', topArtsSlice.length > 0, function () {
 			return {
 				type: 'bar',
@@ -241,7 +263,20 @@
 				},
 				options: baseChartOptions({
 					indexAxis: 'y',
-					plugins: { legend: { display: false } },
+					plugins: {
+						legend: { display: false },
+						tooltip: {
+							callbacks: {
+								title: function (items) {
+									var idx = items && items[0] ? items[0].dataIndex : -1;
+									return idx >= 0 ? fullArtLabels[idx] : '';
+								},
+								label: function (ctx) {
+									return ' Lượt xem: ' + fmtNum(ctx.parsed.x);
+								}
+							}
+						}
+					},
 					scales: {
 						x: { beginAtZero: true, ticks: { precision: 0, color: '#50575e' }, grid: { color: '#f0f0f1' } },
 						y: { ticks: { color: '#1d2327', font: { size: 11 } }, grid: { display: false } }
@@ -259,7 +294,8 @@
 			colspan: 4,
 			emptyText: 'Chưa có bài viết nào được xuất bản.',
 			renderRow: function (a, idx) {
-				return '<tr><td>' + (idx + 1) + '</td><td><strong><a href="' + esc(a.editUrl) + '">' + esc(a.title) + '</a></strong></td><td>' + esc(a.category) + '</td><td><strong>' + fmtNum(a.views) + '</strong></td></tr>';
+				var fullTitle = decodeHtml(a.title);
+				return '<tr><td>' + (idx + 1) + '</td><td><strong title="' + esc(fullTitle) + '"><a href="' + esc(a.editUrl) + '" title="' + esc(fullTitle) + '">' + esc(fullTitle) + '</a></strong></td><td>' + esc(a.category) + '</td><td><strong>' + fmtNum(a.views) + '</strong></td></tr>';
 			}
 		});
 
@@ -272,7 +308,8 @@
 			colspan: 4,
 			emptyText: 'Chưa ghi nhận lượt truy cập trang trong kỳ.',
 			renderRow: function (p, idx) {
-				return '<tr><td>' + (idx + 1) + '</td><td><strong>' + esc(p.title) + '</strong><br><small style="color:#646970;">' + esc(p.path) + '</small></td><td><strong>' + fmtNum(p.visits) + '</strong></td><td>' + fmtNum(p.visitors) + '</td></tr>';
+				var fullTitle = decodeHtml(p.title);
+				return '<tr><td>' + (idx + 1) + '</td><td><strong title="' + esc(fullTitle) + '">' + esc(fullTitle) + '</strong><br><small style="color:#646970;" title="' + esc(p.path) + '">' + esc(p.path) + '</small></td><td><strong>' + fmtNum(p.visits) + '</strong></td><td>' + fmtNum(p.visitors) + '</td></tr>';
 			}
 		});
 	}
@@ -308,6 +345,7 @@
 
 		var cats = a.byCategory || [];
 		var activeCats = cats.filter(function (c) { return (c.published || 0) + (c.pending || 0) > 0; }).slice(0, 8);
+		var fullCatLabels = activeCats.map(function (c) { return decodeHtml(c.name); });
 		mountChart('articleCategory', 'pgd-chart-article-category', 'pgd-empty-article-category', activeCats.length > 0, function () {
 			return {
 				type: 'bar',
@@ -319,6 +357,16 @@
 					]
 				},
 				options: baseChartOptions({
+					plugins: {
+						tooltip: {
+							callbacks: {
+								title: function (items) {
+									var idx = items && items[0] ? items[0].dataIndex : -1;
+									return idx >= 0 ? fullCatLabels[idx] : '';
+								}
+							}
+						}
+					},
 					scales: {
 						y: { beginAtZero: true, ticks: { precision: 0, color: '#50575e' }, grid: { color: '#f0f0f1' } },
 						x: { ticks: { color: '#1d2327', font: { size: 11 } }, grid: { display: false } }
@@ -329,6 +377,7 @@
 
 		var authors = a.byAuthor || [];
 		var topAuthors = authors.slice(0, 8);
+		var fullAuthorLabels = topAuthors.map(function (u) { return decodeHtml(u.name); });
 		mountChart('articleAuthor', 'pgd-chart-article-author', 'pgd-empty-article-author', topAuthors.length > 0, function () {
 			return {
 				type: 'bar',
@@ -341,6 +390,16 @@
 				},
 				options: baseChartOptions({
 					indexAxis: 'y',
+					plugins: {
+						tooltip: {
+							callbacks: {
+								title: function (items) {
+									var idx = items && items[0] ? items[0].dataIndex : -1;
+									return idx >= 0 ? fullAuthorLabels[idx] : '';
+								}
+							}
+						}
+					},
 					scales: {
 						x: { beginAtZero: true, ticks: { precision: 0, color: '#50575e' }, grid: { color: '#f0f0f1' } },
 						y: { ticks: { color: '#1d2327', font: { size: 12 } }, grid: { display: false } }

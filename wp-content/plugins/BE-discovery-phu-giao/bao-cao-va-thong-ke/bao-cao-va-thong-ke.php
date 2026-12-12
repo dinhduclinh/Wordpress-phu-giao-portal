@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PGD_REPORT_VERSION', '1.3.1' );
+define( 'PGD_REPORT_VERSION', '1.3.2' );
 define( 'PGD_REPORT_DB_VERSION', '1.0.0' );
 define( 'PGD_REPORT_PATH', plugin_dir_path( __FILE__ ) );
 define( 'PGD_REPORT_URL', plugin_dir_url( __FILE__ ) );
