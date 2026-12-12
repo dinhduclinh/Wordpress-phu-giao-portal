@@ -8,12 +8,16 @@ defined( 'ABSPATH' ) || exit;
 class PGD_Report_Repo {
 
 	/**
-	 * Check if a custom table exists safely.
+	 * Check if a custom table exists safely (compatible with both MySQL & PostgreSQL).
 	 */
 	private static function table_exists( $table_name ) {
 		global $wpdb;
-		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) );
-		return $found === $table_name;
+		$prev = $wpdb->suppress_errors( true );
+		$wpdb->last_error = '';
+		$wpdb->get_var( "SELECT 1 FROM {$table_name} LIMIT 1" );
+		$has_error = ! empty( $wpdb->last_error );
+		$wpdb->suppress_errors( $prev );
+		return ! $has_error;
 	}
 
 	/**
@@ -44,7 +48,7 @@ class PGD_Report_Repo {
 		$table        = PGD_Report_DB::table_visit_logs();
 		$visit_date   = current_time( 'Y-m-d' );
 		$page_path    = sanitize_text_field( (string) ( $data['path'] ?? '/' ) );
-		$page_path    = '/' . ltrim( substr( $page_path, 0, 250 ), '/' );
+		$page_path    = '/' . trim( substr( $page_path, 0, 250 ), '/' );
 		$content_type = sanitize_key( (string) ( $data['contentType'] ?? 'page' ) );
 		if ( ! in_array( $content_type, array( 'page', 'article', 'place', 'business', 'project', 'feedback', 'notice', 'document' ), true ) ) {
 			$content_type = 'page';
@@ -127,20 +131,20 @@ class PGD_Report_Repo {
 				$wpdb->prepare(
 					"SELECT page_path,
 							MAX(NULLIF(object_title, '')) AS title,
-							content_type,
+							MAX(content_type) AS content_type,
 							COUNT(*) AS visits,
 							COUNT(DISTINCT session_hash) AS visitors
 					 FROM {$table}
 					 WHERE visit_date BETWEEN %s AND %s
-					 GROUP BY page_path, content_type
-					 ORDER BY visits DESC
-					 LIMIT 10",
+					 GROUP BY page_path
+					 ORDER BY COUNT(*) DESC
+					 LIMIT 200",
 					$from,
 					$to
 				),
 				ARRAY_A
 			);
-			foreach ( $page_rows as $r ) {
+			foreach ( (array) $page_rows as $r ) {
 				$top_pages[] = array(
 					'path'        => $r['page_path'],
 					'title'       => $r['title'] ?: $r['page_path'],
@@ -149,28 +153,50 @@ class PGD_Report_Repo {
 					'visitors'    => (int) $r['visitors'],
 				);
 			}
+			usort(
+				$top_pages,
+				function ( $a, $b ) {
+					if ( $b['visits'] !== $a['visits'] ) {
+						return $b['visits'] <=> $a['visits'];
+					}
+					return $b['visitors'] <=> $a['visitors'];
+				}
+			);
+			$top_pages = array_slice( $top_pages, 0, 100 );
 		}
 
-		// Top bài viết được quan tâm nhiều nhất theo lượt xem (_pgd_views).
-		$top_articles = array();
-		$article_rows = $wpdb->get_results(
-			"SELECT p.ID, p.post_title, p.post_date,
-					COALESCE(CAST(pm.meta_value AS UNSIGNED), 0) AS views
+		// Top bài viết được quan tâm nhiều nhất theo lượt xem (_pgd_views) — tương thích cả MySQL & PostgreSQL.
+		$top_articles        = array();
+		$total_article_views = 0;
+		$article_rows        = $wpdb->get_results(
+			"SELECT p.ID, p.post_title, p.post_date, pm.meta_value AS raw_views
 			 FROM {$wpdb->posts} p
 			 LEFT JOIN {$wpdb->postmeta} pm ON (pm.post_id = p.ID AND pm.meta_key = '_pgd_views')
-			 WHERE p.post_type = 'post' AND p.post_status = 'publish'
-			 ORDER BY views DESC, p.post_date DESC
-			 LIMIT 10",
+			 WHERE p.post_type = 'post' AND p.post_status = 'publish'",
 			ARRAY_A
 		);
-		$total_article_views = (int) $wpdb->get_var(
-			"SELECT COALESCE(SUM(CAST(pm.meta_value AS UNSIGNED)), 0)
-			 FROM {$wpdb->posts} p
-			 INNER JOIN {$wpdb->postmeta} pm ON (pm.post_id = p.ID AND pm.meta_key = '_pgd_views')
-			 WHERE p.post_type = 'post' AND p.post_status = 'publish'"
+		$normalized_articles = array();
+		foreach ( (array) $article_rows as $ar ) {
+			$views                = max( 0, (int) $ar['raw_views'] );
+			$total_article_views += $views;
+			$normalized_articles[] = array(
+				'ID'         => (int) $ar['ID'],
+				'post_title' => $ar['post_title'],
+				'post_date'  => $ar['post_date'],
+				'views'      => $views,
+			);
+		}
+		usort(
+			$normalized_articles,
+			function ( $a, $b ) {
+				if ( $b['views'] !== $a['views'] ) {
+					return $b['views'] <=> $a['views'];
+				}
+				return strcmp( (string) $b['post_date'], (string) $a['post_date'] );
+			}
 		);
-		foreach ( $article_rows as $ar ) {
-			$cats     = wp_get_post_categories( (int) $ar['ID'], array( 'fields' => 'names' ) );
+		foreach ( array_slice( $normalized_articles, 0, 100 ) as $ar ) {
+			$cats           = wp_get_post_categories( (int) $ar['ID'], array( 'fields' => 'names' ) );
 			$top_articles[] = array(
 				'id'       => (int) $ar['ID'],
 				'title'    => $ar['post_title'],
@@ -200,29 +226,42 @@ class PGD_Report_Repo {
 	public static function get_article_stats( $from, $to ) {
 		global $wpdb;
 
-		$counts_raw = wp_count_posts( 'post' );
-		$published  = (int) ( $counts_raw->publish ?? 0 );
-		$pending    = (int) ( $counts_raw->pending ?? 0 );
-		$draft      = (int) ( $counts_raw->draft ?? 0 );
-		$future     = (int) ( $counts_raw->future ?? 0 );
-		$trash      = (int) ( $counts_raw->trash ?? 0 );
+		// Đếm theo trạng thái (tương thích cả MySQL & PostgreSQL).
+		$status_rows = $wpdb->get_results(
+			"SELECT post_status, COUNT(*) AS cnt
+			 FROM {$wpdb->posts}
+			 WHERE post_type = 'post'
+			 GROUP BY post_status",
+			ARRAY_A
+		);
+		$status_map = array();
+		foreach ( (array) $status_rows as $sr ) {
+			$status_map[ $sr['post_status'] ] = (int) $sr['cnt'];
+		}
+		$published = $status_map['publish'] ?? 0;
+		$pending   = $status_map['pending'] ?? 0;
+		$draft     = $status_map['draft'] ?? 0;
+		$future    = $status_map['future'] ?? 0;
+		$trash     = $status_map['trash'] ?? 0;
 
+		$from_dt         = $from . ' 00:00:00';
+		$to_dt           = $to . ' 23:59:59';
 		$range_published = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$wpdb->posts}
 				 WHERE post_type = 'post' AND post_status = 'publish'
-				   AND DATE(post_date) BETWEEN %s AND %s",
-				$from,
-				$to
+				   AND post_date BETWEEN %s AND %s",
+				$from_dt,
+				$to_dt
 			)
 		);
 		$range_pending = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$wpdb->posts}
 				 WHERE post_type = 'post' AND post_status = 'pending'
-				   AND DATE(post_date) BETWEEN %s AND %s",
-				$from,
-				$to
+				   AND post_date BETWEEN %s AND %s",
+				$from_dt,
+				$to_dt
 			)
 		);
 
@@ -258,18 +297,22 @@ class PGD_Report_Repo {
 						$term->term_id
 					)
 				);
-				$cat_views = (int) $wpdb->get_var(
+				$cat_view_rows = $wpdb->get_col(
 					$wpdb->prepare(
-						"SELECT COALESCE(SUM(CAST(pm.meta_value AS UNSIGNED)), 0)
+						"SELECT pm.meta_value
 						 FROM {$wpdb->posts} p
 						 INNER JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
 						 INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
-						 LEFT JOIN {$wpdb->postmeta} pm ON (pm.post_id = p.ID AND pm.meta_key = '_pgd_views')
+						 INNER JOIN {$wpdb->postmeta} pm ON (pm.post_id = p.ID AND pm.meta_key = '_pgd_views')
 						 WHERE p.post_type = 'post' AND p.post_status = 'publish'
 						   AND tt.taxonomy = 'category' AND tt.term_id = %d",
 						$term->term_id
 					)
 				);
+				$cat_views = 0;
+				foreach ( (array) $cat_view_rows as $v ) {
+					$cat_views += max( 0, (int) $v );
+				}
 				if ( $cat_pub > 0 || $cat_pend > 0 ) {
 					$by_category[] = array(
 						'id'        => (int) $term->term_id,
@@ -282,31 +325,55 @@ class PGD_Report_Repo {
 			}
 		}
 
-		// Theo tác giả.
-		$author_rows = $wpdb->get_results(
-			"SELECT u.ID, u.display_name,
-					SUM(CASE WHEN p.post_status = 'publish' THEN 1 ELSE 0 END) AS published_cnt,
-					SUM(CASE WHEN p.post_status = 'pending' THEN 1 ELSE 0 END) AS pending_cnt,
-					COALESCE(SUM(CASE WHEN p.post_status = 'publish' THEN CAST(pm.meta_value AS UNSIGNED) ELSE 0 END), 0) AS total_views
+		usort(
+			$by_category,
+			function ( $a, $b ) {
+				if ( $b['published'] !== $a['published'] ) {
+					return $b['published'] <=> $a['published'];
+				}
+				return $b['views'] <=> $a['views'];
+			}
+		);
+
+		// Theo tác giả (tổng hợp bằng PHP để tương thích tuyệt đối MySQL & PostgreSQL).
+		$post_author_rows = $wpdb->get_results(
+			"SELECT p.post_author, p.post_status, pm.meta_value AS raw_views
 			 FROM {$wpdb->posts} p
-			 INNER JOIN {$wpdb->users} u ON u.ID = p.post_author
 			 LEFT JOIN {$wpdb->postmeta} pm ON (pm.post_id = p.ID AND pm.meta_key = '_pgd_views')
-			 WHERE p.post_type = 'post' AND p.post_status IN ('publish', 'pending', 'draft')
-			 GROUP BY u.ID, u.display_name
-			 ORDER BY published_cnt DESC, pending_cnt DESC
-			 LIMIT 20",
+			 WHERE p.post_type = 'post' AND p.post_status IN ('publish', 'pending', 'draft')",
 			ARRAY_A
 		);
-		$by_author = array();
-		foreach ( $author_rows as $ar ) {
-			$by_author[] = array(
-				'id'        => (int) $ar['ID'],
-				'name'      => $ar['display_name'],
-				'published' => (int) $ar['published_cnt'],
-				'pending'   => (int) $ar['pending_cnt'],
-				'views'     => (int) $ar['total_views'],
-			);
+		$author_map = array();
+		foreach ( (array) $post_author_rows as $pr ) {
+			$uid = (int) $pr['post_author'];
+			if ( ! isset( $author_map[ $uid ] ) ) {
+				$u                  = $uid > 0 ? get_userdata( $uid ) : false;
+				$author_map[ $uid ] = array(
+					'id'        => $uid,
+					'name'      => $u ? $u->display_name : ( 0 === $uid ? 'Thu thập tự động' : 'User #' . $uid ),
+					'published' => 0,
+					'pending'   => 0,
+					'views'     => 0,
+				);
+			}
+			if ( 'publish' === $pr['post_status'] ) {
+				$author_map[ $uid ]['published']++;
+				$author_map[ $uid ]['views'] += max( 0, (int) $pr['raw_views'] );
+			} elseif ( 'pending' === $pr['post_status'] ) {
+				$author_map[ $uid ]['pending']++;
+			}
 		}
+		$by_author = array_values( $author_map );
+		usort(
+			$by_author,
+			function ( $a, $b ) {
+				if ( $b['published'] !== $a['published'] ) {
+					return $b['published'] <=> $a['published'];
+				}
+				return $b['pending'] <=> $a['pending'];
+			}
+		);
+		$by_author = array_slice( $by_author, 0, 100 );
 
 		return array(
 			'summary'        => array(
@@ -342,7 +409,7 @@ class PGD_Report_Repo {
 			 WHERE p.post_type = 'post' AND p.post_status = 'publish'
 			   AND (pm.meta_value IS NULL OR pm.meta_value = '' OR TRIM(p.post_excerpt) = '')
 			 ORDER BY p.post_date DESC
-			 LIMIT 25",
+			 LIMIT 100",
 			ARRAY_A
 		);
 		foreach ( $post_missing as $r ) {
@@ -381,45 +448,49 @@ class PGD_Report_Repo {
 		$places_table = $wpdb->prefix . 'pgd_places';
 		if ( self::table_exists( $places_table ) ) {
 			$places_missing = $wpdb->get_results(
-				"SELECT id, name, lat, lng FROM {$places_table}
+				"SELECT id, title, lat, lng FROM {$places_table}
 				 WHERE lat = 0 OR lng = 0
 				 ORDER BY id DESC LIMIT 20",
 				ARRAY_A
 			);
-			foreach ( $places_missing as $r ) {
+			foreach ( (array) $places_missing as $r ) {
 				$missing_items[] = array(
 					'module'  => 'Địa điểm',
-					'title'   => $r['name'],
+					'title'   => $r['title'],
 					'issue'   => 'Chưa có tọa độ bản đồ (lat/lng)',
 					'editUrl' => admin_url( 'admin.php?page=pgd-places' ),
 				);
 			}
 
 			$places_pending = $wpdb->get_results(
-				"SELECT id, name FROM {$places_table}
+				"SELECT id, title FROM {$places_table}
 				 WHERE approval_status = 'pending'
 				 ORDER BY id DESC LIMIT 20",
 				ARRAY_A
 			);
-			foreach ( $places_pending as $r ) {
+			foreach ( (array) $places_pending as $r ) {
 				$unverified_items[] = array(
 					'module'  => 'Địa điểm',
-					'title'   => $r['name'],
+					'title'   => $r['title'],
 					'issue'   => 'Chưa xác minh / Chờ duyệt bản đồ',
 					'editUrl' => admin_url( 'admin.php?page=pgd-places' ),
 				);
 			}
 
+			$cutoff_180   = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 180 * 86400 );
 			$places_stale = $wpdb->get_results(
-				"SELECT id, name, updated_at FROM {$places_table}
-				 WHERE updated_at < DATE_SUB(NOW(), INTERVAL 180 DAY)
-				 ORDER BY updated_at ASC LIMIT 15",
+				$wpdb->prepare(
+					"SELECT id, title, updated_at FROM {$places_table}
+					 WHERE updated_at < %s
+					 ORDER BY updated_at ASC LIMIT 15",
+					$cutoff_180
+				),
 				ARRAY_A
 			);
-			foreach ( $places_stale as $r ) {
+			foreach ( (array) $places_stale as $r ) {
 				$stale_items[] = array(
 					'module'  => 'Địa điểm',
-					'title'   => $r['name'],
+					'title'   => $r['title'],
 					'issue'   => 'Chưa rà soát cập nhật từ ' . mysql2date( 'd/m/Y', $r['updated_at'] ),
 					'editUrl' => admin_url( 'admin.php?page=pgd-places' ),
 				);
@@ -496,10 +567,14 @@ class PGD_Report_Repo {
 				);
 			}
 
+			$cutoff_90  = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 90 * 86400 );
 			$proj_stale = $wpdb->get_results(
-				"SELECT id, name, updated_at FROM {$proj_table}
-				 WHERE updated_at < DATE_SUB(NOW(), INTERVAL 90 DAY)
-				 ORDER BY updated_at ASC LIMIT 15",
+				$wpdb->prepare(
+					"SELECT id, name, updated_at FROM {$proj_table}
+					 WHERE updated_at < %s
+					 ORDER BY updated_at ASC LIMIT 15",
+					$cutoff_90
+				),
 				ARRAY_A
 			);
 			foreach ( $proj_stale as $r ) {

@@ -7,6 +7,7 @@ class PGD_Feedback_Admin {
 	public function init() {
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'admin_post_pgd_export_feedback_excel', array( $this, 'handle_export_excel' ) );
 	}
 
 	public function register_menus() {
@@ -277,12 +278,136 @@ class PGD_Feedback_Admin {
 	}
 
 	public function render_stats_page() {
+		$export_url = wp_nonce_url(
+			admin_url( 'admin-post.php?action=pgd_export_feedback_excel' ),
+			'pgd_export_feedback_excel'
+		);
 		?>
 		<div class="wrap">
-			<h1>Thống kê xử lý phản ánh</h1>
+			<h1 class="wp-heading-inline">Thống kê xử lý phản ánh</h1>
+			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action">Xuất thống kê</a>
 			<hr class="wp-header-end">
 			<div id="pgd-fb-stats-root" class="pgd-fb-stats-root">Đang tải thống kê...</div>
 		</div>
 		<?php
+	}
+
+	public function handle_export_excel() {
+		if ( ! current_user_can( 'pgd_cap_feedback_view' ) && ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Bạn không có quyền xuất báo cáo phản ánh.', 403 );
+		}
+		if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'pgd_export_feedback_excel' ) ) {
+			wp_die( 'Phiên làm việc không hợp lệ. Vui lòng tải lại trang và thử lại.', 403 );
+		}
+
+		$user             = wp_get_current_user();
+		$is_hamlet_leader = in_array( 'pgd_hamlet_leader', (array) $user->roles, true ) && ! current_user_can( 'manage_options' );
+		$area             = $is_hamlet_leader ? (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ) : '';
+		$handler_type     = $is_hamlet_leader ? 'truong_ap' : '';
+
+		$stats = PGD_Feedback_Repo::get_stats( $area, $handler_type );
+
+		$filename = 'bao-cao-thong-ke-phan-anh-' . gmdate( 'Ymd-His' ) . '.xls';
+		nocache_headers();
+		header( 'Content-Type: application/vnd.ms-excel; charset=UTF-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Pragma: no-cache' );
+		header( 'Expires: 0' );
+
+		echo "\xEF\xBB\xBF";
+		?>
+		<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+		<head>
+			<meta charset="UTF-8" />
+			<style>
+				body { font-family: "Times New Roman", serif; font-size: 13px; }
+				table { border-collapse: collapse; width: 100%; }
+				th, td { border: 1px solid #333; padding: 7px 10px; vertical-align: middle; }
+				th { background-color: #d9ead3; font-weight: bold; text-align: center; }
+				.title { font-size: 16px; font-weight: bold; text-align: center; border: none; padding: 8px; }
+				.subtitle { font-size: 12px; font-style: italic; text-align: center; border: none; padding-bottom: 12px; }
+				.sec-head { font-size: 13px; font-weight: bold; background-color: #eef2f6; text-align: left; }
+				.summary-row td { font-weight: bold; background-color: #f8fafc; }
+				.num { text-align: right; }
+				.center { text-align: center; }
+			</style>
+		</head>
+		<body>
+			<table>
+				<colgroup>
+					<col style="width:55px;" />
+					<col style="width:280px;" />
+					<col style="width:100px;" />
+					<col style="width:115px;" />
+					<col style="width:105px;" />
+					<col style="width:95px;" />
+					<col style="width:125px;" />
+				</colgroup>
+				<tr><td colspan="7" class="title">BÁO CÁO THỐNG KÊ TỔNG QUAN XỬ LÝ PHẢN ÁNH KIẾN NGHỊ</td></tr>
+				<tr><td colspan="7" class="subtitle">Đơn vị: UBND Xã Phú Giáo<?php echo $area ? ' — Phạm vi: ' . esc_html( $area ) : ''; ?> | Ngày xuất: <?php echo esc_html( current_time( 'd/m/Y H:i' ) ); ?></td></tr>
+				<tr>
+					<th>STT</th>
+					<th>Hạng mục / Nhóm thống kê</th>
+					<th>Tổng số</th>
+					<th>Đã hoàn thành</th>
+					<th>Đang xử lý</th>
+					<th>Quá hạn</th>
+					<th>Tỷ lệ hoàn thành</th>
+				</tr>
+
+				<tr><td colspan="7" class="sec-head">I. TỔNG QUAN TOÀN HỆ THỐNG</td></tr>
+				<tr class="summary-row">
+					<td class="center">—</td>
+					<td>Tổng hợp phản ánh tiếp nhận (Hợp lệ: <?php echo (int) ( $stats['validTotal'] ?? 0 ); ?> | Chờ duyệt: <?php echo (int) ( $stats['pendingCount'] ?? 0 ); ?> | Đã xác minh: <?php echo (int) ( $stats['verifiedCount'] ?? 0 ); ?> | Spam: <?php echo (int) ( $stats['spamCount'] ?? 0 ); ?> | Hài lòng: <?php echo esc_html( ( $stats['avgSatisfaction'] ?? 0 ) . '/5 sao' ); ?>)</td>
+					<td class="num"><?php echo (int) ( $stats['total'] ?? 0 ); ?></td>
+					<td class="num"><?php echo (int) ( $stats['resolvedCount'] ?? 0 ); ?></td>
+					<td class="num"><?php echo (int) ( $stats['inProgressCount'] ?? 0 ); ?></td>
+					<td class="num"><?php echo (int) ( $stats['overdueCount'] ?? 0 ); ?></td>
+					<td class="center"><?php echo esc_html( ( $stats['completionRate'] ?? 0 ) . '%' ); ?></td>
+				</tr>
+
+				<tr><td colspan="7" class="sec-head">II. THỐNG KÊ THEO LĨNH VỰC</td></tr>
+				<?php foreach ( (array) ( $stats['byFieldDetail'] ?? array() ) as $i => $row ) : ?>
+					<tr>
+						<td class="center"><?php echo $i + 1; ?></td>
+						<td><?php echo esc_html( $row['label'] ?? '' ); ?></td>
+						<td class="num"><?php echo (int) ( $row['total'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['resolved'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['inProgress'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['overdue'] ?? 0 ); ?></td>
+						<td class="center"><?php echo esc_html( ( $row['completionRate'] ?? 0 ) . '%' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+
+				<tr><td colspan="7" class="sec-head">III. THỐNG KÊ THEO ĐỊA BÀN / ẤP</td></tr>
+				<?php foreach ( (array) ( $stats['byAreaDetail'] ?? array() ) as $i => $row ) : ?>
+					<tr>
+						<td class="center"><?php echo $i + 1; ?></td>
+						<td><?php echo esc_html( $row['label'] ?? '' ); ?></td>
+						<td class="num"><?php echo (int) ( $row['total'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['resolved'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['inProgress'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['overdue'] ?? 0 ); ?></td>
+						<td class="center"><?php echo esc_html( ( $row['completionRate'] ?? 0 ) . '%' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+
+				<tr><td colspan="7" class="sec-head">IV. THỐNG KÊ THEO BỘ PHẬN PHỤ TRÁCH</td></tr>
+				<?php foreach ( (array) ( $stats['byDepartmentDetail'] ?? array() ) as $i => $row ) : ?>
+					<tr>
+						<td class="center"><?php echo $i + 1; ?></td>
+						<td><?php echo esc_html( $row['label'] ?? '' ); ?></td>
+						<td class="num"><?php echo (int) ( $row['total'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['resolved'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['inProgress'] ?? 0 ); ?></td>
+						<td class="num"><?php echo (int) ( $row['overdue'] ?? 0 ); ?></td>
+						<td class="center"><?php echo esc_html( ( $row['completionRate'] ?? 0 ) . '%' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+		</body>
+		</html>
+		<?php
+		exit;
 	}
 }

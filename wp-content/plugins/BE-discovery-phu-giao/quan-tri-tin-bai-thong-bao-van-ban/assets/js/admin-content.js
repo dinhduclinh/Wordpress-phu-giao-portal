@@ -409,7 +409,11 @@
 			api(`/articles/${$tr.data('id')}/schedule`, 'PATCH', {
 				publishAt: $tr.find('.pgd-sch-pub').val(),
 				unpublishAt: $tr.find('.pgd-sch-unpub').val(),
-			}).done(() => showNotice('Đã lưu lịch xuất bản.')).fail(() => showNotice('Lỗi lưu lịch.', 'error'));
+			}).done((res) => {
+				const st = res && res.data ? res.data.status : '';
+				showNotice(st === 'future' ? 'Đã hẹn giờ xuất bản. Bài viết sẽ tự động đăng đúng thời gian đã chọn.' : 'Đã lưu lịch xuất bản.');
+				loadSchedule();
+			}).fail(() => showNotice('Lỗi lưu lịch.', 'error'));
 		});
 	}
 

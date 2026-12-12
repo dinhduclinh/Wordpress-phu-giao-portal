@@ -732,16 +732,16 @@ class PGD_Content_Admin {
 			</table>
 			<div id="pgd-rev-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
 				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog">
+				<div class="pgd-modal-dialog pgd-modal-wide">
 					<div class="pgd-modal-header">
 						<h2 id="pgd-rv-modal-title">Chi tiết phiên bản</h2>
 						<button type="button" class="pgd-modal-close pgd-rv-close" aria-label="Đóng">&times;</button>
 					</div>
-					<div class="pgd-modal-body">
-						<p><strong>Tiêu đề:</strong> <span id="pgd-rv-title"></span></p>
-						<div style="border:1px solid #dcdcde;padding:12px;border-radius:4px;background:#f9f9f9;max-height:300px;overflow:auto;" id="pgd-rv-content"></div>
-						<div class="pgd-modal-footer">
-							<button type="button" class="button pgd-rv-close">Đóng</button>
+					<div class="pgd-modal-body" style="flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden;">
+						<p style="margin:0 0 12px;font-size:15px;"><strong>Tiêu đề:</strong> <span id="pgd-rv-title"></span></p>
+						<div style="flex:1;min-height:0;border:1px solid #dcdcde;padding:20px 26px;border-radius:6px;background:#fff;overflow:auto;font-size:15px;line-height:1.75;" id="pgd-rv-content"></div>
+						<div class="pgd-modal-footer" style="margin-top:14px;flex-shrink:0;">
+							<button type="button" class="button button-primary pgd-rv-close">Đóng</button>
 						</div>
 					</div>
 				</div>

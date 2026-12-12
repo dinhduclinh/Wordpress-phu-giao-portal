@@ -591,18 +591,28 @@ class PGD_Article_Repo {
 		update_post_meta( $id, '_pgd_unpublish_at', $unpub );
 
 		if ( '' !== $pub ) {
-			$ts = strtotime( str_replace( 'T', ' ', $pub ) );
-			if ( $ts ) {
-				$mysql_date = gmdate( 'Y-m-d H:i:s', $ts );
-				$now_ts     = current_time( 'timestamp' );
+			try {
+				$tz        = wp_timezone();
+				$target_dt = new DateTimeImmutable( str_replace( 'T', ' ', $pub ), $tz );
+				$now_dt    = current_datetime();
+				$is_future = $target_dt->getTimestamp() > $now_dt->getTimestamp();
+
+				$mysql_local = $target_dt->format( 'Y-m-d H:i:s' );
+				$mysql_gmt   = $target_dt->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
+
 				wp_update_post(
 					array(
 						'ID'            => $id,
-						'post_date'     => $mysql_date,
-						'post_date_gmt' => get_gmt_from_date( $mysql_date ),
-						'post_status'   => $ts > $now_ts ? 'future' : 'publish',
+						'post_date'     => $mysql_local,
+						'post_date_gmt' => $mysql_gmt,
+						'edit_date'     => true,
+						'post_status'   => $is_future ? 'future' : 'publish',
 					)
 				);
+
+				update_post_meta( $id, '_pgd_workflow_status', $is_future ? 'approved' : 'published' );
+			} catch ( Exception $e ) {
+				return new WP_Error( 'pgd_invalid_date', 'Định dạng ngày giờ xuất bản không hợp lệ.', array( 'status' => 400 ) );
 			}
 		}
 		return self::get_by_id( $id );

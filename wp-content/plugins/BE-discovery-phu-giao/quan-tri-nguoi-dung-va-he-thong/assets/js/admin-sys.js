@@ -83,6 +83,13 @@
 				const rows = items.map(function (u, idx) {
 					const locked = u.status === 'locked';
 					const stt = ((d.page || 1) - 1) * (d.perPage || 10) + idx + 1;
+					const isHamletLeader = u.role === 'pgd_hamlet_leader' && !!u.hamletArea;
+					const posText = u.position
+						? (isHamletLeader && u.position.toLowerCase().indexOf(u.hamletArea.toLowerCase()) === -1 ? u.position + ' - ' + u.hamletArea : u.position)
+						: (isHamletLeader ? 'Trưởng ấp - ' + u.hamletArea : '');
+					const unitCell = isHamletLeader
+						? esc(posText) + (u.phone ? '<br><small>' + esc(u.phone) + '</small>' : '')
+						: esc(u.department || '—') + (posText ? '<br><small>' + esc(posText) + '</small>' : '') + (u.phone ? '<br><small>' + esc(u.phone) + '</small>' : '');
 					return '<tr>' +
 						'<td style="text-align:center;">' + stt + '</td>' +
 						'<td><strong>' + esc(u.displayName) + '</strong>' +
@@ -92,7 +99,7 @@
 						'<span><a href="#" class="usr-pw" data-id="' + u.id + '">Đổi mật khẩu</a> | </span>' +
 						'<span><a href="#" class="usr-lock" data-id="' + u.id + '">' + (locked ? 'Mở khóa' : 'Khóa tài khoản') + '</a></span>' +
 						'</div></td>' +
-						'<td>' + esc(u.department || '—') + (u.position ? '<br><small>' + esc(u.position) + '</small>' : '') + (u.phone ? '<br><small>' + esc(u.phone) + '</small>' : '') + '</td>' +
+						'<td>' + unitCell + '</td>' +
 						'<td><span class="pgd-sys-badge is-info">' + esc(u.roleLabel) + '</span></td>' +
 						'<td><span class="pgd-sys-badge ' + (locked ? 'is-danger' : 'is-success') + '">' + (locked ? 'Đã khóa' : 'Hoạt động') + '</span></td>' +
 						'</tr>';
@@ -125,6 +132,10 @@
 		function syncHamletAreaField() {
 			const isHamletLeader = $('#usr-role').val() === 'pgd_hamlet_leader';
 			$('#usr-hamlet-area').prop('required', isHamletLeader).closest('p').toggle(isHamletLeader);
+			$('#usr-dept').closest('p').toggle(!isHamletLeader);
+			if (isHamletLeader) {
+				$('#usr-dept').val('');
+			}
 		}
 
 		function openModal() {
