@@ -226,3 +226,20 @@
 	font-size: 13px;
 	color: #1d2327;
 }
+
+.pgd-rp-wrap[data-pgd-section="articles"] .pgd-rp-table-block .wp-list-table th:first-child,
+.pgd-rp-wrap[data-pgd-section="articles"] .pgd-rp-table-block .wp-list-table td:first-child {
+	text-align: left !important;
+}
+
+.pgd-rp-wrap[data-pgd-section="articles"] .pgd-rp-table-block .wp-list-table th:nth-last-child(-n+3),
+.pgd-rp-wrap[data-pgd-section="articles"] .pgd-rp-table-block .wp-list-table td:nth-last-child(-n+3) {
+	text-align: center;
+}
+
+.pgd-rp-wrap:not([data-pgd-section="articles"]) .wp-list-table th:first-child,
+.pgd-rp-wrap:not([data-pgd-section="articles"]) .wp-list-table td:first-child,
+.pgd-rp-wrap:not([data-pgd-section="articles"]) .pgd-rp-table-block .wp-list-table th:nth-last-child(-n+2),
+.pgd-rp-wrap:not([data-pgd-section="articles"]) .pgd-rp-table-block .wp-list-table td:nth-last-child(-n+2) {
+	text-align: center;
+}

@@ -346,15 +346,19 @@
 		var cats = a.byCategory || [];
 		var activeCats = cats.filter(function (c) { return (c.published || 0) + (c.pending || 0) > 0; }).slice(0, 8);
 		var fullCatLabels = activeCats.map(function (c) { return decodeHtml(c.name); });
+		var hasCatPending = activeCats.some(function (c) { return (c.pending || 0) > 0; });
 		mountChart('articleCategory', 'pgd-chart-article-category', 'pgd-empty-article-category', activeCats.length > 0, function () {
+			var datasets = [
+				{ label: 'Đã đăng', data: activeCats.map(function (c) { return c.published || 0; }), backgroundColor: '#2271b1', borderRadius: 3, maxBarThickness: 30 }
+			];
+			if (hasCatPending) {
+				datasets.push({ label: 'Chờ duyệt', data: activeCats.map(function (c) { return c.pending || 0; }), backgroundColor: '#dba617', borderRadius: 3, maxBarThickness: 30 });
+			}
 			return {
 				type: 'bar',
 				data: {
 					labels: activeCats.map(function (c) { return shortLabel(c.name, 18); }),
-					datasets: [
-						{ label: 'Đã đăng', data: activeCats.map(function (c) { return c.published || 0; }), backgroundColor: '#2271b1', borderRadius: 3, maxBarThickness: 26 },
-						{ label: 'Chờ duyệt', data: activeCats.map(function (c) { return c.pending || 0; }), backgroundColor: '#dba617', borderRadius: 3, maxBarThickness: 26 }
-					]
+					datasets: datasets
 				},
 				options: baseChartOptions({
 					plugins: {
@@ -378,15 +382,19 @@
 		var authors = a.byAuthor || [];
 		var topAuthors = authors.slice(0, 8);
 		var fullAuthorLabels = topAuthors.map(function (u) { return decodeHtml(u.name); });
+		var hasAuthorPending = topAuthors.some(function (u) { return (u.pending || 0) > 0; });
 		mountChart('articleAuthor', 'pgd-chart-article-author', 'pgd-empty-article-author', topAuthors.length > 0, function () {
+			var datasets = [
+				{ label: 'Bài đã đăng', data: topAuthors.map(function (u) { return u.published || 0; }), backgroundColor: '#2271b1', borderRadius: 3, maxBarThickness: 22 }
+			];
+			if (hasAuthorPending) {
+				datasets.push({ label: 'Bài chờ duyệt', data: topAuthors.map(function (u) { return u.pending || 0; }), backgroundColor: '#dba617', borderRadius: 3, maxBarThickness: 22 });
+			}
 			return {
 				type: 'bar',
 				data: {
 					labels: topAuthors.map(function (u) { return shortLabel(u.name, 24); }),
-					datasets: [
-						{ label: 'Bài đã đăng', data: topAuthors.map(function (u) { return u.published || 0; }), backgroundColor: '#2271b1', borderRadius: 3, maxBarThickness: 20 },
-						{ label: 'Bài chờ duyệt', data: topAuthors.map(function (u) { return u.pending || 0; }), backgroundColor: '#dba617', borderRadius: 3, maxBarThickness: 20 }
-					]
+					datasets: datasets
 				},
 				options: baseChartOptions({
 					indexAxis: 'y',
