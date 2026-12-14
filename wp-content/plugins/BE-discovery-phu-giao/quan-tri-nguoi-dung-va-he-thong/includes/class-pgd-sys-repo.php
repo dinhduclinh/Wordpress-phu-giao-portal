@@ -156,10 +156,16 @@ class PGD_Sys_Repo {
 		'du-lich'   => 'Khám phá & Du lịch',
 	);
 
-	public static function ensure_roles_registered() {
+	public static function ensure_roles_registered( $force = false ) {
+		if ( ! $force && '1.0' === get_option( 'pgd_roles_synced_v1' ) ) {
+			return;
+		}
+
 		$admin_role = get_role( 'administrator' );
 		if ( $admin_role ) {
-			$admin_role->add_cap( 'pgd_cap_feedback_assign' );
+			if ( ! $admin_role->has_cap( 'pgd_cap_feedback_assign' ) ) {
+				$admin_role->add_cap( 'pgd_cap_feedback_assign' );
+			}
 			foreach ( self::CAPABILITY_LABELS as $cap => $label ) {
 				if ( ! $admin_role->has_cap( $cap ) ) {
 					$admin_role->add_cap( $cap );
@@ -169,12 +175,23 @@ class PGD_Sys_Repo {
 
 		foreach ( self::ROLE_DEFINITIONS as $slug => $def ) {
 			$role = get_role( $slug );
-			if ( ! $role ) { $role = add_role( $slug, $def['label'], $def['caps'] ); }
+			if ( ! $role ) {
+				$role = add_role( $slug, $def['label'], $def['caps'] );
+			}
 			if ( $role ) {
-				foreach ( array_keys( self::CAPABILITY_LABELS ) as $cap ) { $role->remove_cap( $cap ); }
-				foreach ( $def['caps'] as $cap => $granted ) { if ( $granted ) { $role->add_cap( $cap ); } }
+				foreach ( array_keys( self::CAPABILITY_LABELS ) as $cap ) {
+					$should_have = ! empty( $def['caps'][ $cap ] );
+					$currently   = $role->has_cap( $cap );
+					if ( $should_have && ! $currently ) {
+						$role->add_cap( $cap );
+					} elseif ( ! $should_have && $currently ) {
+						$role->remove_cap( $cap );
+					}
+				}
 			}
 		}
+
+		update_option( 'pgd_roles_synced_v1', '1.0', true );
 	}
 
 	/* -------------------------------------------------------------------------
