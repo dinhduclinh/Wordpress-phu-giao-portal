@@ -58,42 +58,51 @@
 		`);
 	}
 
-	function renderDestStatsBlock(dest) {
+	function renderStatsBox(title, stats, boxClass, dataId = '') {
+		const idAttr = dataId !== '' ? ` data-id="${dataId}"` : '';
 		const $box = $(`
-			<div class="pgd-dest-stat-box" data-id="${dest.id}" style="border:1px solid #c3c4c7; padding:10px 12px; margin-bottom:10px; background:#fff;">
+			<div class="${boxClass}"${idAttr} style="border:1px solid #c3c4c7; padding:10px 12px; margin-bottom:10px; background:#fff;">
 				<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-					<strong>${esc(dest.name)}</strong>
-					<button type="button" class="button button-small pgd-dest-add-stat">+ Thêm chỉ số</button>
+					<strong>${esc(title)}</strong>
+					<button type="button" class="button button-small pgd-stat-box-add">+ Thêm chỉ số</button>
 				</div>
-				<div class="pgd-repeater-list pgd-dest-rows"></div>
+				<div class="pgd-repeater-list pgd-stat-box-rows"></div>
 			</div>
 		`);
-		const $rows = $box.find('.pgd-dest-rows');
-		(dest.stats || []).forEach((s) => addIndicatorRow(s.label, s.value, $rows));
+		const $rows = $box.find('.pgd-stat-box-rows');
+		(stats || []).forEach((s) => addIndicatorRow(s.label, s.value, $rows));
 		return $box;
 	}
 
 	if ($('#pgd-overview-form').length) {
 		api('/overview').done((res) => {
 			const d = res.data || {};
-			$('#pgd-ov-population').val(d.population || '');
-			$('#pgd-ov-households').val(d.households || '');
-			$('#pgd-ov-hamlets').val(d.hamletsCount || '');
-			$('#pgd-ov-area').val(d.area || '');
-			$('#pgd-ov-indicators').empty();
-			(d.indicators || []).forEach((i) => addIndicatorRow(i.label, i.value));
+			const ovName = (d.overviewBanner && d.overviewBanner.name) || 'XÃ PHÚ GIÁO';
+			const ovStats = Array.isArray(d.overviewStats)
+				? d.overviewStats
+				: [
+					{ label: 'Dân số', value: d.population || '' },
+					{ label: 'Số hộ dân', value: d.households || '' },
+					{ label: 'Số ấp / khu phố', value: d.hamletsCount || '' },
+					{ label: 'Diện tích', value: d.area || '' },
+					...(d.indicators || []),
+				].filter((x) => x.label || x.value);
+
+			const $mainContainer = $('#pgd-ov-main-stats').empty();
+			$mainContainer.append(renderStatsBox(ovName, ovStats, 'pgd-ov-main-box'));
 
 			const $destContainer = $('#pgd-ov-dest-stats').empty();
 			const destList = d.destinationStats || [];
 			if (!destList.length) {
 				$destContainer.html('<p class="description">Chưa có banner điểm đến nào.</p>');
 			} else {
-				destList.forEach((dest) => $destContainer.append(renderDestStatsBlock(dest)));
+				destList.forEach((dest) =>
+					$destContainer.append(renderStatsBox(dest.name, dest.stats || [], 'pgd-dest-stat-box', dest.id))
+				);
 			}
 		});
-		$('#pgd-ov-add-ind').on('click', () => addIndicatorRow());
-		$(document).on('click', '.pgd-dest-add-stat', function () {
-			const $rows = $(this).closest('.pgd-dest-stat-box').find('.pgd-dest-rows');
+		$(document).on('click', '.pgd-stat-box-add', function () {
+			const $rows = $(this).closest('.pgd-ov-main-box, .pgd-dest-stat-box').find('.pgd-stat-box-rows');
 			addIndicatorRow('', '', $rows);
 		});
 		$(document).on('click', '.pgd-remove-row', function () {
@@ -101,7 +110,7 @@
 		});
 		$('#pgd-overview-form').on('submit', function (e) {
 			e.preventDefault();
-			const indicators = $('#pgd-ov-indicators .pgd-ov-row').map((_, el) => ({
+			const overviewStats = $('.pgd-ov-main-box .pgd-ov-row').map((_, el) => ({
 				label: $(el).find('.pgd-ov-ind-label').val().trim(),
 				value: $(el).find('.pgd-ov-ind-val').val().trim(),
 			})).get().filter((x) => x.label || x.value);
@@ -115,11 +124,7 @@
 			})).get();
 
 			api('/overview', 'POST', {
-				population: $('#pgd-ov-population').val().trim(),
-				households: $('#pgd-ov-households').val().trim(),
-				hamletsCount: $('#pgd-ov-hamlets').val().trim(),
-				area: $('#pgd-ov-area').val().trim(),
-				indicators,
+				overviewStats,
 				destinationStats,
 			})
 				.done(() => showNotice('Đã lưu thông tin tổng quan & chỉ số các điểm đến.'))

@@ -440,26 +440,9 @@ class PGD_Admin {
 				<table class="form-table" role="presentation">
 					<tbody>
 						<tr>
-							<th scope="row"><label for="pgd-ov-population">Dân số</label></th>
-							<td><input type="text" id="pgd-ov-population" class="regular-text" placeholder="VD: 38.812 người" /></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="pgd-ov-households">Số hộ dân</label></th>
-							<td><input type="text" id="pgd-ov-households" class="regular-text" placeholder="VD: 13.290 hộ" /></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="pgd-ov-hamlets">Số ấp / khu phố</label></th>
-							<td><input type="text" id="pgd-ov-hamlets" class="regular-text" placeholder="VD: 17 ấp" /></td>
-						</tr>
-						<tr>
-							<th scope="row"><label for="pgd-ov-area">Diện tích</label></th>
-							<td><input type="text" id="pgd-ov-area" class="regular-text" placeholder="VD: 130,8 km²" /></td>
-						</tr>
-						<tr>
-							<th scope="row">Các chỉ tiêu bổ sung</th>
+							<th scope="row">Chỉ số Banner Tổng quan</th>
 							<td>
-								<div id="pgd-ov-indicators" class="pgd-repeater-list" style="max-width:560px;"></div>
-								<button type="button" class="button button-small" id="pgd-ov-add-ind" style="margin-top:6px;">+ Thêm chỉ tiêu</button>
+								<div id="pgd-ov-main-stats" style="max-width:680px;"></div>
 							</td>
 						</tr>
 						<tr>
