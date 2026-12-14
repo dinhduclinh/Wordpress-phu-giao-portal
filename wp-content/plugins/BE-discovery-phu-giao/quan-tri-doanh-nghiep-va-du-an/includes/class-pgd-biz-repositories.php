@@ -353,8 +353,21 @@ class PGD_Business_Repo {
 			}
 		}
 
+		$ind_map = array();
+		$ind_rows = $wpdb->get_results( "SELECT id, slug, name, color FROM {$ind_table}", ARRAY_A );
+		if ( is_array( $ind_rows ) ) {
+			foreach ( $ind_rows as $ir ) {
+				$ind_map[ (int) $ir['id'] ] = array(
+					'id'    => (int) $ir['id'],
+					'slug'  => $ir['slug'],
+					'name'  => $ir['name'],
+					'color' => $ir['color'],
+				);
+			}
+		}
+
 		return array_map(
-			function ( $row ) use ( $by_biz ) {
+			function ( $row ) use ( $by_biz, $ind_map ) {
 				$item       = self::format_row( $row );
 				$industries = $by_biz[ $item['id'] ] ?? array();
 				if ( ! empty( $industries ) ) {
@@ -363,8 +376,15 @@ class PGD_Business_Repo {
 					$item['industryId']   = $item['industryIds'][0];
 					$item['industryName'] = implode( ', ', array_map( function ( $x ) { return $x['name']; }, $industries ) );
 				} else {
-					$item['industries']  = array();
-					$item['industryIds'] = $item['industryId'] > 0 ? array( $item['industryId'] ) : array();
+					$iid = (int) $item['industryId'];
+					if ( $iid > 0 && isset( $ind_map[ $iid ] ) ) {
+						$item['industries']   = array( $ind_map[ $iid ] );
+						$item['industryIds']  = array( $iid );
+						$item['industryName'] = $ind_map[ $iid ]['name'];
+					} else {
+						$item['industries']  = array();
+						$item['industryIds'] = $iid > 0 ? array( $iid ) : array();
+					}
 				}
 				return $item;
 			},

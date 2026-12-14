@@ -1045,16 +1045,10 @@ class PGD_Admin {
 								<tr>
 									<th scope="row"><label for="pgd-mh-card-theme">Màu sắc chủ đạo</label></th>
 									<td>
-										<select id="pgd-mh-card-theme">
-											<option value="teal">Xanh cổ vịt (Teal)</option>
-											<option value="emerald">Xanh ngọc (Emerald)</option>
-											<option value="red">Đỏ (Red)</option>
-											<option value="sky">Xanh dương nhạt (Sky)</option>
-											<option value="indigo">Xanh chàm (Indigo)</option>
-											<option value="rose">Hồng đậm (Rose)</option>
-											<option value="amber">Vàng cam (Amber)</option>
-											<option value="purple">Tím (Purple)</option>
-										</select>
+										<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+											<input type="color" id="pgd-mh-card-theme" value="#059669" style="width:46px;height:36px;padding:2px;border:1px solid #8c8f94;border-radius:4px;cursor:pointer;background:#fff;" />
+											<code id="pgd-mh-card-theme-hex">#059669</code>
+										</div>
 									</td>
 								</tr>
 								<tr>

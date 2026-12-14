@@ -498,6 +498,23 @@
 		}
 	}
 
+	const MH_HEX_MAP = {
+		teal: '#0d9488',
+		emerald: '#059669',
+		red: '#ef4444',
+		sky: '#0284c7',
+		indigo: '#4f46e5',
+		rose: '#e11d48',
+		amber: '#d97706',
+		purple: '#7c3aed',
+	};
+
+	function mhToHex(val) {
+		const s = String(val || '').trim();
+		if (/^#[0-9a-f]{3,6}$/i.test(s)) return s;
+		return MH_HEX_MAP[s] || '#059669';
+	}
+
 	function renderMapHubTable() {
 		const $tb = $('#pgd-mh-tbody').empty();
 		const cards = mhState.cards || [];
@@ -620,7 +637,9 @@
 			$('#pgd-mh-card-side').val('left');
 			$('#pgd-mh-card-layer').val('admin');
 			$('#pgd-mh-card-icon').val('map');
-			$('#pgd-mh-card-theme').val('emerald');
+			const hex = mhToHex(c.colorTheme);
+			$('#pgd-mh-card-theme').val(hex);
+			$('#pgd-mh-card-theme-hex').text(hex.toUpperCase());
 			$('#pgd-mh-card-active').prop('checked', true);
 			$('#pgd-mh-modal-title').text('Thêm thẻ Bản đồ số 360°');
 			$('#pgd-mh-modal').fadeIn(120);
@@ -642,7 +661,9 @@
 			$('#pgd-mh-card-side').val(c.side || 'left');
 			$('#pgd-mh-card-layer').val(c.mapCategory || 'commune');
 			$('#pgd-mh-card-icon').val(c.icon || 'map');
-			$('#pgd-mh-card-theme').val(c.colorTheme || 'emerald');
+			const hex = mhToHex(c.colorTheme);
+			$('#pgd-mh-card-theme').val(hex);
+			$('#pgd-mh-card-theme-hex').text(hex.toUpperCase());
 			$('#pgd-mh-card-href').val(c.detailHref || '/ban-do-so');
 			$('#pgd-mh-card-active').prop('checked', Boolean(c.isActive));
 			$('#pgd-mh-modal-title').text(`Chỉnh sửa thẻ: ${c.badge || c.title}`);
@@ -690,6 +711,10 @@
 			saveMapHubState(idx >= 0 ? 'Đã cập nhật thẻ danh mục.' : 'Đã thêm thẻ mới.');
 		});
 
+		$('#pgd-mh-card-theme').on('input change', function () {
+			$('#pgd-mh-card-theme-hex').text(String($(this).val() || '#059669').toUpperCase());
+		});
+
 		$('#pgd-mh-save-order').on('click', function () {
 			const byId = new Map((mhState.cards || []).map((c) => [String(c.id), c]));
 			const reordered = [];
@@ -698,6 +723,11 @@
 				if (byId.has(id)) reordered.push(byId.get(id));
 			});
 			if (reordered.length) {
+				const splitIdx = Math.ceil(reordered.length / 2);
+				reordered.forEach((c, idx) => {
+					c.sortOrder = idx + 1;
+					c.side = idx < splitIdx ? 'left' : 'right';
+				});
 				mhState.cards = reordered;
 				saveMapHubState('Đã lưu thứ tự sắp xếp thẻ.');
 			}

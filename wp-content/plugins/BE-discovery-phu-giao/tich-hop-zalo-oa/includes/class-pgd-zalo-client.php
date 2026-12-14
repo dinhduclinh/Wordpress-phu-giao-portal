@@ -451,20 +451,7 @@ class PGD_Zalo_Client {
 				'tracking_id'   => (string) ( $message_data['tracking_id'] ?? wp_generate_uuid4() ),
 			);
 			$endpoint = self::ZNS_API_URL;
-		} elseif ( 'oa_broadcast' === $channel ) {
-			$body = array(
-				'recipient' => array(
-					'target' => array(
-						'user_ids' => array( (string) $target ),
-					),
-				),
-				'message'   => array(
-					'text' => (string) ( $message_data['text'] ?? '' ),
-				),
-			);
-			$endpoint = self::OA_API_BASE . '/v2.0/oa/message';
 		} else {
-			// Default: OA v3.0 Customer Service message.
 			$body = array(
 				'recipient' => array( 'user_id' => (string) $target ),
 				'message'   => array( 'text' => (string) ( $message_data['text'] ?? '' ) ),

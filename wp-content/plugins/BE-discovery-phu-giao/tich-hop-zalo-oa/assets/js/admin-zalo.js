@@ -800,7 +800,15 @@
 				return api('/zalo/test-connection', 'POST');
 			}).done(function (res) {
 				const d = res.data || {};
-				if (d.settings) renderStatus(d.settings);
+				if (d.settings) {
+					renderStatus(d.settings);
+					if (d.settings.oa_id) $('#cfg-oa-id').val(d.settings.oa_id);
+					if (d.settings.oa_name) $('#cfg-oa-name').val(d.settings.oa_name);
+					$('.pgd-zalo-wrap > .pgd-zalo-badge')
+						.removeClass('is-warning')
+						.addClass('is-success')
+						.text('Đã kết nối: ' + (d.settings.oa_name || 'Zalo OA'));
+				}
 				showNotice(d.message || 'Kiểm tra kết nối thành công.');
 			}).fail(function (xhr) {
 				showNotice(errMsg(xhr, 'Kết nối Zalo OA thất bại.'), 'error');
@@ -829,5 +837,15 @@
 		initRecipients();
 		initLogs();
 		initSettings();
+	});
+	$(document).on('click', '.pgd-zalo-toggle-secret', function () {
+		const target = $(this).data('target');
+		const $input = $(target);
+		if (!$input.length) return;
+		const isHidden = $input.attr('type') === 'password';
+		$input.attr('type', isHidden ? 'text' : 'password');
+		$(this).find('.dashicons')
+			.toggleClass('dashicons-visibility', !isHidden)
+			.toggleClass('dashicons-hidden', isHidden);
 	});
 })(jQuery);
