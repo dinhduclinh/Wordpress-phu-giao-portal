@@ -10,11 +10,70 @@ class PGD_Sys_Hooks {
 		add_action( 'wp_login_failed', array( __CLASS__, 'on_login_failed' ), 10, 1 );
 		add_action( 'wp_login', array( __CLASS__, 'on_login_success' ), 10, 2 );
 
+		// Reuse the configured organization logo in WordPress login and admin bar.
+		add_filter( 'login_headerurl', array( __CLASS__, 'login_logo_url' ) );
+		add_action( 'login_enqueue_scripts', array( __CLASS__, 'print_login_branding' ) );
+		add_action( 'admin_head', array( __CLASS__, 'print_admin_bar_branding' ) );
+		add_action( 'wp_head', array( __CLASS__, 'print_admin_bar_branding' ) );
+
 		// Audit logging for core WP & custom PGD actions.
 		add_action( 'transition_post_status', array( __CLASS__, 'on_post_transition' ), 10, 3 );
 		add_action( 'delete_post', array( __CLASS__, 'on_post_delete' ), 10, 1 );
 		add_action( 'pgd_feedback_created', array( __CLASS__, 'on_feedback_created' ), 10, 1 );
 		add_action( 'pgd_feedback_updated', array( __CLASS__, 'on_feedback_updated' ), 10, 2 );
+	}
+
+	private static function get_brand_logo_url() {
+		$settings = PGD_Sys_Repo::get_system_settings();
+		return esc_url( (string) ( $settings['logo_url'] ?? '' ) );
+	}
+
+	public static function login_logo_url( $url ) {
+		$logo_url = self::get_brand_logo_url();
+		return '' !== $logo_url ? home_url( '/' ) : $url;
+	}
+
+	public static function print_login_branding() {
+		$logo_url = self::get_brand_logo_url();
+		if ( '' === $logo_url ) {
+			return;
+		}
+		?>
+		<style id="pgd-login-branding">
+			.login h1 a {
+				background-image: url("<?php echo esc_url( $logo_url ); ?>") !important;
+				background-size: contain !important;
+				background-position: center !important;
+				width: 100% !important;
+				max-width: 280px;
+				height: 100px !important;
+			}
+		</style>
+		<?php
+	}
+
+	public static function print_admin_bar_branding() {
+		if ( ! is_admin_bar_showing() ) {
+			return;
+		}
+		$logo_url = self::get_brand_logo_url();
+		if ( '' === $logo_url ) {
+			return;
+		}
+		?>
+		<style id="pgd-admin-bar-branding">
+			#wpadminbar #wp-admin-bar-wp-logo > .ab-item .ab-icon {
+				width: 24px;
+				background-image: url("<?php echo esc_url( $logo_url ); ?>");
+				background-position: center;
+				background-repeat: no-repeat;
+				background-size: contain;
+			}
+			#wpadminbar #wp-admin-bar-wp-logo > .ab-item .ab-icon:before {
+				content: none !important;
+			}
+		</style>
+		<?php
 	}
 
 	public static function check_account_and_lockout( $user, $username, $password ) {
