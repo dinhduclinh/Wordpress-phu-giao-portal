@@ -517,6 +517,10 @@ class PGD_Content_Admin {
 			if ( in_array( $k, array( 'tags', 'comments' ), true ) ) {
 				continue;
 			}
+			if ( 'author' === $k ) {
+				$new['pgd_author'] = $v;
+				continue;
+			}
 			$new[ $k ] = $v;
 			if ( 'cb' === $k ) {
 				$new['pgd_stt'] = 'STT';
@@ -558,6 +562,21 @@ class PGD_Content_Admin {
 			}
 		} elseif ( 'pgd_views' === $column ) {
 			echo esc_html( (int) get_post_meta( $post_id, '_pgd_views', true ) );
+		} elseif ( 'pgd_author' === $column ) {
+			$crawl_source_id = absint( get_post_meta( $post_id, '_pgd_crawl_source_id', true ) );
+			if ( $crawl_source_id > 0 ) {
+				echo esc_html( 'Thu thập tự động' );
+				return;
+			}
+
+			$post   = get_post( $post_id );
+			$author = $post ? get_userdata( (int) $post->post_author ) : false;
+			if ( $author ) {
+				$author_url = add_query_arg( 'author', $author->ID, admin_url( 'edit.php' ) );
+				echo '<a href="' . esc_url( $author_url ) . '">' . esc_html( $author->display_name ) . '</a>';
+			} else {
+				echo '&mdash;';
+			}
 		}
 	}
 

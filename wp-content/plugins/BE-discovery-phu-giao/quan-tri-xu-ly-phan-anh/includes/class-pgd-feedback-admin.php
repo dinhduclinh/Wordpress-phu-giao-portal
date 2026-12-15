@@ -302,112 +302,111 @@ class PGD_Feedback_Admin {
 
 		$user             = wp_get_current_user();
 		$is_hamlet_leader = in_array( 'pgd_hamlet_leader', (array) $user->roles, true ) && ! current_user_can( 'manage_options' );
+		$can_view_all     = current_user_can( 'pgd_cap_feedback_assign' )
+			|| current_user_can( 'manage_options' )
+			|| (bool) array_intersect( array( 'pgd_leader', 'pgd_government' ), (array) $user->roles );
+		if ( ! $can_view_all && ! $is_hamlet_leader ) {
+			wp_die( 'Bạn không có quyền xuất danh sách phản ánh.', 403 );
+		}
+
 		$area             = $is_hamlet_leader ? (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ) : '';
 		$handler_type     = $is_hamlet_leader ? 'truong_ap' : '';
-
-		$stats = PGD_Feedback_Repo::get_stats( $area, $handler_type );
-
-		$filename = 'bao-cao-thong-ke-phan-anh-' . gmdate( 'Ymd-His' ) . '.xls';
+		if ( $is_hamlet_leader && '' === trim( $area ) ) {
+			wp_die( 'Tài khoản chưa được cấu hình địa bàn để xuất báo cáo.', 403 );
+		}
+		$data = PGD_Feedback_Repo::get_export_data( $area, $handler_type );
+		$filename = 'bao-cao-phan-anh-' . gmdate( 'Ymd-His' ) . '.xls';
 		nocache_headers();
 		header( 'Content-Type: application/vnd.ms-excel; charset=UTF-8' );
 		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
-		header( 'Pragma: no-cache' );
-		header( 'Expires: 0' );
-
-		echo "\xEF\xBB\xBF";
-		?>
-		<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-		<head>
-			<meta charset="UTF-8" />
-			<style>
-				body { font-family: "Times New Roman", serif; font-size: 13px; }
-				table { border-collapse: collapse; width: 100%; }
-				th, td { border: 1px solid #333; padding: 7px 10px; vertical-align: middle; }
-				th { background-color: #d9ead3; font-weight: bold; text-align: center; }
-				.title { font-size: 16px; font-weight: bold; text-align: center; border: none; padding: 8px; }
-				.subtitle { font-size: 12px; font-style: italic; text-align: center; border: none; padding-bottom: 12px; }
-				.sec-head { font-size: 13px; font-weight: bold; background-color: #eef2f6; text-align: left; }
-				.summary-row td { font-weight: bold; background-color: #f8fafc; }
-				.num { text-align: right; }
-				.center { text-align: center; }
-			</style>
-		</head>
-		<body>
-			<table>
-				<colgroup>
-					<col style="width:55px;" />
-					<col style="width:280px;" />
-					<col style="width:100px;" />
-					<col style="width:115px;" />
-					<col style="width:105px;" />
-					<col style="width:95px;" />
-					<col style="width:125px;" />
-				</colgroup>
-				<tr><td colspan="7" class="title">BÁO CÁO THỐNG KÊ TỔNG QUAN XỬ LÝ PHẢN ÁNH KIẾN NGHỊ</td></tr>
-				<tr><td colspan="7" class="subtitle">Đơn vị: UBND Xã Phú Giáo<?php echo $area ? ' — Phạm vi: ' . esc_html( $area ) : ''; ?> | Ngày xuất: <?php echo esc_html( current_time( 'd/m/Y H:i' ) ); ?></td></tr>
-				<tr>
-					<th>STT</th>
-					<th>Hạng mục / Nhóm thống kê</th>
-					<th>Tổng số</th>
-					<th>Đã hoàn thành</th>
-					<th>Đang xử lý</th>
-					<th>Quá hạn</th>
-					<th>Tỷ lệ hoàn thành</th>
-				</tr>
-
-				<tr><td colspan="7" class="sec-head">I. TỔNG QUAN TOÀN HỆ THỐNG</td></tr>
-				<tr class="summary-row">
-					<td class="center">—</td>
-					<td>Tổng hợp phản ánh tiếp nhận (Hợp lệ: <?php echo (int) ( $stats['validTotal'] ?? 0 ); ?> | Chờ duyệt: <?php echo (int) ( $stats['pendingCount'] ?? 0 ); ?> | Đã xác minh: <?php echo (int) ( $stats['verifiedCount'] ?? 0 ); ?> | Spam: <?php echo (int) ( $stats['spamCount'] ?? 0 ); ?> | Hài lòng: <?php echo esc_html( ( $stats['avgSatisfaction'] ?? 0 ) . '/5 sao' ); ?>)</td>
-					<td class="num"><?php echo (int) ( $stats['total'] ?? 0 ); ?></td>
-					<td class="num"><?php echo (int) ( $stats['resolvedCount'] ?? 0 ); ?></td>
-					<td class="num"><?php echo (int) ( $stats['inProgressCount'] ?? 0 ); ?></td>
-					<td class="num"><?php echo (int) ( $stats['overdueCount'] ?? 0 ); ?></td>
-					<td class="center"><?php echo esc_html( ( $stats['completionRate'] ?? 0 ) . '%' ); ?></td>
-				</tr>
-
-				<tr><td colspan="7" class="sec-head">II. THỐNG KÊ THEO LĨNH VỰC</td></tr>
-				<?php foreach ( (array) ( $stats['byFieldDetail'] ?? array() ) as $i => $row ) : ?>
-					<tr>
-						<td class="center"><?php echo $i + 1; ?></td>
-						<td><?php echo esc_html( $row['label'] ?? '' ); ?></td>
-						<td class="num"><?php echo (int) ( $row['total'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['resolved'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['inProgress'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['overdue'] ?? 0 ); ?></td>
-						<td class="center"><?php echo esc_html( ( $row['completionRate'] ?? 0 ) . '%' ); ?></td>
-					</tr>
-				<?php endforeach; ?>
-
-				<tr><td colspan="7" class="sec-head">III. THỐNG KÊ THEO ĐỊA BÀN / ẤP</td></tr>
-				<?php foreach ( (array) ( $stats['byAreaDetail'] ?? array() ) as $i => $row ) : ?>
-					<tr>
-						<td class="center"><?php echo $i + 1; ?></td>
-						<td><?php echo esc_html( $row['label'] ?? '' ); ?></td>
-						<td class="num"><?php echo (int) ( $row['total'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['resolved'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['inProgress'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['overdue'] ?? 0 ); ?></td>
-						<td class="center"><?php echo esc_html( ( $row['completionRate'] ?? 0 ) . '%' ); ?></td>
-					</tr>
-				<?php endforeach; ?>
-
-				<tr><td colspan="7" class="sec-head">IV. THỐNG KÊ THEO BỘ PHẬN PHỤ TRÁCH</td></tr>
-				<?php foreach ( (array) ( $stats['byDepartmentDetail'] ?? array() ) as $i => $row ) : ?>
-					<tr>
-						<td class="center"><?php echo $i + 1; ?></td>
-						<td><?php echo esc_html( $row['label'] ?? '' ); ?></td>
-						<td class="num"><?php echo (int) ( $row['total'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['resolved'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['inProgress'] ?? 0 ); ?></td>
-						<td class="num"><?php echo (int) ( $row['overdue'] ?? 0 ); ?></td>
-						<td class="center"><?php echo esc_html( ( $row['completionRate'] ?? 0 ) . '%' ); ?></td>
-					</tr>
-				<?php endforeach; ?>
-			</table>
-		</body>
-		</html>
-		<?php
+		echo self::build_feedback_excel_xml( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
+	}
+
+	private static function build_feedback_excel_xml( $data ) {
+		$range   = $data['range'];
+		$period  = self::format_report_date( $range['from'] ) . ' - ' . self::format_report_date( $range['to'] );
+		$summary = $data['summary'];
+		$pending = $data['unresolved'];
+		$xml     = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+		$xml    .= '<?mso-application progid="Excel.Sheet"?>' . "\n";
+		$xml    .= '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+		$xml    .= '<Styles><Style ss:ID="Header"><Font ss:Bold="1"/><Interior ss:Color="#D9EAD3" ss:Pattern="Solid"/><Alignment ss:WrapText="1" ss:Vertical="Center"/></Style>';
+		$xml    .= '<Style ss:ID="Wrap"><Alignment ss:WrapText="1" ss:Vertical="Top"/></Style><Style ss:ID="Percent"><NumberFormat ss:Format="0.00%"/></Style></Styles>';
+
+		$xml .= '<Worksheet ss:Name="Tổng hợp"><Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="' . ( count( $summary ) + 1 + ( empty( $summary ) ? 1 : 0 ) ) . '">';
+		foreach ( array( 40, 145, 210, 135, 145, 100, 115 ) as $width ) {
+			$xml .= '<Column ss:Width="' . (int) $width . '"/>';
+		}
+		$xml .= '<Row>';
+		foreach ( array( 'STT', 'Thời gian', 'Đơn vị xử lý', 'Địa bàn', 'Tổng phản ánh đã xử lý', 'Chưa xử lý', 'Tỷ lệ hoàn thành' ) as $header ) {
+			$xml .= self::spreadsheet_cell( $header, 'String', 'Header' );
+		}
+		$xml .= '</Row>';
+		if ( empty( $summary ) ) {
+			$xml .= '<Row>' . self::spreadsheet_cell( 'Không có dữ liệu phản ánh.', 'String', 'Wrap' ) . '</Row>';
+		} else {
+			foreach ( $summary as $index => $row ) {
+				$xml .= '<Row>';
+				$xml .= self::spreadsheet_cell( $index + 1, 'Number' );
+				$xml .= self::spreadsheet_cell( $period, 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['unit'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['area'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['processed'], 'Number' );
+				$xml .= self::spreadsheet_cell( $row['unprocessed'], 'Number' );
+				$xml .= self::spreadsheet_cell( $row['completionRate'], 'Number', 'Percent' );
+				$xml .= '</Row>';
+			}
+		}
+		$xml .= '</Table></Worksheet>';
+
+		$xml .= '<Worksheet ss:Name="Chưa xử lý"><Table ss:ExpandedColumnCount="6" ss:ExpandedRowCount="' . ( count( $pending ) + 1 + ( empty( $pending ) ? 1 : 0 ) ) . '">';
+		foreach ( array( 155, 420, 130, 150, 210, 170 ) as $width ) {
+			$xml .= '<Column ss:Width="' . (int) $width . '"/>';
+		}
+		$xml .= '<Row>';
+		foreach ( array( 'Tên người phản ánh', 'Nội dung', 'Địa bàn', 'Thời gian', 'Trạng thái', 'Đề nghị tiếp nhận' ) as $header ) {
+			$xml .= self::spreadsheet_cell( $header, 'String', 'Header' );
+		}
+		$xml .= '</Row>';
+		if ( empty( $pending ) ) {
+			$xml .= '<Row>' . self::spreadsheet_cell( 'Không có phản ánh chưa xử lý.', 'String', 'Wrap' ) . '</Row>';
+		} else {
+			foreach ( $pending as $row ) {
+				$xml .= '<Row>';
+				$xml .= self::spreadsheet_cell( $row['senderName'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['content'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['area'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( self::format_report_datetime( $row['createdAt'] ), 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['status'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $row['requested'], 'String', 'Wrap' );
+				$xml .= '</Row>';
+			}
+		}
+		$xml .= '</Table></Worksheet></Workbook>';
+		return $xml;
+	}
+
+	private static function spreadsheet_cell( $value, $type = 'String', $style = '' ) {
+		$style_attr = '' !== $style ? ' ss:StyleID="' . esc_attr( $style ) . '"' : '';
+		if ( 'Number' === $type ) {
+			$content = is_numeric( $value ) ? (string) $value : '0';
+			return '<Cell' . $style_attr . '><Data ss:Type="Number">' . $content . '</Data></Cell>';
+		}
+
+		$content = wp_check_invalid_utf8( (string) $value );
+		$content = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $content );
+		$content = htmlspecialchars( $content, ENT_QUOTES | ENT_XML1, 'UTF-8' );
+		return '<Cell' . $style_attr . '><Data ss:Type="String" xml:space="preserve">' . $content . '</Data></Cell>';
+	}
+
+	private static function format_report_date( $date ) {
+		$parsed = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) $date, wp_timezone() );
+		return $parsed ? $parsed->format( 'd/m/Y' ) : (string) $date;
+	}
+
+	private static function format_report_datetime( $datetime ) {
+		$parsed = DateTimeImmutable::createFromFormat( 'Y-m-d H:i:s', (string) $datetime, wp_timezone() );
+		return $parsed ? $parsed->format( 'd/m/Y H:i:s' ) : (string) $datetime;
 	}
 }

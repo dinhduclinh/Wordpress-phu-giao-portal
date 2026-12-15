@@ -30,7 +30,10 @@ class PGD_Report_Export {
 			$type = 'summary';
 		}
 
-		$data        = PGD_Report_Repo::get_overview( $from, $to );
+		$data = PGD_Report_Repo::get_overview( $from, $to );
+		if ( is_wp_error( $data ) ) {
+			wp_die( esc_html( $data->get_error_message() ), 'Không thể xuất báo cáo', array( 'response' => 500 ) );
+		}
 		$titles      = array(
 			'summary'      => 'BÁO CÁO TỔNG HỢP HOẠT ĐỘNG CỔNG THÔNG TIN & DỮ LIỆU SỐ',
 			'traffic'      => 'BÁO CÁO THỐNG KÊ LƯỢT TRUY CẬP & NỘI DUNG QUAN TÂM',

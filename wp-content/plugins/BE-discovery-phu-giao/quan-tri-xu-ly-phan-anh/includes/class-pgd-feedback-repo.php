@@ -483,6 +483,109 @@ class PGD_Feedback_Repo {
 		return false !== $wpdb->delete( PGD_Feedback_DB::table(), array( 'id' => absint( $id ) ) );
 	}
 
+	public static function get_export_data( $area = '', $handler_type = '' ) {
+		$args = array();
+		if ( '' !== $area ) {
+			$args['area'] = $area;
+		}
+		if ( '' !== $handler_type ) {
+			$args['handler_type'] = $handler_type;
+		}
+		$rows       = self::get_all( $args );
+		$summary    = array();
+		$unresolved = array();
+		$from       = '';
+		$to         = '';
+
+		foreach ( $rows as $row ) {
+			if ( 'spam' === $row['moderationStatus'] ) {
+				continue;
+			}
+
+			$created_at = (string) $row['createdAt'];
+			$date       = substr( $created_at, 0, 10 );
+			if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+				$from = '' === $from ? $date : min( $from, $date );
+				$to   = '' === $to ? $date : max( $to, $date );
+			}
+
+			$process      = $row['processStatus'];
+			$is_processed = 'rejected' === $row['moderationStatus'] || in_array( $process, array( 'resolved', 'rejected', 'closed' ), true );
+			$department   = trim( $row['assignedDepartment'] );
+			$staff        = trim( $row['assignedStaff'] );
+			if ( 'truong_ap' === $row['handlerType'] ) {
+				$staff = trim( (string) preg_replace( '/\s*\(Trưởng\s+.*$/iu', '', $staff ) );
+				$unit  = 'Trưởng ấp' . ( '' !== $staff ? ' ' . $staff : '' );
+			} elseif ( 'chinh_quyen' === $row['handlerType'] ) {
+				$unit = 'Chính quyền' . ( '' !== $department && 'UBND Xã Phú Giáo' !== $department ? ' - ' . $department : '' );
+			} else {
+				$requested = sanitize_key( $row['requestedHandlerType'] );
+				$unit      = 'Chờ tiếp nhận';
+				if ( isset( self::HANDLER_TYPES[ $requested ] ) ) {
+					$unit .= ' (đề nghị ' . self::HANDLER_TYPES[ $requested ] . ')';
+				}
+			}
+
+			$area = trim( $row['area'] );
+			if ( '' === $area ) {
+				$area = 'Chưa xác định';
+			}
+			$key = serialize( array( $row['handlerType'], $department, $staff, $area, $unit ) );
+			if ( ! isset( $summary[ $key ] ) ) {
+				$summary[ $key ] = array(
+					'unit'        => $unit,
+					'area'        => $area,
+					'processed'   => 0,
+					'unprocessed' => 0,
+				);
+			}
+
+			if ( $is_processed ) {
+				++$summary[ $key ]['processed'];
+				continue;
+			}
+
+			++$summary[ $key ]['unprocessed'];
+			$requested      = sanitize_key( $row['requestedHandlerType'] );
+			$unresolved[] = array(
+				'senderName' => $row['senderName'],
+				'content'    => trim( $row['title'] . "\n" . wp_strip_all_tags( $row['content'] ) ),
+				'area'       => $area,
+				'createdAt'  => $created_at,
+				'status'     => $row['moderationLabel'] . ' / ' . $row['processLabel'],
+				'requested'  => self::HANDLER_TYPES[ $requested ] ?? 'Chính quyền',
+			);
+		}
+
+		$summary = array_values( $summary );
+		usort(
+			$summary,
+			function ( $left, $right ) {
+				$area_order = strnatcasecmp( $left['area'], $right['area'] );
+				return 0 !== $area_order ? $area_order : strnatcasecmp( $left['unit'], $right['unit'] );
+			}
+		);
+		foreach ( $summary as &$item ) {
+			$total                  = $item['processed'] + $item['unprocessed'];
+			$item['completionRate'] = $total > 0 ? $item['processed'] / $total : 0;
+		}
+		unset( $item );
+
+		if ( '' === $from ) {
+			$from = current_time( 'Y-m-d' );
+			$to   = $from;
+		}
+
+		return array(
+			'range'      => array(
+				'from' => $from,
+				'to'   => $to,
+			),
+			'summary'    => $summary,
+			'unresolved' => $unresolved,
+		);
+	}
+
 	public static function get_stats( $area = '', $handler_type = '' ) {
 		$args = array();
 		if ( '' !== $area ) { $args['area'] = $area; }
