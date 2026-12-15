@@ -30,8 +30,9 @@ class PGD_Crawl_Admin {
 		}
 		wp_enqueue_media();
 		$css_ver = @filemtime( PGD_CRAWL_DIR . 'assets/css/admin-crawl.css' ) ?: PGD_CRAWL_VERSION;
+		$js_ver  = @filemtime( PGD_CRAWL_DIR . 'assets/js/admin-crawl.js' ) ?: PGD_CRAWL_VERSION;
 		wp_enqueue_style( 'pgd-crawl-admin', PGD_CRAWL_URL . 'assets/css/admin-crawl.css', array(), $css_ver );
-		wp_enqueue_script( 'pgd-crawl-admin', PGD_CRAWL_URL . 'assets/js/admin-crawl.js', array( 'jquery' ), PGD_CRAWL_VERSION, true );
+		wp_enqueue_script( 'pgd-crawl-admin', PGD_CRAWL_URL . 'assets/js/admin-crawl.js', array( 'jquery' ), $js_ver, true );
 		wp_localize_script(
 			'pgd-crawl-admin',
 			'pgdCrawlConfig',

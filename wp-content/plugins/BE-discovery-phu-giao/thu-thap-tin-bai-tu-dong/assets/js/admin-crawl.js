@@ -6,7 +6,8 @@
 
 	function showNotice(msg, type = 'success') {
 		const $n = $('#pgd-crawl-notice');
-		$n.removeClass('notice-success notice-error').addClass(type === 'error' ? 'notice-error' : 'notice-success').find('p').text(msg);
+		const noticeClass = type === 'error' ? 'notice-error' : (type === 'warning' ? 'notice-warning' : 'notice-success');
+		$n.removeClass('notice-success notice-error notice-warning').addClass(noticeClass).find('p').text(msg);
 		$n.fadeIn(150);
 		setTimeout(() => $n.fadeOut(300), 3500);
 	}
@@ -319,6 +320,8 @@
 							showNotice(`Lỗi thu thập: ${d.errorMessage}`, 'error');
 						} else if (d.status === 'success') {
 							showNotice(`Đã lấy ${d.insertedCount} bài mới (bỏ qua ${d.skippedCount} bài trùng).`);
+						} else if (d.status === 'idle') {
+							showNotice('Không còn tiến trình thu thập đang chạy. Vui lòng kiểm tra nhật ký để xem kết quả.', 'warning');
 						}
 						loadCrawlData();
 					})

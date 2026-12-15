@@ -9,6 +9,7 @@ class PGD_Crawl_Engine {
 
 	const CRON_HOOK        = 'pgd_crawl_module_cron';
 	const CRON_POLL_HOOK   = 'pgd_crawl_apify_poll_cron';
+	const APIFY_RUN_TTL    = DAY_IN_SECONDS;
 	const MAX_NEW_PER_RUN  = 5;
 	const FETCH_POOL_LIMIT = 20;
 
@@ -49,6 +50,13 @@ class PGD_Crawl_Engine {
 	public static function ensure_cron_scheduled() {
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + 60, 'pgd_5min', self::CRON_HOOK );
+		}
+	}
+
+	private static function schedule_apify_poll( $source_id ) {
+		$args = array( absint( $source_id ) );
+		if ( ! wp_next_scheduled( self::CRON_POLL_HOOK, $args ) ) {
+			wp_schedule_single_event( time() + 60, self::CRON_POLL_HOOK, $args );
 		}
 	}
 
@@ -203,6 +211,7 @@ class PGD_Crawl_Engine {
 		);
 		$resp = wp_remote_get( $run_url, array( 'timeout' => 30 ) );
 		if ( is_wp_error( $resp ) ) {
+			self::schedule_apify_poll( $src['id'] );
 			return array(
 				'sourceId'   => $src['id'],
 				'sourceName' => $src['name'],
@@ -214,6 +223,7 @@ class PGD_Crawl_Engine {
 		$run_data   = $body['data'] ?? array();
 		$run_status = strtoupper( (string) ( $run_data['status'] ?? '' ) );
 		if ( in_array( $run_status, array( 'READY', 'RUNNING' ), true ) ) {
+			self::schedule_apify_poll( $src['id'] );
 			return array(
 				'sourceId'   => $src['id'],
 				'sourceName' => $src['name'],
@@ -232,7 +242,7 @@ class PGD_Crawl_Engine {
 			array(
 				'token' => $src['apiToken'],
 				'clean' => 'true',
-				'limit' => max( self::FETCH_POOL_LIMIT, min( 200, $max_new * 2 ) ),
+				'limit' => $max_new,
 			),
 			'https://api.apify.com/v2/datasets/' . rawurlencode( $dataset_id ) . '/items'
 		);
@@ -240,7 +250,6 @@ class PGD_Crawl_Engine {
 		if ( is_wp_error( $items_resp ) ) {
 			$items_resp = wp_remote_get( $items_url, array( 'timeout' => 90 ) );
 		}
-		delete_transient( 'pgd_apify_run_' . $src['id'] );
 		if ( is_wp_error( $items_resp ) ) {
 			return self::record_error( $src, $items_resp->get_error_message() );
 		}
@@ -250,7 +259,11 @@ class PGD_Crawl_Engine {
 		}
 
 		$items = self::map_apify_posts( $src, $posts );
-		return self::import_items( $src, $items );
+		$result = self::import_items( $src, $items );
+		if ( ! empty( $result['status'] ) && 'success' === $result['status'] ) {
+			delete_transient( 'pgd_apify_run_' . $src['id'] );
+		}
+		return $result;
 	}
 
 	private static function format_user_error( $err_msg ) {
@@ -321,9 +334,10 @@ class PGD_Crawl_Engine {
 		global $wpdb;
 		$now      = self::now_mysql();
 		$next     = self::calc_next_run( $src['scheduleInterval'], $src['scheduleConfig'] ?? array() );
-		$fetched  = count( $items );
-		$inserted = 0;
-		$skipped  = 0;
+		$fetched       = count( $items );
+		$inserted      = 0;
+		$skipped       = 0;
+		$create_errors = array();
 
 		$from_ts  = self::get_from_timestamp( $src );
 		$max_new  = self::get_max_items( $src );
@@ -395,36 +409,51 @@ class PGD_Crawl_Engine {
 			$created = PGD_Article_Repo::create( $article_payload, true, true );
 
 			if ( ! is_wp_error( $created ) && ! empty( $created['id'] ) ) {
+				$expected_hash = '' !== $source_url ? hash( 'sha256', $source_url ) : '';
+				$saved_hash    = '' !== $expected_hash ? (string) get_post_meta( $created['id'], '_pgd_source_hash', true ) : '';
+				if ( '' !== $expected_hash && ! hash_equals( $expected_hash, $saved_hash ) ) {
+					++$skipped;
+					$create_errors[] = 'WordPress không lưu được thông tin nguồn của bài viết.';
+					continue;
+				}
 				++$inserted;
 				if ( $inserted >= $max_new ) {
 					break;
 				}
 			} else {
 				++$skipped;
+				if ( is_wp_error( $created ) ) {
+					$create_errors[] = sanitize_text_field( $created->get_error_message() );
+				} else {
+					$create_errors[] = 'WordPress không xác nhận được bài viết đã lưu.';
+				}
 			}
 		}
 
+		$create_errors = array_values( array_unique( array_filter( $create_errors ) ) );
+		$error_message = implode( '; ', array_slice( $create_errors, 0, 3 ) );
+		$has_errors    = ! empty( $create_errors );
 		$wpdb->update(
 			PGD_Crawl_DB::sources_table(),
 			array(
 				'last_run_at'          => $now,
 				'next_run_at'          => $next,
-				'last_status'          => 'success',
-				'last_error'           => '',
-				'consecutive_failures' => 0,
+				'last_status'          => $has_errors ? 'error' : 'success',
+				'last_error'           => $error_message,
+				'consecutive_failures' => $has_errors ? ( (int) $src['consecutiveFailures'] + 1 ) : 0,
 			),
 			array( 'id' => $src['id'] )
 		);
-		self::insert_log( $src['id'], $src['name'], 'success', $fetched, $inserted, $skipped, '' );
+		self::insert_log( $src['id'], $src['name'], $has_errors ? 'error' : 'success', $fetched, $inserted, $skipped, $error_message );
 
 		return array(
 			'sourceId'      => $src['id'],
 			'sourceName'    => $src['name'],
-			'status'        => 'success',
+			'status'        => $has_errors ? 'error' : 'success',
 			'fetchedCount'  => $fetched,
 			'insertedCount' => $inserted,
 			'skippedCount'  => $skipped,
-			'errorMessage'  => '',
+			'errorMessage'  => $error_message,
 		);
 	}
 
@@ -447,7 +476,7 @@ class PGD_Crawl_Engine {
 		$max_new    = self::get_max_items( $src );
 		$apify_body = array(
 			'startUrls'    => array( array( 'url' => $src['sourceUrl'] ) ),
-			'resultsLimit' => max( self::FETCH_POOL_LIMIT, min( 200, $max_new * 2 ) ),
+			'resultsLimit' => $max_new,
 		);
 		if ( '' !== $from_date ) {
 			$apify_body['onlyPostsNewerThan'] = $from_date;
@@ -472,15 +501,19 @@ class PGD_Crawl_Engine {
 			return self::record_error( $src, $msg );
 		}
 
-		set_transient(
-			'pgd_apify_run_' . $src['id'],
-			array(
-				'runId'     => $data['id'],
-				'datasetId' => $data['defaultDatasetId'] ?? '',
-			),
-			15 * MINUTE_IN_SECONDS
+		$run_state = array(
+			'runId'     => $data['id'],
+			'datasetId' => $data['defaultDatasetId'] ?? '',
 		);
-		wp_schedule_single_event( time() + 45, self::CRON_POLL_HOOK, array( $src['id'] ) );
+		$run_key = 'pgd_apify_run_' . $src['id'];
+		set_transient( $run_key, $run_state, self::APIFY_RUN_TTL );
+		$stored_state = get_transient( $run_key );
+		if ( ! is_array( $stored_state ) || $data['id'] !== ( $stored_state['runId'] ?? '' ) ) {
+			$result          = self::record_error( $src, 'Apify đã khởi chạy nhưng WordPress không lưu được trạng thái theo dõi. Mã tiến trình: ' . $data['id'] );
+			$result['runId'] = $data['id'];
+			return $result;
+		}
+		self::schedule_apify_poll( $src['id'] );
 
 		return array(
 			'sourceId'   => $src['id'],
