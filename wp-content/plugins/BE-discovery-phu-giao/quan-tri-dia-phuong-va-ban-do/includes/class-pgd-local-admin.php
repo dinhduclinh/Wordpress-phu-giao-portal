@@ -57,7 +57,7 @@ class PGD_Local_Admin {
 		$css_ver = @filemtime( PGD_LOCAL_DIR . 'assets/css/admin-local.css' ) ?: PGD_LOCAL_VERSION;
 		wp_enqueue_style( 'pgd-admin-local', PGD_LOCAL_URL . 'assets/css/admin-local.css', array(), $css_ver );
 
-		if ( false !== strpos( $hook, 'pgd-places' ) || false !== strpos( $hook, 'pgd-leaders' ) ) {
+		if ( false !== strpos( $hook, 'pgd-places' ) || false !== strpos( $hook, 'pgd-leaders' ) || false !== strpos( $hook, 'pgd-hamlets' ) ) {
 			wp_enqueue_media();
 		}
 		if ( false !== strpos( $hook, 'pgd-map-layers' ) ) {
@@ -145,46 +145,59 @@ class PGD_Local_Admin {
 	public function render_hamlets_page() {
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline">Quản lý ấp/thôn</h1>
-			<a href="#" class="page-title-action" id="pgd-add-hamlet-btn">Thêm ấp/thôn</a>
-			<hr class="wp-header-end">
 			<div id="pgd-local-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
 
-			<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
-				<thead>
-					<tr>
-						<th class="manage-column" style="width:5%;text-align:center;">STT</th>
-						<th class="manage-column column-primary" style="width:25%;">Tên ấp/thôn</th>
-						<th class="manage-column" style="width:12%;">Dân số</th>
-						<th class="manage-column" style="width:12%;">Số hộ</th>
-						<th class="manage-column" style="width:14%;">Diện tích (km²)</th>
-						<th class="manage-column" style="width:20%;">Tọa độ tâm (Lng, Lat)</th>
-						<th class="manage-column" style="width:12%;">Trạng thái</th>
-					</tr>
-				</thead>
-				<tbody id="pgd-hamlets-tbody"></tbody>
-			</table>
+			<div id="pgd-hm-list-view">
+				<h1 class="wp-heading-inline">Quản lý ấp/thôn</h1>
+				<a href="#" class="page-title-action" id="pgd-add-hamlet-btn">Thêm ấp/thôn</a>
+				<hr class="wp-header-end">
 
-			<div id="pgd-hamlet-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
-				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog">
-					<div class="pgd-modal-header">
-						<h2 id="pgd-hm-modal-title">Thông tin ấp/thôn</h2>
-						<button type="button" class="pgd-modal-close pgd-hm-close" aria-label="Đóng">&times;</button>
-					</div>
-					<form id="pgd-hamlet-form" class="pgd-modal-body">
-						<input type="hidden" id="pgd-hm-id" />
+				<table class="wp-list-table widefat fixed striped table-view-list" style="margin-top:12px;">
+					<thead>
+						<tr>
+							<th class="manage-column" style="width:5%;text-align:center;">STT</th>
+							<th class="manage-column column-primary" style="width:25%;">Tên ấp/thôn</th>
+							<th class="manage-column" style="width:12%;">Dân số</th>
+							<th class="manage-column" style="width:12%;">Số hộ</th>
+							<th class="manage-column" style="width:14%;">Diện tích (km²)</th>
+							<th class="manage-column" style="width:20%;">Tọa độ tâm (Lng, Lat)</th>
+							<th class="manage-column" style="width:12%;">Trạng thái</th>
+						</tr>
+					</thead>
+					<tbody id="pgd-hamlets-tbody"></tbody>
+				</table>
+			</div>
+
+			<div id="pgd-hm-detail-view" style="display:none;">
+				<div style="margin-bottom:10px;">
+					<a href="#" class="button" id="pgd-hm-back-btn">&larr; Quay lại danh sách ấp/thôn</a>
+				</div>
+				<h1 class="wp-heading-inline" id="pgd-hm-detail-title">Thông tin chi tiết ấp/thôn</h1>
+				<hr class="wp-header-end">
+
+				<form id="pgd-hamlet-form" style="margin-top:14px;">
+					<input type="hidden" id="pgd-hm-id" />
+
+					<div class="postbox" style="padding:16px 20px;margin-bottom:16px;">
+						<h2 style="margin-top:0;padding-bottom:8px;border-bottom:1px solid #dcdcde;">1. Thông tin cơ bản &amp; Quy mô ấp</h2>
 						<table class="form-table" role="presentation">
 							<tbody>
-								<tr><th><label for="pgd-hm-name">Tên ấp/thôn *</label></th><td><input type="text" id="pgd-hm-name" class="regular-text" required /></td></tr>
-								<tr><th><label for="pgd-hm-status">Danh hiệu / Ghi chú</label></th><td><input type="text" id="pgd-hm-status" class="regular-text" /></td></tr>
+								<tr>
+									<th><label for="pgd-hm-name">Tên ấp/thôn *</label></th>
+									<td><input type="text" id="pgd-hm-name" class="regular-text" required /></td>
+								</tr>
+								<tr>
+									<th><label for="pgd-hm-status">Danh hiệu / Ghi chú</label></th>
+									<td><input type="text" id="pgd-hm-status" class="regular-text" placeholder="VD: Ấp văn hóa tiêu biểu" /></td>
+								</tr>
 								<tr>
 									<th><label for="pgd-hm-pop">Dân số / Số hộ / Diện tích</label></th>
 									<td>
-										<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-											<input type="number" id="pgd-hm-pop" placeholder="Dân số" style="width:120px;" />
-											<input type="number" id="pgd-hm-households" placeholder="Số hộ" style="width:120px;" />
-											<input type="number" step="0.01" id="pgd-hm-area" placeholder="Diện tích km²" style="width:120px;" />
+										<div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+											<label>Dân số (người): <input type="number" id="pgd-hm-pop" style="width:120px;" /></label>
+											<label>Số hộ: <input type="number" id="pgd-hm-households" style="width:110px;" /></label>
+											<label>Diện tích (km²): <input type="number" step="0.01" id="pgd-hm-area" style="width:110px;" /></label>
+											<span id="pgd-hm-area-ha" class="description"></span>
 										</div>
 									</td>
 								</tr>
@@ -198,16 +211,78 @@ class PGD_Local_Admin {
 										</div>
 									</td>
 								</tr>
-								<tr><th><label for="pgd-hm-desc">Thông tin địa bàn</label></th><td><textarea id="pgd-hm-desc" class="large-text" rows="3"></textarea></td></tr>
-								<tr><th><label for="pgd-hm-polygon">Ranh giới (JSON tọa độ)</label></th><td><textarea id="pgd-hm-polygon" class="large-text code" rows="3" placeholder="[[106.82, 11.37], ...]"></textarea></td></tr>
+								<tr>
+									<th><label for="pgd-hm-cover-image">Ảnh bìa trang chi tiết</label></th>
+									<td>
+										<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+											<input type="url" id="pgd-hm-cover-image" class="regular-text" placeholder="https://... hoặc chọn từ Thư viện Media" />
+											<button type="button" class="button" id="pgd-hm-cover-btn">Chọn ảnh bìa</button>
+											<button type="button" class="button" id="pgd-hm-cover-clear" style="display:none;">Xóa ảnh</button>
+										</div>
+										<div id="pgd-hm-cover-preview" style="margin-top:8px;"></div>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-hm-gallery-urls">Thư viện ảnh (mỗi dòng 1 URL)</label></th>
+									<td>
+										<div style="margin-bottom:6px;">
+											<button type="button" class="button" id="pgd-hm-gallery-btn">+ Thêm ảnh từ Thư viện Media</button>
+										</div>
+										<textarea id="pgd-hm-gallery-urls" class="large-text code" rows="2" placeholder="https://..."></textarea>
+									</td>
+								</tr>
+								<tr>
+									<th><label for="pgd-hm-desc">Thông tin địa bàn</label></th>
+									<td><textarea id="pgd-hm-desc" class="large-text" rows="3"></textarea></td>
+								</tr>
+								<tr>
+									<th><label for="pgd-hm-polygon">Ranh giới (JSON tọa độ)</label></th>
+									<td><textarea id="pgd-hm-polygon" class="large-text code" rows="3" placeholder="[[106.82, 11.37], ...]"></textarea></td>
+								</tr>
 							</tbody>
 						</table>
-						<div class="pgd-modal-footer">
-							<button type="button" class="button pgd-hm-close">Hủy</button>
-							<button type="submit" class="button button-primary">Lưu ấp/thôn</button>
+					</div>
+
+					<div class="postbox" style="padding:16px 20px;margin-bottom:16px;">
+						<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #dcdcde;margin-bottom:12px;">
+							<h2 style="margin:0;">2. Nhân sự cấp ủy &amp; cán bộ chủ chốt ấp</h2>
+							<button type="button" class="button" id="pgd-hm-add-official">+ Thêm nhân sự</button>
 						</div>
-					</form>
-				</div>
+						<table class="wp-list-table widefat fixed striped">
+							<thead>
+								<tr>
+									<th style="width:36%;">Chức vụ</th>
+									<th style="width:52%;">Họ và tên</th>
+									<th style="width:12%;text-align:center;">Thao tác</th>
+								</tr>
+							</thead>
+							<tbody id="pgd-hm-officials-tbody"></tbody>
+						</table>
+					</div>
+
+					<div class="postbox" style="padding:16px 20px;margin-bottom:16px;">
+						<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #dcdcde;margin-bottom:12px;">
+							<h2 style="margin:0;">3. Thông tin cơ sở vật chất &amp; văn hóa</h2>
+							<button type="button" class="button" id="pgd-hm-add-facility">+ Thêm hạng mục</button>
+						</div>
+						<table class="wp-list-table widefat fixed striped">
+							<thead>
+								<tr>
+									<th style="width:18%;">Biểu tượng</th>
+									<th style="width:24%;">Hạng mục</th>
+									<th style="width:46%;">Thông tin chi tiết</th>
+									<th style="width:12%;text-align:center;">Thao tác</th>
+								</tr>
+							</thead>
+							<tbody id="pgd-hm-facilities-tbody"></tbody>
+						</table>
+					</div>
+
+					<p class="submit" style="display:flex;gap:10px;">
+						<button type="submit" class="button button-primary button-large">Lưu thông tin ấp/thôn</button>
+						<button type="button" class="button button-large" id="pgd-hm-cancel-btn">Quay lại</button>
+					</p>
+				</form>
 			</div>
 		</div>
 		<?php

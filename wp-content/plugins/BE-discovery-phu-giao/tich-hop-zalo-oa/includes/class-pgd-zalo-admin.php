@@ -15,17 +15,17 @@ class PGD_Zalo_Admin {
 			'Tích hợp Zalo OA',
 			'edit_others_posts',
 			'pgd-zalo-oa',
-			array( $this, 'render_stats_page' ),
+			array( $this, 'render_send_page' ),
 			'dashicons-format-chat',
 			29
 		);
-		add_submenu_page( 'pgd-zalo-oa', 'Thống kê tương tác', 'Thống kê tương tác', 'edit_others_posts', 'pgd-zalo-oa', array( $this, 'render_stats_page' ) );
-		add_submenu_page( 'pgd-zalo-oa', 'Gửi thông báo', 'Gửi thông báo', 'edit_others_posts', 'pgd-zalo-send', array( $this, 'render_send_page' ) );
-		add_submenu_page( 'pgd-zalo-oa', 'Thông báo phản ánh', 'Thông báo phản ánh', 'edit_others_posts', 'pgd-zalo-feedback', array( $this, 'render_feedback_page' ) );
-		add_submenu_page( 'pgd-zalo-oa', 'Mẫu thông báo', 'Mẫu thông báo', 'edit_others_posts', 'pgd-zalo-templates', array( $this, 'render_templates_page' ) );
-		add_submenu_page( 'pgd-zalo-oa', 'Đối tượng nhận', 'Đối tượng nhận', 'edit_others_posts', 'pgd-zalo-recipients', array( $this, 'render_recipients_page' ) );
-		add_submenu_page( 'pgd-zalo-oa', 'Lịch sử gửi', 'Lịch sử gửi', 'edit_others_posts', 'pgd-zalo-logs', array( $this, 'render_logs_page' ) );
+		add_submenu_page( 'pgd-zalo-oa', 'Gửi thông báo', 'Gửi thông báo', 'edit_others_posts', 'pgd-zalo-oa', array( $this, 'render_send_page' ) );
 		add_submenu_page( 'pgd-zalo-oa', 'Kết nối Zalo OA', 'Kết nối Zalo OA', 'edit_others_posts', 'pgd-zalo-settings', array( $this, 'render_settings_page' ) );
+		add_submenu_page( 'pgd-zalo-oa', 'Mẫu thông báo', 'Mẫu thông báo', 'edit_others_posts', 'pgd-zalo-templates', array( $this, 'render_templates_page' ) );
+		add_submenu_page( 'pgd-zalo-oa', 'Thông báo phản ánh', 'Thông báo phản ánh', 'edit_others_posts', 'pgd-zalo-feedback', array( $this, 'render_feedback_page' ) );
+		add_submenu_page( 'pgd-zalo-oa', 'Lịch sử gửi', 'Lịch sử gửi', 'edit_others_posts', 'pgd-zalo-logs', array( $this, 'render_logs_page' ) );
+		add_submenu_page( 'pgd-zalo-oa', 'Thống kê tương tác', 'Thống kê tương tác', 'edit_others_posts', 'pgd-zalo-stats', array( $this, 'render_stats_page' ) );
+		add_submenu_page( 'pgd-zalo-oa', 'Đối tượng nhận', 'Đối tượng nhận', 'edit_others_posts', 'pgd-zalo-recipients', array( $this, 'render_recipients_page' ) );
 	}
 
 	public function enqueue_assets( $hook ) {

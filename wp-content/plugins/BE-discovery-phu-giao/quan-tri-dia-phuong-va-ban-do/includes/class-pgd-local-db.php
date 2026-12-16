@@ -47,6 +47,8 @@ class PGD_Local_DB {
 			polygon_json longtext NULL,
 			officials_json longtext NULL,
 			facilities_json longtext NULL,
+			cover_image varchar(500) NOT NULL DEFAULT '',
+			gallery_json longtext NULL,
 			approval_status varchar(20) NOT NULL DEFAULT 'approved',
 			review_note varchar(500) NOT NULL DEFAULT '',
 			sort_order int(11) NOT NULL DEFAULT 0,

@@ -332,31 +332,50 @@ class PGD_Feedback_Admin {
 		$xml    .= '<?mso-application progid="Excel.Sheet"?>' . "\n";
 		$xml    .= '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
 		$xml    .= '<Styles><Style ss:ID="Header"><Font ss:Bold="1"/><Interior ss:Color="#D9EAD3" ss:Pattern="Solid"/><Alignment ss:WrapText="1" ss:Vertical="Center"/></Style>';
-		$xml    .= '<Style ss:ID="Wrap"><Alignment ss:WrapText="1" ss:Vertical="Top"/></Style><Style ss:ID="Percent"><NumberFormat ss:Format="0.00%"/></Style></Styles>';
+		$xml    .= '<Style ss:ID="Wrap"><Alignment ss:WrapText="1" ss:Vertical="Top"/></Style><Style ss:ID="Percent"><NumberFormat ss:Format="0.00%"/></Style>';
+		$xml    .= '<Style ss:ID="Total"><Font ss:Bold="1"/><Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/></Style>';
+		$xml    .= '<Style ss:ID="TotalPercent"><Font ss:Bold="1"/><Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/><NumberFormat ss:Format="0.00%"/></Style></Styles>';
 
-		$xml .= '<Worksheet ss:Name="Tổng hợp"><Table ss:ExpandedColumnCount="7" ss:ExpandedRowCount="' . ( count( $summary ) + 1 + ( empty( $summary ) ? 1 : 0 ) ) . '">';
-		foreach ( array( 40, 145, 210, 135, 145, 100, 115 ) as $width ) {
+		$xml .= '<Worksheet ss:Name="Tổng hợp"><Table ss:ExpandedColumnCount="8" ss:ExpandedRowCount="' . ( count( $summary ) + 2 ) . '">';
+		foreach ( array( 40, 145, 210, 135, 125, 110, 100, 115 ) as $width ) {
 			$xml .= '<Column ss:Width="' . (int) $width . '"/>';
 		}
 		$xml .= '<Row>';
-		foreach ( array( 'STT', 'Thời gian', 'Đơn vị xử lý', 'Địa bàn', 'Tổng phản ánh đã xử lý', 'Chưa xử lý', 'Tỷ lệ hoàn thành' ) as $header ) {
+		foreach ( array( 'STT', 'Thời gian', 'Đơn vị xử lý', 'Địa bàn', 'Tổng phản ánh', 'Đã xử lý', 'Chưa xử lý', 'Tỷ lệ xử lý' ) as $header ) {
 			$xml .= self::spreadsheet_cell( $header, 'String', 'Header' );
 		}
 		$xml .= '</Row>';
 		if ( empty( $summary ) ) {
 			$xml .= '<Row>' . self::spreadsheet_cell( 'Không có dữ liệu phản ánh.', 'String', 'Wrap' ) . '</Row>';
 		} else {
+			$processed_total   = 0;
+			$unprocessed_total = 0;
 			foreach ( $summary as $index => $row ) {
+				$total              = $row['processed'] + $row['unprocessed'];
+				$processed_total   += $row['processed'];
+				$unprocessed_total += $row['unprocessed'];
 				$xml .= '<Row>';
 				$xml .= self::spreadsheet_cell( $index + 1, 'Number' );
 				$xml .= self::spreadsheet_cell( $period, 'String', 'Wrap' );
 				$xml .= self::spreadsheet_cell( $row['unit'], 'String', 'Wrap' );
 				$xml .= self::spreadsheet_cell( $row['area'], 'String', 'Wrap' );
+				$xml .= self::spreadsheet_cell( $total, 'Number' );
 				$xml .= self::spreadsheet_cell( $row['processed'], 'Number' );
 				$xml .= self::spreadsheet_cell( $row['unprocessed'], 'Number' );
 				$xml .= self::spreadsheet_cell( $row['completionRate'], 'Number', 'Percent' );
 				$xml .= '</Row>';
 			}
+			$total = $processed_total + $unprocessed_total;
+			$xml  .= '<Row>';
+			$xml  .= self::spreadsheet_cell( '', 'String', 'Total' );
+			$xml  .= self::spreadsheet_cell( $period, 'String', 'Total' );
+			$xml  .= self::spreadsheet_cell( 'Tổng cộng', 'String', 'Total' );
+			$xml  .= self::spreadsheet_cell( '', 'String', 'Total' );
+			$xml  .= self::spreadsheet_cell( $total, 'Number', 'Total' );
+			$xml  .= self::spreadsheet_cell( $processed_total, 'Number', 'Total' );
+			$xml  .= self::spreadsheet_cell( $unprocessed_total, 'Number', 'Total' );
+			$xml  .= self::spreadsheet_cell( $total > 0 ? $processed_total / $total : 0, 'Number', 'TotalPercent' );
+			$xml  .= '</Row>';
 		}
 		$xml .= '</Table></Worksheet>';
 

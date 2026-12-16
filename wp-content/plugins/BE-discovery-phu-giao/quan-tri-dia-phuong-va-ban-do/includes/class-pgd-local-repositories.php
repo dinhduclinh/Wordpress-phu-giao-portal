@@ -214,7 +214,67 @@ class PGD_Hamlet_Repo {
 			$approval = 'approved';
 		}
 
-		return array(
+		$officials_raw = $data['officials'] ?? null;
+		if ( is_string( $officials_raw ) ) {
+			$officials_raw = json_decode( $officials_raw, true );
+		}
+		$officials = array();
+		if ( is_array( $officials_raw ) ) {
+			foreach ( $officials_raw as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$role = sanitize_text_field( $item['role'] ?? '' );
+				$oname = sanitize_text_field( $item['name'] ?? '' );
+				if ( '' !== $role || '' !== $oname ) {
+					$officials[] = array( 'role' => $role, 'name' => $oname );
+				}
+			}
+		}
+
+		$facilities_raw = $data['facilities'] ?? null;
+		if ( is_string( $facilities_raw ) ) {
+			$facilities_raw = json_decode( $facilities_raw, true );
+		}
+		$facilities = array();
+		$allowed_icons = array( 'home', 'pin', 'users', 'monument', 'festival', 'mask' );
+		if ( is_array( $facilities_raw ) ) {
+			foreach ( $facilities_raw as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$icon  = sanitize_key( $item['icon'] ?? 'home' );
+				if ( ! in_array( $icon, $allowed_icons, true ) ) {
+					$icon = 'home';
+				}
+				$label = sanitize_text_field( $item['label'] ?? '' );
+				$value = sanitize_text_field( $item['value'] ?? '' );
+				if ( '' !== $label || '' !== $value ) {
+					$facilities[] = array( 'icon' => $icon, 'label' => $label, 'value' => $value );
+				}
+			}
+		}
+
+		$gallery_raw = $data['galleryImages'] ?? null;
+		if ( is_string( $gallery_raw ) ) {
+			$decoded = json_decode( $gallery_raw, true );
+			if ( is_array( $decoded ) ) {
+				$gallery_raw = $decoded;
+			} else {
+				$gallery_raw = array_filter( array_map( 'trim', preg_split( '/[\r\n,]+/', $gallery_raw ) ) );
+			}
+		}
+		$gallery = array();
+		if ( is_array( $gallery_raw ) ) {
+			foreach ( $gallery_raw as $url ) {
+				$clean = esc_url_raw( (string) $url );
+				if ( '' !== $clean ) {
+					$gallery[] = $clean;
+				}
+			}
+		}
+
+		$sanitized = array(
 			'slug'            => $slug,
 			'name'            => $name,
 			'hamlet_type'     => sanitize_text_field( $data['type'] ?? 'Ấp' ),
@@ -227,11 +287,14 @@ class PGD_Hamlet_Repo {
 			'center_lng'      => (float) ( $data['centerLng'] ?? $data['centerCoords'][0] ?? 106.793477 ),
 			'center_lat'      => (float) ( $data['centerLat'] ?? $data['centerCoords'][1] ?? 11.287678 ),
 			'polygon_json'    => wp_json_encode( $polygon ),
-			'officials_json'  => wp_json_encode( is_array( $data['officials'] ?? null ) ? $data['officials'] : array(), JSON_UNESCAPED_UNICODE ),
-			'facilities_json' => wp_json_encode( is_array( $data['facilities'] ?? null ) ? $data['facilities'] : array(), JSON_UNESCAPED_UNICODE ),
+			'officials_json'  => wp_json_encode( $officials, JSON_UNESCAPED_UNICODE ),
+			'facilities_json' => wp_json_encode( $facilities, JSON_UNESCAPED_UNICODE ),
+			'cover_image'     => esc_url_raw( (string) ( $data['coverImage'] ?? '' ) ),
+			'gallery_json'    => wp_json_encode( $gallery, JSON_UNESCAPED_UNICODE ),
 			'approval_status' => $approval,
 			'sort_order'      => absint( $data['sortOrder'] ?? 0 ),
 		);
+		return $sanitized;
 	}
 
 	private static function format_row( array $row ) {
@@ -250,6 +313,8 @@ class PGD_Hamlet_Repo {
 			'polygonCoords'  => json_decode( (string) ( $row['polygon_json'] ?? '[]' ), true ) ?: array(),
 			'officials'      => json_decode( (string) ( $row['officials_json'] ?? '[]' ), true ) ?: array(),
 			'facilities'     => json_decode( (string) ( $row['facilities_json'] ?? '[]' ), true ) ?: array(),
+			'coverImage'     => (string) ( $row['cover_image'] ?? '' ),
+			'galleryImages'  => json_decode( (string) ( $row['gallery_json'] ?? '[]' ), true ) ?: array(),
 			'approvalStatus' => $row['approval_status'],
 			'reviewNote'     => $row['review_note'],
 			'sortOrder'      => (int) $row['sort_order'],

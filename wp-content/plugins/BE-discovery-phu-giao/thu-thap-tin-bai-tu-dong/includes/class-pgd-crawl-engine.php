@@ -369,7 +369,9 @@ class PGD_Crawl_Engine {
 			$downloaded_imgs = array_values( array_unique( $downloaded_imgs ) );
 			$image_url = ! empty( $downloaded_imgs ) ? $downloaded_imgs[0] : self::resolve_article_image( '', $title, $src );
 			$content   = (string) ( $item['content'] ?? '' );
-			if ( ! empty( $downloaded_imgs ) && false === stripos( $content, '<img' ) ) {
+			$item_src_url = (string) ( $item['sourceUrl'] ?? '' );
+			$is_video_post = (bool) preg_match( '/(facebook\.com\/(reel\/|watch\/|[^\/]+\/videos\/)|fb\.watch\/|youtube\.com\/(watch|shorts|embed)|youtu\.be\/)/i', $item_src_url );
+			if ( ! $is_video_post && ! empty( $downloaded_imgs ) && false === stripos( $content, '<img' ) ) {
 				foreach ( $downloaded_imgs as $d_img ) {
 					$content .= "\n<p><img class=\"aligncenter\" src=\"" . esc_url( $d_img ) . '" alt="' . esc_attr( $title ) . '" /></p>';
 				}

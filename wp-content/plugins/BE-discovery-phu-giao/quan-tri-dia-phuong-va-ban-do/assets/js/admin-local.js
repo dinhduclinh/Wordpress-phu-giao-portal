@@ -148,6 +148,115 @@
 
 	let hamletsCache = [];
 	const hamletsPageState = { page: 1 };
+
+	function renderOfficialRow(item = {}) {
+		return `
+			<tr class="pgd-hm-official-row">
+				<td><input type="text" class="regular-text pgd-hm-off-role" style="width:100%;" value="${esc(item.role || '')}" placeholder="VD: Bí thư / Trưởng ấp" /></td>
+				<td><input type="text" class="regular-text pgd-hm-off-name" style="width:100%;" value="${esc(item.name || '')}" placeholder="VD: Ông Nguyễn Văn A" /></td>
+				<td style="text-align:center;"><button type="button" class="button button-link-delete pgd-hm-row-remove">Xóa</button></td>
+			</tr>
+		`;
+	}
+
+	function renderFacilityRow(item = {}) {
+		const icon = item.icon || 'home';
+		const opts = [
+			['home', 'Nhà văn hóa'],
+			['pin', 'Trụ sở / Địa điểm'],
+			['users', 'Điểm SHCĐ'],
+			['monument', 'Di tích'],
+			['festival', 'Lễ hội truyền thống'],
+			['mask', 'Văn hóa khác'],
+		].map(([val, lbl]) => `<option value="${val}" ${icon === val ? 'selected' : ''}>${lbl}</option>`).join('');
+		return `
+			<tr class="pgd-hm-facility-row">
+				<td><select class="pgd-hm-fac-icon" style="width:100%;">${opts}</select></td>
+				<td><input type="text" class="regular-text pgd-hm-fac-label" style="width:100%;" value="${esc(item.label || '')}" placeholder="VD: Nhà văn hóa" /></td>
+				<td><input type="text" class="regular-text pgd-hm-fac-value" style="width:100%;" value="${esc(item.value || '')}" placeholder="VD: 01 (Nhà văn hóa ấp)" /></td>
+				<td style="text-align:center;"><button type="button" class="button button-link-delete pgd-hm-row-remove">Xóa</button></td>
+			</tr>
+		`;
+	}
+
+	function updateHamletAreaHaHint() {
+		const km2 = Number($('#pgd-hm-area').val() || 0);
+		$('#pgd-hm-area-ha').text(km2 > 0 ? `(= ${Math.round(km2 * 100).toLocaleString('vi-VN')} ha)` : '');
+	}
+
+	function updateHamletCoverPreview() {
+		const url = $('#pgd-hm-cover-image').val().trim();
+		if (url) {
+			$('#pgd-hm-cover-preview').html(`<img src="${esc(url)}" style="max-height:140px;border-radius:4px;border:1px solid #dcdcde;object-fit:cover;" />`);
+			$('#pgd-hm-cover-clear').show();
+		} else {
+			$('#pgd-hm-cover-preview').empty();
+			$('#pgd-hm-cover-clear').hide();
+		}
+	}
+
+	function openHamletDetailPage(hamlet) {
+		$('#pgd-hamlet-form')[0].reset();
+		if (hamlet) {
+			$('#pgd-hm-id').val(hamlet.id);
+			$('#pgd-hm-detail-title').text(`Thông tin chi tiết: ${hamlet.name}`);
+			$('#pgd-hm-name').val(hamlet.name);
+			$('#pgd-hm-status').val(hamlet.status || '');
+			$('#pgd-hm-pop').val(hamlet.population);
+			$('#pgd-hm-households').val(hamlet.households);
+			$('#pgd-hm-area').val(hamlet.areaKm2);
+			$('#pgd-hm-lng').val(hamlet.centerCoords[0]);
+			$('#pgd-hm-lat').val(hamlet.centerCoords[1]);
+			$('#pgd-hm-cover-image').val(hamlet.coverImage || '');
+			$('#pgd-hm-gallery-urls').val(Array.isArray(hamlet.galleryImages) ? hamlet.galleryImages.join('\n') : '');
+			$('#pgd-hm-desc').val(hamlet.description || '');
+			$('#pgd-hm-polygon').val(JSON.stringify(hamlet.polygonCoords || []));
+
+			const officials = Array.isArray(hamlet.officials) ? hamlet.officials : [];
+			$('#pgd-hm-officials-tbody').html(
+				officials.length ? officials.map(renderOfficialRow).join('') : renderOfficialRow({ role: 'Bí thư', name: '' })
+			);
+
+			const facilities = Array.isArray(hamlet.facilities) ? hamlet.facilities : [];
+			const defaultFacilities = [
+				{ icon: 'home', label: 'Nhà văn hóa', value: '' },
+				{ icon: 'pin', label: 'Trụ sở ấp', value: '' },
+				{ icon: 'users', label: 'Điểm SHCĐ', value: '' },
+				{ icon: 'monument', label: 'Di tích', value: '' },
+				{ icon: 'festival', label: 'Lễ hội truyền thống', value: '' },
+			];
+			$('#pgd-hm-facilities-tbody').html(
+				(facilities.length ? facilities : defaultFacilities).map(renderFacilityRow).join('')
+			);
+		} else {
+			$('#pgd-hm-id').val('');
+			$('#pgd-hm-detail-title').text('Thêm ấp/thôn mới');
+			$('#pgd-hm-officials-tbody').html(renderOfficialRow({ role: 'Bí thư', name: '' }));
+			$('#pgd-hm-facilities-tbody').html([
+				{ icon: 'home', label: 'Nhà văn hóa', value: '' },
+				{ icon: 'pin', label: 'Trụ sở ấp', value: '' },
+				{ icon: 'users', label: 'Điểm SHCĐ', value: '' },
+				{ icon: 'monument', label: 'Di tích', value: '' },
+				{ icon: 'festival', label: 'Lễ hội truyền thống', value: '' },
+			].map(renderFacilityRow).join(''));
+		}
+		updateHamletAreaHaHint();
+		updateHamletCoverPreview();
+		$('#pgd-hm-list-view').hide();
+		$('#pgd-hm-detail-view').show();
+		window.scrollTo({ top: 0, behavior: 'smooth' });
+	}
+
+	function backToHamletsList() {
+		$('#pgd-hm-detail-view').hide();
+		$('#pgd-hm-list-view').show();
+		if (window.history && window.history.replaceState) {
+			const url = new URL(window.location.href);
+			url.searchParams.delete('hamlet_id');
+			window.history.replaceState({}, '', url.toString());
+		}
+	}
+
 	function loadHamlets() {
 		api('/hamlets?include_all=1').done((res) => {
 			hamletsCache = res.data || [];
@@ -157,23 +266,62 @@
 					<td class="title column-title has-row-actions column-primary">
 						<strong><a href="#" class="row-title pgd-hm-edit" data-id="${h.id}">${esc(h.name)}</a></strong>
 						<div class="row-actions">
-							<span class="edit"><a href="#" class="pgd-hm-edit" data-id="${h.id}">Sửa</a> | </span>
+							<span class="edit"><a href="#" class="pgd-hm-edit" data-id="${h.id}">Chi tiết &amp; Sửa</a> | </span>
 							<span class="trash"><a href="#" class="submitdelete pgd-hm-del" data-id="${h.id}">Xóa</a></span>
 						</div>
 					</td>
-					<td>${h.population}</td>
-					<td>${h.households}</td>
+					<td>${Number(h.population || 0).toLocaleString('vi-VN')}</td>
+					<td>${Number(h.households || 0).toLocaleString('vi-VN')}</td>
 					<td>${h.areaKm2}</td>
 					<td><code>${h.centerCoords[0]}, ${h.centerCoords[1]}</code></td>
 					<td>${approvalPill(h.approvalStatus)}</td>
 				</tr>
-			`, '<tr><td colspan="7">Chưa có ấp/thôn nào.</td></tr>', hamletsPageState, 10);
+			`, '<tr><td colspan="7">Chưa có ấp/thôn nào.</td></tr>', hamletsPageState, 20);
+
+			const urlParams = new URLSearchParams(window.location.search);
+			const targetId = Number(urlParams.get('hamlet_id') || 0);
+			if (targetId > 0) {
+				const found = hamletsCache.find((x) => x.id === targetId);
+				if (found) openHamletDetailPage(found);
+			}
 		});
 	}
 	if ($('#pgd-hamlets-tbody').length) {
 		loadHamlets();
-		$('#pgd-add-hamlet-btn').on('click', (e) => { e.preventDefault(); $('#pgd-hamlet-form')[0].reset(); $('#pgd-hm-id').val(''); $('#pgd-hm-modal-title').text('Thêm ấp/thôn mới'); $('#pgd-hamlet-modal').fadeIn(120); });
-		$(document).on('click', '.pgd-hm-close, #pgd-hamlet-modal .pgd-modal-backdrop', () => $('#pgd-hamlet-modal').fadeOut(120));
+		$('#pgd-add-hamlet-btn').on('click', (e) => { e.preventDefault(); openHamletDetailPage(null); });
+		$('#pgd-hm-back-btn, #pgd-hm-cancel-btn').on('click', (e) => { e.preventDefault(); backToHamletsList(); });
+		$('#pgd-hm-area').on('input', updateHamletAreaHaHint);
+		$('#pgd-hm-cover-image').on('input', updateHamletCoverPreview);
+		$('#pgd-hm-cover-clear').on('click', () => { $('#pgd-hm-cover-image').val(''); updateHamletCoverPreview(); });
+		$('#pgd-hm-cover-btn').on('click', (e) => {
+			e.preventDefault();
+			if (typeof wp === 'undefined' || !wp.media) return showNotice('Trình chọn Media chưa sẵn sàng.', 'error');
+			const frame = wp.media({ title: 'Chọn ảnh bìa ấp/thôn', button: { text: 'Chọn ảnh này' }, multiple: false });
+			frame.on('select', () => {
+				const att = frame.state().get('selection').first().toJSON();
+				if (att && att.url) {
+					$('#pgd-hm-cover-image').val(att.url);
+					updateHamletCoverPreview();
+				}
+			});
+			frame.open();
+		});
+		$('#pgd-hm-gallery-btn').on('click', (e) => {
+			e.preventDefault();
+			if (typeof wp === 'undefined' || !wp.media) return showNotice('Trình chọn Media chưa sẵn sàng.', 'error');
+			const frame = wp.media({ title: 'Thêm ảnh vào thư viện ấp/thôn', button: { text: 'Thêm ảnh' }, multiple: true });
+			frame.on('select', () => {
+				const urls = frame.state().get('selection').toArray().map((m) => m.toJSON().url).filter(Boolean);
+				const current = $('#pgd-hm-gallery-urls').val().trim();
+				const merged = [...(current ? current.split(/\r?\n/).map((s) => s.trim()).filter(Boolean) : []), ...urls];
+				$('#pgd-hm-gallery-urls').val(Array.from(new Set(merged)).join('\n'));
+			});
+			frame.open();
+		});
+		$('#pgd-hm-add-official').on('click', () => $('#pgd-hm-officials-tbody').append(renderOfficialRow()));
+		$('#pgd-hm-add-facility').on('click', () => $('#pgd-hm-facilities-tbody').append(renderFacilityRow()));
+		$(document).on('click', '.pgd-hm-row-remove', function () { $(this).closest('tr').remove(); });
+
 		$('#pgd-hm-auto-center').on('click', () => {
 			try {
 				const pts = JSON.parse($('#pgd-hm-polygon').val().trim() || '[]');
@@ -202,20 +350,15 @@
 		});
 		$(document).on('click', '.pgd-hm-edit', function (e) {
 			e.preventDefault();
-			const h = hamletsCache.find((x) => x.id === Number($(this).data('id')));
+			const id = Number($(this).data('id'));
+			const h = hamletsCache.find((x) => x.id === id);
 			if (!h) return;
-			$('#pgd-hm-id').val(h.id);
-			$('#pgd-hm-modal-title').text(`Chỉnh sửa ${h.name}`);
-			$('#pgd-hm-name').val(h.name);
-			$('#pgd-hm-status').val(h.status || '');
-			$('#pgd-hm-pop').val(h.population);
-			$('#pgd-hm-households').val(h.households);
-			$('#pgd-hm-area').val(h.areaKm2);
-			$('#pgd-hm-lng').val(h.centerCoords[0]);
-			$('#pgd-hm-lat').val(h.centerCoords[1]);
-			$('#pgd-hm-desc').val(h.description || '');
-			$('#pgd-hm-polygon').val(JSON.stringify(h.polygonCoords || []));
-			$('#pgd-hamlet-modal').fadeIn(120);
+			if (window.history && window.history.replaceState) {
+				const url = new URL(window.location.href);
+				url.searchParams.set('hamlet_id', String(id));
+				window.history.replaceState({}, '', url.toString());
+			}
+			openHamletDetailPage(h);
 		});
 		$(document).on('click', '.pgd-hm-del', function (e) {
 			e.preventDefault();
@@ -225,6 +368,20 @@
 		$('#pgd-hamlet-form').on('submit', function (e) {
 			e.preventDefault();
 			const id = $('#pgd-hm-id').val();
+			const officials = [];
+			$('#pgd-hm-officials-tbody .pgd-hm-official-row').each(function () {
+				const role = $(this).find('.pgd-hm-off-role').val().trim();
+				const name = $(this).find('.pgd-hm-off-name').val().trim();
+				if (role || name) officials.push({ role, name });
+			});
+			const facilities = [];
+			$('#pgd-hm-facilities-tbody .pgd-hm-facility-row').each(function () {
+				const icon = $(this).find('.pgd-hm-fac-icon').val();
+				const label = $(this).find('.pgd-hm-fac-label').val().trim();
+				const value = $(this).find('.pgd-hm-fac-value').val().trim();
+				if (label || value) facilities.push({ icon, label, value });
+			});
+
 			api(id ? `/hamlets/${id}` : '/hamlets', id ? 'PUT' : 'POST', {
 				name: $('#pgd-hm-name').val().trim(),
 				status: $('#pgd-hm-status').val().trim(),
@@ -233,10 +390,17 @@
 				areaKm2: Number($('#pgd-hm-area').val() || 0),
 				centerLng: Number($('#pgd-hm-lng').val() || 106.793477),
 				centerLat: Number($('#pgd-hm-lat').val() || 11.287678),
+				coverImage: $('#pgd-hm-cover-image').val().trim(),
+				galleryImages: $('#pgd-hm-gallery-urls').val().split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
 				description: $('#pgd-hm-desc').val().trim(),
 				polygonCoords: $('#pgd-hm-polygon').val().trim() || '[]',
-			}).done(() => { $('#pgd-hamlet-modal').fadeOut(120); showNotice('Đã lưu ấp/thôn.'); loadHamlets(); })
-				.fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu ấp/thôn.', 'error'));
+				officials,
+				facilities,
+			}).done(() => {
+				backToHamletsList();
+				showNotice('Đã lưu thông tin chi tiết ấp/thôn.');
+				loadHamlets();
+			}).fail((x) => showNotice(x.responseJSON?.message || 'Lỗi lưu ấp/thôn.', 'error'));
 		});
 	}
 
