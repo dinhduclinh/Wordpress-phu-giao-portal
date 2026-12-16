@@ -68,6 +68,10 @@
 .pgd-modal-header h2 { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; }
 .pgd-modal-close { background: none; border: none; font-size: 22px; line-height: 1; cursor: pointer; color: #64748b; }
 .pgd-modal-close:hover { color: #0f172a; }
+#pgd-place-modal .mce-edit-area iframe,
+#pgd-place-modal .wp-editor-area {
+	min-height: 400px !important;
+}
 .pgd-modal-body { padding: 16px 20px 20px; overflow-y: auto; }
 .pgd-modal-footer {
 	padding-top: 14px;

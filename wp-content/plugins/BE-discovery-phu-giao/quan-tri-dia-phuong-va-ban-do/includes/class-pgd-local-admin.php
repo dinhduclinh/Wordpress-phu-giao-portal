@@ -320,7 +320,7 @@ class PGD_Local_Admin {
 
 			<div id="pgd-place-modal" class="pgd-modal" style="display:none;" role="dialog" aria-modal="true">
 				<div class="pgd-modal-backdrop"></div>
-				<div class="pgd-modal-dialog" style="width:min(960px, 95vw);max-width:960px;">
+				<div class="pgd-modal-dialog" style="width:min(1180px, 94vw);max-width:1180px;">
 					<div class="pgd-modal-header">
 						<h2 id="pgd-pl-modal-title">Thông tin địa điểm</h2>
 						<button type="button" class="pgd-modal-close pgd-pl-close" aria-label="Đóng">&times;</button>
