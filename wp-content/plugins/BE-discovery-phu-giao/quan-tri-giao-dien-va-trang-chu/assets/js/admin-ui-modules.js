@@ -380,14 +380,17 @@
 	};
 	function renderHighlightsTable() {
 		const list = hlFilter === 'all' ? hlCache : hlCache.filter((item) => item.category === hlFilter);
-		const rows = list.length ? list.map((h, idx) => `
+		const rows = list.length ? list.map((h, idx) => {
+			const cleanDesc = String(h.description || '').replace(/\s+/g, ' ').trim();
+			const shortDesc = cleanDesc.length > 220 ? `${cleanDesc.slice(0, 220).trim()}...` : cleanDesc;
+			return `
 			<tr data-id="${h.id}">
 				<td style="text-align:center;"><span class="pgd-drag-handle" title="Kéo để sắp xếp"><span class="dashicons dashicons-menu"></span></span></td>
 				<td style="text-align:center;">${idx + 1}</td>
 				<td>${esc(HL_CAT_LABELS[h.category] || h.category)}</td>
 				<td class="title column-title has-row-actions column-primary">
 					<strong><a href="#" class="row-title pgd-hl-edit" data-id="${h.id}">${esc(h.title)}</a></strong>
-					${h.description ? `<div class="description">${esc(h.description)}</div>` : ''}
+					${shortDesc ? `<div class="description" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;line-height:1.45;margin-top:4px;max-width:540px;color:#646970;">${esc(shortDesc)}</div>` : ''}
 					<div class="row-actions">
 						<span class="edit"><a href="#" class="pgd-hl-edit" data-id="${h.id}">Sửa</a> | </span>
 						<span class="trash"><a href="#" class="submitdelete pgd-hl-del" data-id="${h.id}">Xóa</a></span>
@@ -397,7 +400,8 @@
 				<td>${h.imageUrl ? `<img src="${esc(h.imageUrl)}" class="pgd-thumb" alt="" style="max-width:48px;max-height:36px;object-fit:cover;border-radius:3px;" />` : '—'}</td>
 				<td><span class="pgd-status-pill ${h.isActive ? 'pgd-pill-green' : 'pgd-pill-gray'}">${h.isActive ? 'Hiển thị' : 'Đã ẩn'}</span></td>
 			</tr>
-		`).join('') : '<tr><td colspan="7">Chưa có thông tin nổi bật nào.</td></tr>';
+		`;
+		}).join('') : '<tr><td colspan="7">Chưa có thông tin nổi bật nào.</td></tr>';
 		$('#pgd-highlights-tbody').html(rows).sortable({
 			handle: '.pgd-drag-handle',
 			axis: 'y',

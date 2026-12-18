@@ -195,6 +195,7 @@ class PGD_Highlight_Repository {
 		$cat = $row['category'] ?? 'chi_tieu';
 		return array(
 			'id'            => (int) $row['id'],
+			'slug'          => sanitize_title( (string) ( $row['title'] ?? $row['id'] ) ),
 			'category'      => $cat,
 			'type'          => $cat,
 			'categoryLabel' => self::CATEGORY_LABELS[ $cat ] ?? 'Thông tin nổi bật',
