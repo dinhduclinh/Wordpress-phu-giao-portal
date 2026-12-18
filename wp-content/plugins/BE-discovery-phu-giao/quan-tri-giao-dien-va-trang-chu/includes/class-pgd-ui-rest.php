@@ -298,6 +298,41 @@ class PGD_UI_REST {
 				'permission_callback' => array( $this, 'admin_check' ),
 			)
 		);
+
+		// Quản lý Trang Về chúng tôi
+		register_rest_route(
+			$ns,
+			'/about-us',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => function () {
+						return rest_ensure_response( array( 'data' => PGD_About_Us_Repository::get() ) );
+					},
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE . ',' . WP_REST_Server::EDITABLE,
+					'callback'            => function ( WP_REST_Request $request ) {
+						$body = (array) $request->get_json_params();
+						return rest_ensure_response( array( 'data' => PGD_About_Us_Repository::update( $body ) ) );
+					},
+					'permission_callback' => array( $this, 'admin_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$ns,
+			'/about-us/reset',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => function () {
+					return rest_ensure_response( array( 'data' => PGD_About_Us_Repository::reset_defaults() ) );
+				},
+				'permission_callback' => array( $this, 'admin_check' ),
+			)
+		);
 	}
 
 	public function admin_check() {

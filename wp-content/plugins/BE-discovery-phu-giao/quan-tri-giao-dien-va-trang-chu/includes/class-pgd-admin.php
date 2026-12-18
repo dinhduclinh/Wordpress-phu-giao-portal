@@ -106,6 +106,15 @@ class PGD_Admin {
 			'pgd-footer',
 			array( $this, 'render_footer_page' )
 		);
+
+		add_submenu_page(
+			'pgd-banners',
+			__( 'Trang Về chúng tôi', 'be-discovery-phu-giao' ),
+			__( 'Trang Về chúng tôi', 'be-discovery-phu-giao' ),
+			'pgd_cap_ui_manage',
+			'pgd-about-us',
+			array( $this, 'render_about_us_page' )
+		);
 	}
 
 	public function enqueue_assets( $hook ) {
@@ -118,10 +127,15 @@ class PGD_Admin {
 		$is_highlights    = false !== strpos( $hook, 'pgd-highlights' );
 		$is_links         = false !== strpos( $hook, 'pgd-links' );
 		$is_library       = false !== strpos( $hook, 'pgd-library' );
+		$is_about_us      = false !== strpos( $hook, 'pgd-about-us' );
 		$is_ui_module     = $is_overview || $is_home_sections || $is_map_hub || $is_footer || $is_highlights || $is_links;
 
-		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module && ! $is_library ) {
+		if ( ! $is_banners && ! $is_slogan && ! $is_ui_module && ! $is_library && ! $is_about_us ) {
 			return;
+		}
+		if ( $is_about_us ) {
+			wp_enqueue_media();
+			wp_enqueue_script( 'jquery-ui-sortable' );
 		}
 
 		$css_ver = @filemtime( PGD_BANNER_DIR . 'assets/css/admin-banner.css' ) ?: PGD_BANNER_VERSION;
@@ -1179,6 +1193,226 @@ class PGD_Admin {
 				</form>
 			</div>
 		</div>
+		<?php
+	}
+
+	public function render_about_us_page() {
+		$data = PGD_About_Us_Repository::get();
+		$rest_base = esc_url_raw( rest_url( 'phu-giao/v1' ) );
+		$nonce     = wp_create_nonce( 'wp_rest' );
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline">Quản lý trang Về chúng tôi</h1>
+			<hr class="wp-header-end">
+			<div id="pgd-about-notice" class="notice is-dismissible" style="display:none;"><p></p></div>
+
+			<form id="pgd-about-form" style="margin-top:14px;">
+				<div id="pgd-ab-sections-wrap">
+				<div class="postbox pgd-ab-section-box" data-section-key="hero" style="padding:16px 20px;margin-bottom:16px;">
+					<h2 style="margin-top:0;padding-bottom:8px;border-bottom:1px solid #dcdcde;display:flex;align-items:center;gap:8px;">
+						<span class="dashicons dashicons-menu pgd-ab-drag-handle" style="color:#64748b;cursor:grab;" title="Kéo để đổi vị trí khối"></span>
+						<span><span class="pgd-ab-sec-num">1.</span> Banner giới thiệu</span>
+					</h2>
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr><th><label for="pgd-ab-hero-title">Tiêu đề chính</label></th><td><input type="text" id="pgd-ab-hero-title" class="regular-text" value="<?php echo esc_attr( $data['heroTitle'] ); ?>" /></td></tr>
+							<tr><th><label for="pgd-ab-hero-desc">Mô tả ngắn</label></th><td><textarea id="pgd-ab-hero-desc" class="large-text" rows="3"><?php echo esc_textarea( $data['heroDescription'] ); ?></textarea></td></tr>
+							<tr>
+								<th><label for="pgd-ab-hero-img">Ảnh nền Banner</label></th>
+								<td>
+									<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+										<input type="text" id="pgd-ab-hero-img" class="regular-text" value="<?php echo esc_attr( $data['heroImage'] ); ?>" />
+										<button type="button" class="button pgd-ab-pick-media" data-target="#pgd-ab-hero-img">Chọn ảnh</button>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="postbox pgd-ab-section-box" data-section-key="intro" style="padding:16px 20px;margin-bottom:16px;">
+					<h2 style="margin-top:0;padding-bottom:8px;border-bottom:1px solid #dcdcde;display:flex;align-items:center;gap:8px;">
+						<span class="dashicons dashicons-menu pgd-ab-drag-handle" style="color:#64748b;cursor:grab;" title="Kéo để đổi vị trí khối"></span>
+						<span><span class="pgd-ab-sec-num">2.</span> Khái quát về xã Phú Giáo</span>
+					</h2>
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr><th><label for="pgd-ab-intro-title">Tiêu đề mục</label></th><td><input type="text" id="pgd-ab-intro-title" class="regular-text" value="<?php echo esc_attr( $data['introTitle'] ); ?>" /></td></tr>
+							<tr>
+								<th><label for="pgd-ab-intro-img">Ảnh minh họa bên phải</label></th>
+								<td>
+									<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+										<input type="text" id="pgd-ab-intro-img" class="regular-text" value="<?php echo esc_attr( $data['introImage'] ); ?>" />
+										<button type="button" class="button pgd-ab-pick-media" data-target="#pgd-ab-intro-img">Chọn ảnh</button>
+									</div>
+								</td>
+							</tr>
+							<tr>
+								<th><label for="pgd-ab-intro-p1">Đoạn văn 1</label></th>
+								<td><textarea id="pgd-ab-intro-p1" class="large-text" rows="3"><?php echo esc_textarea( $data['introParagraphs'][0] ?? '' ); ?></textarea></td>
+							</tr>
+							<tr>
+								<th><label for="pgd-ab-intro-p2">Đoạn văn 2</label></th>
+								<td><textarea id="pgd-ab-intro-p2" class="large-text" rows="3"><?php echo esc_textarea( $data['introParagraphs'][1] ?? '' ); ?></textarea></td>
+							</tr>
+							<tr>
+								<th><label for="pgd-ab-intro-p3">Đoạn văn 3</label></th>
+								<td><textarea id="pgd-ab-intro-p3" class="large-text" rows="3"><?php echo esc_textarea( $data['introParagraphs'][2] ?? '' ); ?></textarea></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="postbox pgd-ab-section-box" data-section-key="stats" style="padding:16px 20px;margin-bottom:16px;">
+					<h2 style="margin-top:0;padding-bottom:8px;border-bottom:1px solid #dcdcde;display:flex;align-items:center;gap:8px;">
+						<span class="dashicons dashicons-menu pgd-ab-drag-handle" style="color:#64748b;cursor:grab;" title="Kéo để đổi vị trí khối"></span>
+						<span><span class="pgd-ab-sec-num">3.</span> Số liệu thống kê cơ bản</span>
+					</h2>
+					<table class="form-table" role="presentation">
+						<tbody>
+							<tr><th><label for="pgd-ab-stats-title">Tiêu đề mục</label></th><td><input type="text" id="pgd-ab-stats-title" class="regular-text" value="<?php echo esc_attr( $data['statsTitle'] ); ?>" /></td></tr>
+							<tr>
+								<th>Dân số toàn xã</th>
+								<td>
+									<input type="text" id="pgd-ab-pop-val" value="<?php echo esc_attr( $data['populationValue'] ); ?>" style="width:120px;" placeholder="38.812" />
+									<input type="text" id="pgd-ab-pop-unit" value="<?php echo esc_attr( $data['populationUnit'] ); ?>" style="width:100px;" placeholder="người" />
+									<input type="text" id="pgd-ab-pop-badge" value="<?php echo esc_attr( $data['populationBadge'] ); ?>" style="width:160px;" placeholder="17 ấp dân cư" />
+								</td>
+							</tr>
+							<tr>
+								<th>Diện tích tự nhiên</th>
+								<td>
+									<input type="text" id="pgd-ab-area-val" value="<?php echo esc_attr( $data['areaValue'] ); ?>" style="width:120px;" placeholder="130,8" />
+									<input type="text" id="pgd-ab-area-unit" value="<?php echo esc_attr( $data['areaUnit'] ); ?>" style="width:100px;" placeholder="km²" />
+									<input type="text" id="pgd-ab-area-badge" value="<?php echo esc_attr( $data['areaBadge'] ); ?>" style="width:160px;" placeholder="Đất đỏ bazan" />
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="postbox pgd-ab-section-box" data-section-key="milestones" style="padding:16px 20px;margin-bottom:16px;">
+					<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #dcdcde;margin-bottom:12px;">
+						<h2 style="margin:0;display:flex;align-items:center;gap:8px;">
+							<span class="dashicons dashicons-menu pgd-ab-drag-handle" style="color:#64748b;cursor:grab;" title="Kéo để đổi vị trí khối"></span>
+							<span><span class="pgd-ab-sec-num">4.</span> Chặng đường phát triển</span>
+						</h2>
+						<button type="button" class="button" id="pgd-ab-add-milestone">+ Thêm mốc thời gian</button>
+					</div>
+					<table class="wp-list-table widefat fixed striped">
+						<thead>
+							<tr>
+								<th style="width:14%;">Giai đoạn</th>
+								<th style="width:10%;">Năm ngắn</th>
+								<th style="width:26%;">Ảnh minh họa</th>
+								<th style="width:42%;">Nội dung mô tả</th>
+								<th style="width:8%;text-align:center;">Xóa</th>
+							</tr>
+						</thead>
+						<tbody id="pgd-ab-milestones-tbody">
+							<?php foreach ( $data['milestones'] as $m ) : ?>
+								<tr class="pgd-ab-ms-row">
+									<td><input type="text" class="pgd-ab-ms-year" style="width:100%;" value="<?php echo esc_attr( $m['year'] ?? '' ); ?>" /></td>
+									<td><input type="text" class="pgd-ab-ms-short" style="width:100%;" value="<?php echo esc_attr( $m['shortYear'] ?? '' ); ?>" /></td>
+									<td><input type="text" class="pgd-ab-ms-img" style="width:100%;" value="<?php echo esc_attr( $m['image'] ?? '' ); ?>" /></td>
+									<td><textarea class="pgd-ab-ms-desc" rows="2" style="width:100%;"><?php echo esc_textarea( $m['description'] ?? '' ); ?></textarea></td>
+									<td style="text-align:center;"><button type="button" class="button button-link-delete pgd-ab-ms-del">Xóa</button></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</div>
+				</div>
+
+				<p class="submit" style="display:flex;gap:10px;">
+					<button type="submit" class="button button-primary button-large">Lưu trang Về chúng tôi</button>
+					<button type="button" id="pgd-ab-reset" class="button button-large">Khôi phục mặc định</button>
+				</p>
+			</form>
+		</div>
+		<script>
+		jQuery(function($){
+			const restBase = <?php echo wp_json_encode( $rest_base ); ?>;
+			const nonce = <?php echo wp_json_encode( $nonce ); ?>;
+			const savedOrder = <?php echo wp_json_encode( $data['sectionOrder'] ?? array( 'hero', 'intro', 'stats', 'milestones' ) ); ?>;
+			const $wrap = $('#pgd-ab-sections-wrap');
+			function refreshSectionNumbers() {
+				$wrap.find('.pgd-ab-section-box').each(function(idx){
+					$(this).find('.pgd-ab-sec-num').text((idx + 1) + '.');
+				});
+			}
+			if (Array.isArray(savedOrder)) {
+				savedOrder.forEach((k) => {
+					const $el = $wrap.find('.pgd-ab-section-box[data-section-key="' + k + '"]');
+					if ($el.length) $wrap.append($el);
+				});
+			}
+			refreshSectionNumbers();
+			function showMsg(msg, err) {
+				const $n = $('#pgd-about-notice');
+				$n.removeClass('notice-success notice-error').addClass(err ? 'notice-error' : 'notice-success').find('p').text(msg);
+				$n.show();
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			}
+			$(document).on('click', '.pgd-ab-pick-media', function(e){
+				e.preventDefault();
+				const target = $(this).data('target');
+				const frame = wp.media({ title: 'Chọn hình ảnh', button: { text: 'Chọn ảnh' }, multiple: false });
+				frame.on('select', () => {
+					const att = frame.state().get('selection').first().toJSON();
+					if (att && att.url) $(target).val(att.url);
+				});
+				frame.open();
+			});
+			$('#pgd-ab-add-milestone').on('click', () => {
+				$('#pgd-ab-milestones-tbody').append('<tr class="pgd-ab-ms-row"><td><input type="text" class="pgd-ab-ms-year" style="width:100%;" /></td><td><input type="text" class="pgd-ab-ms-short" style="width:100%;" /></td><td><input type="text" class="pgd-ab-ms-img" style="width:100%;" /></td><td><textarea class="pgd-ab-ms-desc" rows="2" style="width:100%;"></textarea></td><td style="text-align:center;"><button type="button" class="button button-link-delete pgd-ab-ms-del">Xóa</button></td></tr>');
+			});
+			$(document).on('click', '.pgd-ab-ms-del', function(){ $(this).closest('tr').remove(); });
+			if ($.fn.sortable) {
+				$('#pgd-ab-sections-wrap').sortable({ axis: 'y', handle: '.pgd-ab-drag-handle', cursor: 'grabbing', opacity: 0.9, update: refreshSectionNumbers });
+			}
+			$('#pgd-about-form').on('submit', function(e){
+				e.preventDefault();
+				const sectionOrder = [];
+				$('#pgd-ab-sections-wrap .pgd-ab-section-box').each(function(){ sectionOrder.push($(this).data('section-key')); });
+				const milestones = [];
+				$('#pgd-ab-milestones-tbody .pgd-ab-ms-row').each(function(){
+					milestones.push({
+						year: $(this).find('.pgd-ab-ms-year').val().trim(),
+						shortYear: $(this).find('.pgd-ab-ms-short').val().trim(),
+						image: $(this).find('.pgd-ab-ms-img').val().trim(),
+						description: $(this).find('.pgd-ab-ms-desc').val().trim(),
+					});
+				});
+				const payload = {
+					sectionOrder,
+					heroTitle: $('#pgd-ab-hero-title').val().trim(),
+					heroDescription: $('#pgd-ab-hero-desc').val().trim(),
+					heroImage: $('#pgd-ab-hero-img').val().trim(),
+					introTitle: $('#pgd-ab-intro-title').val().trim(),
+					introImage: $('#pgd-ab-intro-img').val().trim(),
+					introParagraphs: [$('#pgd-ab-intro-p1').val().trim(), $('#pgd-ab-intro-p2').val().trim(), $('#pgd-ab-intro-p3').val().trim()].filter(Boolean),
+					statsTitle: $('#pgd-ab-stats-title').val().trim(),
+					populationValue: $('#pgd-ab-pop-val').val().trim(),
+					populationUnit: $('#pgd-ab-pop-unit').val().trim(),
+					populationBadge: $('#pgd-ab-pop-badge').val().trim(),
+					areaValue: $('#pgd-ab-area-val').val().trim(),
+					areaUnit: $('#pgd-ab-area-unit').val().trim(),
+					areaBadge: $('#pgd-ab-area-badge').val().trim(),
+					milestones,
+				};
+				$.ajax({ url: restBase + '/about-us', method: 'PUT', contentType: 'application/json', headers: { 'X-WP-Nonce': nonce }, data: JSON.stringify(payload) })
+					.done(() => showMsg('Đã lưu trang Về chúng tôi.'))
+					.fail(() => showMsg('Lỗi khi lưu dữ liệu.', true));
+			});
+			$('#pgd-ab-reset').on('click', () => {
+				if (!confirm('Khôi phục toàn bộ nội dung mặc định?')) return;
+				$.ajax({ url: restBase + '/about-us/reset', method: 'POST', headers: { 'X-WP-Nonce': nonce } })
+					.done(() => location.reload())
+					.fail(() => showMsg('Lỗi khôi phục.', true));
+			});
+		});
+		</script>
 		<?php
 	}
 }
