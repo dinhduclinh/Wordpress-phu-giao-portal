@@ -783,11 +783,41 @@
 					<td><input type="text" class="pgd-layer-desc" value="${esc(l.description || '')}" placeholder="Mô tả ngắn hiển thị dưới tên nhóm..." style="width:100%;" /></td>
 					<td><code>${esc(l.key)}</code></td>
 					<td><input type="color" class="pgd-layer-color" value="${esc(l.color)}" /></td>
+					<td>
+						<div style="display:flex;align-items:center;gap:6px;">
+							<input type="hidden" class="pgd-layer-icon" value="${esc(l.iconUrl || '')}" />
+							<span class="pgd-layer-icon-preview">${l.iconUrl ? `<img src="${esc(l.iconUrl)}" style="width:28px;height:28px;object-fit:contain;border-radius:4px;border:1px solid #dcdcde;background:#fff;" />` : '—'}</span>
+							<button type="button" class="button button-small pgd-layer-icon-btn">Chọn</button>
+							<button type="button" class="button button-small pgd-layer-icon-clear" style="${l.iconUrl ? '' : 'display:none;'}">Xóa</button>
+						</div>
+					</td>
 					<td><label><input type="checkbox" class="pgd-layer-vis" ${l.isVisible ? 'checked' : ''} /> Bật</label></td>
 				</tr>
 			`).join('');
 			$('#pgd-layers-tbody').html(rows).sortable({ handle: '.pgd-drag-handle', axis: 'y' });
 			attachRowSearch('#pgd-layers-tbody');
+		});
+		$('#pgd-layers-tbody').on('click', '.pgd-layer-icon-btn', function (e) {
+			e.preventDefault();
+			if (typeof wp === 'undefined' || !wp.media) return showNotice('Trình chọn Media chưa sẵn sàng.', 'error');
+			const $td = $(this).closest('td');
+			const frame = wp.media({ title: 'Chọn icon lớp bản đồ', button: { text: 'Chọn icon này' }, multiple: false });
+			frame.on('select', () => {
+				const att = frame.state().get('selection').first().toJSON();
+				if (att && att.url) {
+					$td.find('.pgd-layer-icon').val(att.url);
+					$td.find('.pgd-layer-icon-preview').html(`<img src="${esc(att.url)}" style="width:28px;height:28px;object-fit:contain;border-radius:4px;border:1px solid #dcdcde;background:#fff;" />`);
+					$td.find('.pgd-layer-icon-clear').show();
+				}
+			});
+			frame.open();
+		});
+		$('#pgd-layers-tbody').on('click', '.pgd-layer-icon-clear', function (e) {
+			e.preventDefault();
+			const $td = $(this).closest('td');
+			$td.find('.pgd-layer-icon').val('');
+			$td.find('.pgd-layer-icon-preview').text('—');
+			$(this).hide();
 		});
 		$('#pgd-save-layers-btn').on('click', (e) => {
 			e.preventDefault();
@@ -796,6 +826,7 @@
 				label: $(tr).find('.pgd-layer-label').val().trim(),
 				description: $(tr).find('.pgd-layer-desc').val().trim(),
 				color: $(tr).find('.pgd-layer-color').val(),
+				iconUrl: $(tr).find('.pgd-layer-icon').val().trim(),
 				isVisible: $(tr).find('.pgd-layer-vis').is(':checked'),
 			})).get();
 			api('/map-layers', 'POST', { layers })

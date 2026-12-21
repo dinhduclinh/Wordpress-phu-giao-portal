@@ -62,6 +62,7 @@ class PGD_Local_Admin {
 		}
 		if ( false !== strpos( $hook, 'pgd-map-layers' ) ) {
 			wp_enqueue_script( 'jquery-ui-sortable' );
+			wp_enqueue_media();
 		}
 
 		$js_ver = @filemtime( PGD_LOCAL_DIR . 'assets/js/admin-local.js' ) ?: PGD_LOCAL_VERSION;
@@ -568,6 +569,7 @@ class PGD_Local_Admin {
 						<th class="manage-column">Mô tả ngắn</th>
 						<th class="manage-column" style="width:110px;">Mã lớp</th>
 						<th class="manage-column" style="width:90px;">Màu sắc</th>
+						<th class="manage-column" style="width:190px;">Icon bản đồ</th>
 						<th class="manage-column" style="width:90px;">Hiển thị</th>
 					</tr>
 				</thead>

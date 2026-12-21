@@ -290,6 +290,7 @@ class PGD_Hamlet_Repo {
 			'officials_json'  => wp_json_encode( $officials, JSON_UNESCAPED_UNICODE ),
 			'facilities_json' => wp_json_encode( $facilities, JSON_UNESCAPED_UNICODE ),
 			'cover_image'     => esc_url_raw( (string) ( $data['coverImage'] ?? '' ) ),
+			'map_icon'        => esc_url_raw( (string) ( $data['mapIcon'] ?? '' ) ),
 			'gallery_json'    => wp_json_encode( $gallery, JSON_UNESCAPED_UNICODE ),
 			'approval_status' => $approval,
 			'sort_order'      => absint( $data['sortOrder'] ?? 0 ),
@@ -314,6 +315,7 @@ class PGD_Hamlet_Repo {
 			'officials'      => json_decode( (string) ( $row['officials_json'] ?? '[]' ), true ) ?: array(),
 			'facilities'     => json_decode( (string) ( $row['facilities_json'] ?? '[]' ), true ) ?: array(),
 			'coverImage'     => (string) ( $row['cover_image'] ?? '' ),
+			'mapIcon'        => (string) ( $row['map_icon'] ?? '' ),
 			'galleryImages'  => json_decode( (string) ( $row['gallery_json'] ?? '[]' ), true ) ?: array(),
 			'approvalStatus' => $row['approval_status'],
 			'reviewNote'     => $row['review_note'],
@@ -450,6 +452,7 @@ class PGD_Map_Layer_Repo {
 				'label'       => sanitize_text_field( $item['label'] ?? $defaults_by_key[ $key ]['label'] ),
 				'description' => sanitize_text_field( $item['description'] ?? $defaults_by_key[ $key ]['description'] ),
 				'color'       => sanitize_hex_color( $item['color'] ?? $defaults_by_key[ $key ]['color'] ) ?: $defaults_by_key[ $key ]['color'],
+				'iconUrl'     => esc_url_raw( (string) ( $item['iconUrl'] ?? '' ) ),
 				'isVisible'   => filter_var( $item['isVisible'] ?? true, FILTER_VALIDATE_BOOLEAN ),
 				'sortOrder'   => $order++,
 			);
