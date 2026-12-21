@@ -377,6 +377,7 @@ class PGD_Map_Layer_Repo {
 
 	public static function defaults() {
 		return array(
+			array( 'key' => 'hamlets', 'label' => 'Thôn / Ấp trực thuộc', 'description' => '17 ấp, khu dân cư trực thuộc xã', 'color' => '#dc2626', 'isVisible' => true, 'sortOrder' => 0 ),
 			array( 'key' => 'admin', 'label' => 'Địa danh hành chính', 'description' => 'Trụ sở UBND, Công an, BCH Quân sự & Hành chính công', 'color' => '#2563eb', 'isVisible' => true, 'sortOrder' => 1 ),
 			array( 'key' => 'school', 'label' => 'Trường học', 'description' => 'Mầm non, Tiểu học, THCS & THPT', 'color' => '#0284c7', 'isVisible' => true, 'sortOrder' => 2 ),
 			array( 'key' => 'medical', 'label' => 'Y tế', 'description' => 'Trung tâm y tế, trạm y tế & phòng khám', 'color' => '#dc2626', 'isVisible' => true, 'sortOrder' => 3 ),
@@ -400,10 +401,14 @@ class PGD_Map_Layer_Repo {
 		foreach ( self::defaults() as $def ) {
 			$defaults_by_key[ $def['key'] ] = $def;
 		}
-		$has_ip  = false;
-		$changed = false;
+		$has_ip      = false;
+		$has_hamlets = false;
+		$changed     = false;
 		foreach ( $saved as &$item ) {
 			$k = $item['key'] ?? '';
+			if ( 'hamlets' === $k ) {
+				$has_hamlets = true;
+			}
 			if ( 'industrial_park' === $k ) {
 				$has_ip = true;
 			}
@@ -416,6 +421,10 @@ class PGD_Map_Layer_Repo {
 			}
 		}
 		unset( $item );
+		if ( ! $has_hamlets && isset( $defaults_by_key['hamlets'] ) ) {
+			$saved[] = $defaults_by_key['hamlets'];
+			$changed = true;
+		}
 		if ( ! $has_ip && isset( $defaults_by_key['industrial_park'] ) ) {
 			$saved[] = $defaults_by_key['industrial_park'];
 			$changed = true;
