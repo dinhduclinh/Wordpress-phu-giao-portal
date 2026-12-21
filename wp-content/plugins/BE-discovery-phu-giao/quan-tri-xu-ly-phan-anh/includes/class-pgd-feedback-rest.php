@@ -104,10 +104,17 @@ class PGD_Feedback_REST {
 
 	public function can_assign() { return current_user_can( 'pgd_cap_feedback_assign' ) || current_user_can( 'manage_options' ); }
 	private function can_handle() { return current_user_can( 'pgd_cap_feedback_handle' ) || current_user_can( 'manage_options' ); }
-	private function can_view_all() { return $this->can_assign() || (bool) array_intersect( array( 'pgd_leader', 'pgd_government' ), (array) wp_get_current_user()->roles ); }
+	private function is_government() {
+		$roles = (array) wp_get_current_user()->roles;
+		return in_array( 'pgd_government', $roles, true ) && ! current_user_can( 'manage_options' ) && ! $this->can_assign();
+	}
+	private function can_view_all() { return $this->can_assign() || in_array( 'pgd_leader', (array) wp_get_current_user()->roles, true ); }
 	private function can_access_item( $item ) {
 		if ( ! $item || ! $this->can_manage() ) { return false; }
 		if ( $this->can_view_all() ) { return true; }
+		if ( $this->is_government() ) {
+			return 'chinh_quyen' === $item['handlerType'] || ( 'truong_ap' === $item['handlerType'] && in_array( $item['processStatus'], array( 'resolved', 'closed' ), true ) );
+		}
 		if ( in_array( 'pgd_hamlet_leader', (array) wp_get_current_user()->roles, true ) ) {
 			return 'truong_ap' === $item['handlerType'] && remove_accents( mb_strtolower( trim( $item['area'] ), 'UTF-8' ) ) === remove_accents( mb_strtolower( trim( (string) get_user_meta( get_current_user_id(), 'pgd_hamlet_area', true ) ), 'UTF-8' ) );
 		}
@@ -127,6 +134,7 @@ class PGD_Feedback_REST {
 				'area'              => '' !== $area_scope ? $area_scope : $req->get_param( 'area' ),
 				'priority'          => $req->get_param( 'priority' ),
 				'handler_type'      => '' !== $area_scope ? 'truong_ap' : $req->get_param( 'handler_type' ),
+				'government_scope'  => $this->is_government(),
 				'moderation_status' => $req->get_param( 'moderation_status' ),
 				'process_status'    => $req->get_param( 'process_status' ),
 				'search'            => $req->get_param( 'search' ),
@@ -271,7 +279,8 @@ class PGD_Feedback_REST {
 		$user = wp_get_current_user();
 		$is_hamlet_leader = in_array( 'pgd_hamlet_leader', (array) $user->roles, true );
 		$area = $is_hamlet_leader ? (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ) : '';
-		if ( ! $this->can_view_all() && '' === $area ) { return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền xem thống kê phản ánh.', array( 'status' => 403 ) ); }
-		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::get_stats( $area, $is_hamlet_leader ? 'truong_ap' : '' ) ) );
+		if ( ! $this->can_view_all() && ! $this->is_government() && '' === $area ) { return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền xem thống kê phản ánh.', array( 'status' => 403 ) ); }
+		$handler_scope = $this->is_government() ? 'chinh_quyen' : ( $is_hamlet_leader ? 'truong_ap' : '' );
+		return rest_ensure_response( array( 'data' => PGD_Feedback_Repo::get_stats( $area, $handler_scope ) ) );
 	}
 }

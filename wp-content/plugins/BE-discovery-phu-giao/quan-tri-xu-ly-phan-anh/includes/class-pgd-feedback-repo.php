@@ -145,6 +145,9 @@ class PGD_Feedback_Repo {
 			$where[] = 'process_status = %s';
 			$vals[]  = sanitize_key( $args['process_status'] );
 		}
+		if ( ! empty( $args['government_scope'] ) ) {
+			$where[] = "(handler_type = 'chinh_quyen' OR (handler_type = 'truong_ap' AND process_status IN ('resolved', 'closed')))";
+		}
 		if ( ! empty( $args['only_public' ] ) ) {
 			$where[] = "moderation_status = 'verified' AND process_status IN ('resolved', 'closed')";
 		}

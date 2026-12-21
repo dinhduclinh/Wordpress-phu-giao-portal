@@ -28,7 +28,7 @@ class PGD_Sys_Admin {
 		add_submenu_page( 'pgd-system-users', 'Phân quyền chức năng', 'Phân quyền chức năng', 'pgd_cap_system_manage', 'pgd-system-roles', array( $this, 'render_roles_page' ) );
 		add_submenu_page( 'pgd-system-users', 'Phân quyền dữ liệu', 'Phân quyền dữ liệu', 'pgd_cap_system_manage', 'pgd-system-scope', array( $this, 'render_scope_page' ) );
 		add_submenu_page( 'pgd-system-users', 'Cấu hình hệ thống', 'Cấu hình hệ thống', 'pgd_cap_system_manage', 'pgd-system-settings', array( $this, 'render_settings_page' ) );
-		add_submenu_page( 'pgd-system-users', 'Nhật ký thao tác', 'Nhật ký thao tác', 'pgd_cap_stats_view', 'pgd-system-audit', array( $this, 'render_audit_page' ) );
+		add_submenu_page( 'pgd-system-users', 'Nhật ký thao tác', 'Nhật ký thao tác', 'pgd_cap_system_manage', 'pgd-system-audit', array( $this, 'render_audit_page' ) );
 		add_submenu_page( 'pgd-system-users', 'Sao lưu dữ liệu', 'Sao lưu dữ liệu', 'pgd_cap_system_manage', 'pgd-system-backup', array( $this, 'render_backup_page' ) );
 		add_submenu_page( 'pgd-system-users', 'Bảo mật hệ thống', 'Bảo mật', 'pgd_cap_system_manage', 'pgd-system-security', array( $this, 'render_security_page' ) );
 	}
