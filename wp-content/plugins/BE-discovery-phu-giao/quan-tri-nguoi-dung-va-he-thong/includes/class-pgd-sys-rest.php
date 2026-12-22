@@ -199,6 +199,24 @@ class PGD_Sys_REST {
 				'permission_callback' => array( $this, 'can_manage' ),
 			)
 		);
+		register_rest_route(
+			$ns,
+			'/auth/register',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_register' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/auth/login',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_login' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public function can_manage() {
@@ -341,5 +359,84 @@ class PGD_Sys_REST {
 	public function destroy_sessions() {
 		PGD_Sys_Repo::destroy_other_sessions();
 		return rest_ensure_response( array( 'ok' => true ) );
+	}
+
+	private function format_public_user( WP_User $user ) {
+		return array(
+			'id'          => (int) $user->ID,
+			'username'    => $user->user_login,
+			'email'       => $user->user_email,
+			'displayName' => $user->display_name ?: $user->user_login,
+			'phone'       => (string) get_user_meta( $user->ID, 'pgd_phone', true ),
+			'area'        => (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ),
+			'address'     => (string) get_user_meta( $user->ID, 'pgd_address', true ),
+			'gender'      => (string) get_user_meta( $user->ID, 'pgd_gender', true ),
+			'avatar'      => (string) get_user_meta( $user->ID, 'pgd_avatar', true ),
+		);
+	}
+
+	public function auth_register( WP_REST_Request $req ) {
+		$body     = $req->get_json_params() ?: $req->get_params();
+		$username = sanitize_user( (string) ( $body['username'] ?? '' ), true );
+		$email    = sanitize_email( (string) ( $body['email'] ?? '' ) );
+		$password = (string) ( $body['password'] ?? '' );
+
+		if ( '' === $username || strlen( $username ) < 3 ) {
+			return new WP_Error( 'pgd_invalid_username', 'Tên đăng nhập tối thiểu 3 ký tự.', array( 'status' => 400 ) );
+		}
+		if ( ! is_email( $email ) ) {
+			return new WP_Error( 'pgd_invalid_email', 'Email không hợp lệ.', array( 'status' => 400 ) );
+		}
+		if ( strlen( $password ) < 6 ) {
+			return new WP_Error( 'pgd_invalid_password', 'Mật khẩu tối thiểu 6 ký tự.', array( 'status' => 400 ) );
+		}
+		if ( username_exists( $username ) ) {
+			return new WP_Error( 'pgd_username_exists', 'Tên đăng nhập đã tồn tại.', array( 'status' => 409 ) );
+		}
+		if ( email_exists( $email ) ) {
+			return new WP_Error( 'pgd_email_exists', 'Email này đã được đăng ký.', array( 'status' => 409 ) );
+		}
+
+		$user_id = wp_insert_user(
+			array(
+				'user_login'   => $username,
+				'user_email'   => $email,
+				'user_pass'    => $password,
+				'display_name' => $username,
+				'role'         => 'subscriber',
+			)
+		);
+		if ( is_wp_error( $user_id ) ) {
+			return new WP_Error( 'pgd_register_failed', $user_id->get_error_message(), array( 'status' => 400 ) );
+		}
+
+		update_user_meta( $user_id, 'pgd_phone', sanitize_text_field( (string) ( $body['phone'] ?? '' ) ) );
+		update_user_meta( $user_id, 'pgd_hamlet_area', sanitize_text_field( (string) ( $body['area'] ?? '' ) ) );
+		update_user_meta( $user_id, 'pgd_address', sanitize_text_field( (string) ( $body['address'] ?? '' ) ) );
+		update_user_meta( $user_id, 'pgd_gender', sanitize_text_field( (string) ( $body['gender'] ?? '' ) ) );
+		$avatar = (string) ( $body['avatar'] ?? '' );
+		if ( '' !== $avatar ) {
+			update_user_meta( $user_id, 'pgd_avatar', $avatar );
+		}
+
+		$user = get_user_by( 'id', $user_id );
+		return rest_ensure_response( array( 'data' => $this->format_public_user( $user ) ) );
+	}
+
+	public function auth_login( WP_REST_Request $req ) {
+		$body     = $req->get_json_params() ?: $req->get_params();
+		$username = trim( (string) ( $body['username'] ?? '' ) );
+		$password = (string) ( $body['password'] ?? '' );
+
+		if ( '' === $username || '' === $password ) {
+			return new WP_Error( 'pgd_missing_credentials', 'Vui lòng nhập tên đăng nhập và mật khẩu.', array( 'status' => 400 ) );
+		}
+
+		$user = wp_authenticate( $username, $password );
+		if ( is_wp_error( $user ) ) {
+			return new WP_Error( 'pgd_invalid_login', 'Tên đăng nhập hoặc mật khẩu không đúng.', array( 'status' => 401 ) );
+		}
+
+		return rest_ensure_response( array( 'data' => $this->format_public_user( $user ) ) );
 	}
 }
