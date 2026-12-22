@@ -126,7 +126,7 @@ class PGD_Feedback_REST {
 		$user = wp_get_current_user();
 		$area_scope = in_array( 'pgd_hamlet_leader', (array) $user->roles, true ) ? (string) get_user_meta( $user->ID, 'pgd_hamlet_area', true ) : '';
 		if ( in_array( 'pgd_hamlet_leader', (array) $user->roles, true ) && '' === $area_scope ) { return rest_ensure_response( array( 'data' => array() ) ); }
-		if ( '' !== $area_scope ) { $include_all = true; }
+		if ( '' !== $area_scope || $this->is_government() ) { $include_all = true; }
 		$items       = PGD_Feedback_Repo::get_all(
 			array(
 				'only_public'       => ! $include_all,
@@ -242,10 +242,13 @@ class PGD_Feedback_REST {
 		}
 		$item = PGD_Feedback_Repo::get_by_id( (int) $req->get_param( 'id' ) );
 		if ( ! $this->can_access_item( $item ) ) { return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền cập nhật phản ánh này.', array( 'status' => 403 ) ); }
-		$assign_fields = array_intersect( array_keys( $params ), array( 'handlerType', 'moderationStatus', 'moderationNote', 'assignedDepartment', 'assignedStaff', 'dueDate' ) );
+		$assign_fields = array_intersect( array_keys( $params ), array( 'moderationStatus', 'moderationNote', 'assignedDepartment', 'assignedStaff', 'dueDate' ) );
 		if ( $assign_fields && ! $this->can_assign() ) { return new WP_Error( 'pgd_forbidden', 'Chỉ cán bộ tiếp nhận được phép tiếp nhận và phân công đơn.', array( 'status' => 403 ) ); }
-		$handle_fields = array_intersect( array_keys( $params ), array( 'responseContent', 'evidenceFiles', 'closeTicket' ) );
-		if ( $handle_fields && ! $this->can_handle() ) { return new WP_Error( 'pgd_forbidden', 'Tài khoản này chỉ được theo dõi, không được xử lý đơn.', array( 'status' => 403 ) ); }
+		$handle_fields = array_intersect( array_keys( $params ), array( 'handlerType', 'responseContent', 'evidenceFiles', 'closeTicket' ) );
+		if ( $handle_fields && ! $this->can_handle() && ! $this->can_assign() ) { return new WP_Error( 'pgd_forbidden', 'Tài khoản này chỉ được theo dõi, không được xử lý đơn.', array( 'status' => 403 ) ); }
+		if ( isset( $params['handlerType'] ) && ! $this->can_assign() && (int) ( $item['transferCount'] ?? 0 ) >= 1 ) {
+			return new WP_Error( 'pgd_transfer_limit', 'Đơn này đã được chuyển đối tượng xử lý 1 lần, không thể chuyển tiếp.', array( 'status' => 403 ) );
+		}
 		$res = PGD_Feedback_Repo::update( (int) $req->get_param( 'id' ), $params );
 		if ( is_wp_error( $res ) ) {
 			return $res;

@@ -35,6 +35,7 @@ class PGD_Feedback_DB {
 			handler_type varchar(30) NOT NULL DEFAULT 'chinh_quyen',
 			requested_handler_type varchar(30) NOT NULL DEFAULT 'chinh_quyen',
 			moderation_status varchar(20) NOT NULL DEFAULT 'pending',
+			transfer_count int(11) NOT NULL DEFAULT 0,
 			moderation_note varchar(500) NOT NULL DEFAULT '',
 			assigned_department varchar(160) NOT NULL DEFAULT '',
 			assigned_staff varchar(160) NOT NULL DEFAULT '',

@@ -358,9 +358,10 @@
 				`).join(''));
 			}
 
-			const assignedHandler = ['truong_ap', 'chinh_quyen'].includes(item.handlerType) ? item.handlerType : (item.requestedHandlerType || 'truong_ap');
+			const assignedHandler = item.moderationStatus === 'pending' ? 'truong_ap' : (['truong_ap', 'chinh_quyen'].includes(item.handlerType) ? item.handlerType : (item.requestedHandlerType || 'truong_ap'));
 			$('#pgd-fb-mod-handler').val(assignedHandler);
 			$('#pgd-fb-mod-due').val(item.dueDate || '');
+			$('#pgd-fb-mod-priority').val(item.priority || 'normal');
 
 			function updateHandlerHint(ht) {
 				if (ht === 'truong_ap') {
@@ -376,7 +377,7 @@
 			});
 
 			if ($('#pgd-fb-btn-transfer-handler').length) {
-				if (!canAssign) { $('#pgd-fb-btn-transfer-handler').hide(); }
+				if ((!canAssign && !canHandle) || (!canAssign && Number(item.transferCount || 0) >= 1)) { $('#pgd-fb-btn-transfer-handler').hide(); }
 				const nextLabel = (item.handlerType === 'truong_ap') ? 'Chuyển sang Chính quyền (UBND Xã)' : 'Chuyển về Trưởng ấp';
 				const nextVal = (item.handlerType === 'truong_ap') ? 'chinh_quyen' : 'truong_ap';
 				$('#pgd-fb-btn-transfer-handler').text(nextLabel).off('click').on('click', function () {
@@ -496,7 +497,8 @@
 		$('#pgd-fb-btn-received').on('click', () => {
 			const handlerType = $('#pgd-fb-mod-handler').val() || 'truong_ap';
 			const dueDate = $('#pgd-fb-mod-due').val() || '';
-			api('/feedbacks/received', 'POST', { id: feedbackId, handlerType, dueDate }).done(() => {
+			const priority = $('#pgd-fb-mod-priority').val() || 'normal';
+			api('/feedbacks/received', 'POST', { id: feedbackId, handlerType, dueDate, priority }).done(() => {
 				try {
 					sessionStorage.setItem('pgd_fb_toast', JSON.stringify({ msg: 'Đã tiếp nhận và chuyển xử lý phản ánh.', type: 'success' }));
 				} catch (err) {

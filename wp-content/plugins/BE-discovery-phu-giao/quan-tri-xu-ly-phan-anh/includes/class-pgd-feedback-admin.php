@@ -183,6 +183,15 @@ class PGD_Feedback_Admin {
 						<label for="pgd-fb-mod-due" style="display:block;margin-bottom:4px;font-weight:600;">Thời hạn giải quyết</label>
 						<input type="date" id="pgd-fb-mod-due" />
 					</div>
+					<div>
+						<label for="pgd-fb-mod-priority" style="display:block;margin-bottom:4px;font-weight:600;">Mức độ ưu tiên</label>
+						<select id="pgd-fb-mod-priority" style="width:auto;min-width:140px;">
+							<option value="low">Thấp</option>
+							<option value="normal">Bình thường</option>
+							<option value="high">Cao</option>
+							<option value="urgent">Khẩn cấp</option>
+						</select>
+					</div>
 					<span id="pgd-fb-mod-handler-hint" class="description" style="padding-bottom:6px;"></span>
 				</div>
 				<div class="pgd-fb-mod-actions" id="pgd-fb-mod-actions">

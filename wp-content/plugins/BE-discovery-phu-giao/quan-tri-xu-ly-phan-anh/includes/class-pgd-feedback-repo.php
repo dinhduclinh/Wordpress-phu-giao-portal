@@ -317,6 +317,8 @@ class PGD_Feedback_Repo {
 				'moderation_status'   => 'pending',
 				'process_status'      => 'submitted',
 				'idempotency_key'     => $idempotency_key,
+				'created_at'          => current_time( 'mysql' ),
+				'updated_at'          => current_time( 'mysql' ),
 			)
 		);
 		if ( false === $ok ) {
@@ -409,6 +411,9 @@ class PGD_Feedback_Repo {
 					return $resolved;
 				}
 				$fields = array_merge( $fields, $resolved );
+				if ( $ht !== $existing['handlerType'] && ! isset( $data['moderationStatus'] ) ) {
+					$fields['transfer_count'] = (int) ( $existing['transferCount'] ?? 0 ) + 1;
+				}
 			}
 		}
 		if ( isset( $data['moderationStatus'] ) && isset( self::MODERATION_LABELS[ sanitize_key( $data['moderationStatus'] ) ] ) ) {
@@ -782,6 +787,7 @@ class PGD_Feedback_Repo {
 			'priority'           => (string) $row['priority'],
 			'priorityLabel'      => self::PRIORITY_LABELS[ $row['priority'] ] ?? 'Bình thường',
 			'handlerType'        => (string) ( $row['handler_type'] ?? 'chinh_quyen' ),
+			'transferCount'      => (int) ( $row['transfer_count'] ?? 0 ),
 			'handlerTypeLabel'   => self::HANDLER_TYPES[ $row['handler_type'] ?? 'chinh_quyen' ] ?? 'Chính quyền',
 			'requestedHandlerType' => (string) ( $row['requested_handler_type'] ?? 'chinh_quyen' ),
 			'requestedHandlerTypeLabel' => self::HANDLER_TYPES[ $row['requested_handler_type'] ?? 'chinh_quyen' ] ?? 'Chính quyền',
