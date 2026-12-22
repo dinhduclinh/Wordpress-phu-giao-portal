@@ -59,7 +59,8 @@ add_action( 'login_init', function () {
 		return;
 	}
 	$host   = $_SERVER['HTTP_HOST'] ?? '';
-	$target = ( false !== strpos( $host, 'wplocal.local' ) ) ? 'http://localhost:3000/dang-nhap' : '/dang-nhap';
+	$base   = ( false !== strpos( $host, 'wplocal.local' ) ) ? 'http://localhost:3000/dang-nhap' : '/dang-nhap';
+	$target = ! empty( $_GET['loggedout'] ) ? add_query_arg( 'loggedout', '1', $base ) : $base;
 	wp_redirect( $target );
 	exit;
 } );

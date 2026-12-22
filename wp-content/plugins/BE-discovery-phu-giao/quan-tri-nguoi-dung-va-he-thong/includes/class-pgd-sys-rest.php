@@ -217,6 +217,15 @@ class PGD_Sys_REST {
 				'permission_callback' => '__return_true',
 			)
 		);
+		register_rest_route(
+			$ns,
+			'/auth/logout',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_logout' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public function can_manage() {
@@ -452,5 +461,10 @@ class PGD_Sys_REST {
 		wp_set_auth_cookie( $user->ID, true );
 
 		return rest_ensure_response( array( 'data' => $this->format_public_user( $user ) ) );
+	}
+
+	public function auth_logout() {
+		wp_logout();
+		return rest_ensure_response( array( 'data' => array( 'loggedOut' => true ) ) );
 	}
 }
