@@ -49,3 +49,31 @@ function pgd_sys_init_plugin() {
 	}
 }
 add_action( 'plugins_loaded', 'pgd_sys_init_plugin', 25 );
+
+add_action( 'login_init', function () {
+	if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		return;
+	}
+	$action = isset( $_REQUEST['action'] ) ? sanitize_key( $_REQUEST['action'] ) : 'login';
+	if ( in_array( $action, array( 'logout', 'lostpassword', 'rp', 'resetpass' ), true ) ) {
+		return;
+	}
+	$host   = $_SERVER['HTTP_HOST'] ?? '';
+	$target = ( false !== strpos( $host, 'wplocal.local' ) ) ? 'http://localhost:3000/dang-nhap' : '/dang-nhap';
+	wp_redirect( $target );
+	exit;
+} );
+
+add_action( 'init', function () {
+	if ( empty( $_GET['pgd_sso'] ) ) {
+		return;
+	}
+	$token = sanitize_text_field( wp_unslash( $_GET['pgd_sso'] ) );
+	$uid   = (int) get_transient( 'pgd_sso_' . $token );
+	if ( $uid > 0 ) {
+		wp_set_current_user( $uid );
+		wp_set_auth_cookie( $uid, true );
+		wp_safe_redirect( remove_query_arg( 'pgd_sso' ) );
+		exit;
+	}
+}, 1 );

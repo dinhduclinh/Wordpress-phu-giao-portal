@@ -8,6 +8,19 @@ class PGD_Sys_Admin {
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
 		add_action( 'admin_menu', array( $this, 'hide_default_users_menu' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'login_init', array( $this, 'redirect_wp_login' ) );
+	}
+
+	public function redirect_wp_login() {
+		if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+			return;
+		}
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( $_REQUEST['action'] ) : 'login';
+		if ( in_array( $action, array( 'logout', 'lostpassword', 'rp', 'resetpass' ), true ) ) {
+			return;
+		}
+		wp_redirect( '/dang-nhap' );
+		exit;
 	}
 
 	public function hide_default_users_menu() {
