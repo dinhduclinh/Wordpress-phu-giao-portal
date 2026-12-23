@@ -219,6 +219,15 @@ class PGD_Sys_REST {
 		);
 		register_rest_route(
 			$ns,
+			'/auth/facebook',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_facebook' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
 			'/auth/logout',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -241,6 +250,58 @@ class PGD_Sys_REST {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'auth_change_password' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/auth/password-policy',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'auth_password_policy' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/comments',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'list_post_comments' ),
+					'permission_callback' => '__return_true',
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'create_post_comment' ),
+					'permission_callback' => '__return_true',
+				),
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/comments/edit',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'edit_post_comment' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/comments/delete',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'delete_post_comment' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/comments/report',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'report_post_comment' ),
 				'permission_callback' => '__return_true',
 			)
 		);
@@ -425,8 +486,9 @@ class PGD_Sys_REST {
 		if ( ! is_email( $email ) ) {
 			return new WP_Error( 'pgd_invalid_email', 'Email không hợp lệ.', array( 'status' => 400 ) );
 		}
-		if ( strlen( $password ) < 6 ) {
-			return new WP_Error( 'pgd_invalid_password', 'Mật khẩu tối thiểu 6 ký tự.', array( 'status' => 400 ) );
+		$pw_check = PGD_Sys_Repo::validate_password_policy( $password );
+		if ( is_wp_error( $pw_check ) ) {
+			return $pw_check;
 		}
 		if ( username_exists( $username ) ) {
 			return new WP_Error( 'pgd_username_exists', 'Tên đăng nhập đã tồn tại.', array( 'status' => 409 ) );
@@ -474,6 +536,83 @@ class PGD_Sys_REST {
 		if ( is_wp_error( $user ) ) {
 			return new WP_Error( 'pgd_invalid_login', 'Tên đăng nhập hoặc mật khẩu không đúng.', array( 'status' => 401 ) );
 		}
+		if ( get_user_meta( $user->ID, 'pgd_account_locked', true ) ) {
+			return new WP_Error( 'pgd_account_locked', 'Tài khoản của bạn đã bị khóa.', array( 'status' => 403 ) );
+		}
+
+		wp_set_current_user( $user->ID );
+		wp_set_auth_cookie( $user->ID, true );
+
+		return rest_ensure_response( array( 'data' => $this->format_public_user( $user ) ) );
+	}
+
+	public function auth_facebook( WP_REST_Request $req ) {
+		$body         = $req->get_json_params() ?: $req->get_params();
+		$access_token = trim( (string) ( $body['accessToken'] ?? '' ) );
+		if ( '' === $access_token ) {
+			return new WP_Error( 'pgd_fb_missing_token', 'Thiếu access token từ Facebook.', array( 'status' => 400 ) );
+		}
+
+		$fb_res = wp_remote_get(
+			add_query_arg(
+				array(
+					'fields'       => 'id,name,email,picture.type(large)',
+					'access_token' => $access_token,
+				),
+				'https://graph.facebook.com/me'
+			),
+			array( 'timeout' => 10 )
+		);
+
+		if ( is_wp_error( $fb_res ) ) {
+			return new WP_Error( 'pgd_fb_error', 'Không thể kết nối tới Facebook.', array( 'status' => 502 ) );
+		}
+
+		$fb_data = json_decode( wp_remote_retrieve_body( $fb_res ), true );
+		if ( empty( $fb_data['id'] ) ) {
+			return new WP_Error( 'pgd_fb_invalid', 'Token Facebook không hợp lệ hoặc đã hết hạn.', array( 'status' => 401 ) );
+		}
+
+		$fb_id     = sanitize_text_field( (string) $fb_data['id'] );
+		$fb_name   = sanitize_text_field( (string) ( $fb_data['name'] ?? 'Người dùng Facebook' ) );
+		$fb_email  = sanitize_email( (string) ( $fb_data['email'] ?? '' ) );
+		$fb_avatar = esc_url_raw( (string) ( $fb_data['picture']['data']['url'] ?? '' ) );
+
+		$users = get_users(
+			array(
+				'meta_key'   => 'pgd_facebook_id',
+				'meta_value' => $fb_id,
+				'number'     => 1,
+			)
+		);
+		$user = ! empty( $users[0] ) ? $users[0] : null;
+
+		if ( ! $user && $fb_email ) {
+			$user = get_user_by( 'email', $fb_email );
+		}
+
+		if ( ! $user ) {
+			$username = 'fb_' . $fb_id;
+			$email    = $fb_email ?: ( $username . '@facebook.local' );
+			$user_id  = wp_insert_user(
+				array(
+					'user_login'   => $username,
+					'user_email'   => $email,
+					'user_pass'    => wp_generate_password( 20, true, true ),
+					'display_name' => $fb_name,
+					'role'         => 'subscriber',
+				)
+			);
+			if ( is_wp_error( $user_id ) ) {
+				return new WP_Error( 'pgd_fb_register_failed', $user_id->get_error_message(), array( 'status' => 400 ) );
+			}
+			$user = get_userdata( $user_id );
+		}
+
+		update_user_meta( $user->ID, 'pgd_facebook_id', $fb_id );
+		if ( $fb_avatar && '' === (string) get_user_meta( $user->ID, 'pgd_avatar', true ) ) {
+			update_user_meta( $user->ID, 'pgd_avatar', $fb_avatar );
+		}
 
 		wp_set_current_user( $user->ID );
 		wp_set_auth_cookie( $user->ID, true );
@@ -506,6 +645,27 @@ class PGD_Sys_REST {
 		$existing = email_exists( $email );
 		if ( $existing && (int) $existing !== (int) $user_id ) {
 			return new WP_Error( 'pgd_email_exists', 'Email này đã được sử dụng bởi tài khoản khác.', array( 'status' => 409 ) );
+		}
+
+		if ( isset( $body['username'] ) && 0 === strpos( $user->user_login, 'fb_' ) ) {
+			$new_username = sanitize_user( (string) $body['username'], true );
+			if ( '' !== $new_username && $new_username !== $user->user_login ) {
+				if ( strlen( $new_username ) < 3 ) {
+					return new WP_Error( 'pgd_invalid_username', 'Tên đăng nhập tối thiểu 3 ký tự.', array( 'status' => 400 ) );
+				}
+				if ( username_exists( $new_username ) ) {
+					return new WP_Error( 'pgd_username_exists', 'Tên đăng nhập đã tồn tại.', array( 'status' => 409 ) );
+				}
+				global $wpdb;
+				$wpdb->update(
+					$wpdb->users,
+					array( 'user_login' => $new_username ),
+					array( 'ID' => $user_id ),
+					array( '%s' ),
+					array( '%d' )
+				);
+				clean_user_cache( $user_id );
+			}
 		}
 
 		$updated = wp_update_user(
@@ -555,8 +715,9 @@ class PGD_Sys_REST {
 		if ( '' === $current_password || ! wp_check_password( $current_password, $user->user_pass, $user_id ) ) {
 			return new WP_Error( 'pgd_wrong_password', 'Mật khẩu hiện tại không đúng.', array( 'status' => 400 ) );
 		}
-		if ( strlen( $new_password ) < 6 ) {
-			return new WP_Error( 'pgd_invalid_password', 'Mật khẩu mới tối thiểu 6 ký tự.', array( 'status' => 400 ) );
+		$pw_check = PGD_Sys_Repo::validate_password_policy( $new_password );
+		if ( is_wp_error( $pw_check ) ) {
+			return $pw_check;
 		}
 
 		wp_set_password( $new_password, $user_id );
@@ -564,5 +725,195 @@ class PGD_Sys_REST {
 		wp_set_auth_cookie( $user_id, true );
 
 		return rest_ensure_response( array( 'data' => array( 'updated' => true ) ) );
+	}
+
+	public function auth_password_policy() {
+		$sec = PGD_Sys_Repo::get_security_settings();
+		return rest_ensure_response(
+			array(
+				'data' => array(
+					'minLength'      => (int) ( $sec['min_password_len'] ?? 8 ),
+					'requireStrong'  => ! empty( $sec['require_strong_pw'] ),
+					'requireSpecial' => ! empty( $sec['require_special_pw'] ),
+				),
+			)
+		);
+	}
+
+	private function resolve_post_id( $raw ) {
+		if ( is_numeric( $raw ) ) {
+			return absint( $raw );
+		}
+		$slug = sanitize_title( (string) $raw );
+		if ( '' === $slug ) {
+			return 0;
+		}
+		$posts = get_posts(
+			array(
+				'name'           => $slug,
+				'post_type'      => 'any',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			)
+		);
+		return ! empty( $posts[0] ) ? (int) $posts[0] : 0;
+	}
+
+	private function format_comment_item( $c ) {
+		$uid     = (int) $c->user_id;
+		$avatar  = $uid ? (string) get_user_meta( $uid, 'pgd_avatar', true ) : '';
+		$history = get_comment_meta( $c->comment_ID, 'pgd_edit_history', true );
+		if ( ! is_array( $history ) ) {
+			$history = array();
+		}
+		return array(
+			'id'           => (int) $c->comment_ID,
+			'userId'       => $uid,
+			'authorName'   => $c->comment_author,
+			'authorAvatar' => $avatar,
+			'content'      => $c->comment_content,
+			'createdAt'    => $c->comment_date,
+			'isEdited'     => ! empty( $history ),
+			'editHistory'  => $history,
+		);
+	}
+
+	public function list_post_comments( WP_REST_Request $req ) {
+		$post_id = $this->resolve_post_id( $req->get_param( 'postId' ) );
+		if ( ! $post_id ) {
+			return rest_ensure_response( array( 'data' => array() ) );
+		}
+		$comments = get_comments(
+			array(
+				'post_id' => $post_id,
+				'status'  => 'approve',
+				'orderby' => 'comment_date_gmt',
+				'order'   => 'DESC',
+			)
+		);
+		$items = array();
+		foreach ( $comments as $c ) {
+			$items[] = $this->format_comment_item( $c );
+		}
+		return rest_ensure_response( array( 'data' => $items ) );
+	}
+
+	public function create_post_comment( WP_REST_Request $req ) {
+		$body    = $req->get_json_params() ?: $req->get_params();
+		$post_id = $this->resolve_post_id( $body['postId'] ?? 0 );
+		$content = trim( sanitize_textarea_field( (string) ( $body['content'] ?? '' ) ) );
+		$user_id = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+
+		if ( ! $post_id || ! get_post( $post_id ) ) {
+			return new WP_Error( 'pgd_invalid_post', 'Không tìm thấy bài viết.', array( 'status' => 404 ) );
+		}
+		if ( '' === $content ) {
+			return new WP_Error( 'pgd_empty_comment', 'Vui lòng nhập nội dung bình luận.', array( 'status' => 400 ) );
+		}
+
+		$user = $user_id ? get_userdata( $user_id ) : false;
+		if ( ! $user ) {
+			return new WP_Error( 'pgd_login_required', 'Vui lòng đăng nhập để bình luận.', array( 'status' => 401 ) );
+		}
+
+		$comment_id = wp_insert_comment(
+			array(
+				'comment_post_ID'      => $post_id,
+				'user_id'              => $user->ID,
+				'comment_author'       => $user->display_name ?: $user->user_login,
+				'comment_author_email' => $user->user_email,
+				'comment_content'      => $content,
+				'comment_approved'     => 1,
+			)
+		);
+		if ( ! $comment_id ) {
+			return new WP_Error( 'pgd_comment_failed', 'Không thể gửi bình luận.', array( 'status' => 500 ) );
+		}
+
+		$c = get_comment( $comment_id );
+		return rest_ensure_response( array( 'data' => $this->format_comment_item( $c ) ) );
+	}
+
+	public function edit_post_comment( WP_REST_Request $req ) {
+		$body       = $req->get_json_params() ?: $req->get_params();
+		$comment_id = absint( $body['commentId'] ?? 0 );
+		$user_id    = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+		$content    = trim( sanitize_textarea_field( (string) ( $body['content'] ?? '' ) ) );
+
+		$c = $comment_id ? get_comment( $comment_id ) : null;
+		if ( ! $c ) {
+			return new WP_Error( 'pgd_comment_not_found', 'Không tìm thấy bình luận.', array( 'status' => 404 ) );
+		}
+		if ( ! $user_id || ( (int) $c->user_id !== (int) $user_id && ! user_can( $user_id, 'moderate_comments' ) ) ) {
+			return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền sửa bình luận này.', array( 'status' => 403 ) );
+		}
+		if ( '' === $content ) {
+			return new WP_Error( 'pgd_empty_comment', 'Nội dung bình luận không được để trống.', array( 'status' => 400 ) );
+		}
+
+		$history = get_comment_meta( $comment_id, 'pgd_edit_history', true );
+		if ( ! is_array( $history ) ) {
+			$history = array();
+		}
+		array_unshift(
+			$history,
+			array(
+				'content'  => $c->comment_content,
+				'editedAt' => current_time( 'mysql' ),
+			)
+		);
+		update_comment_meta( $comment_id, 'pgd_edit_history', $history );
+
+		wp_update_comment(
+			array(
+				'comment_ID'      => $comment_id,
+				'comment_content' => $content,
+			)
+		);
+
+		return rest_ensure_response( array( 'data' => $this->format_comment_item( get_comment( $comment_id ) ) ) );
+	}
+
+	public function delete_post_comment( WP_REST_Request $req ) {
+		$body       = $req->get_json_params() ?: $req->get_params();
+		$comment_id = absint( $body['commentId'] ?? 0 );
+		$user_id    = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+
+		$c = $comment_id ? get_comment( $comment_id ) : null;
+		if ( ! $c ) {
+			return new WP_Error( 'pgd_comment_not_found', 'Không tìm thấy bình luận.', array( 'status' => 404 ) );
+		}
+		if ( ! $user_id || ( (int) $c->user_id !== (int) $user_id && ! user_can( $user_id, 'moderate_comments' ) ) ) {
+			return new WP_Error( 'pgd_forbidden', 'Bạn không có quyền xóa bình luận này.', array( 'status' => 403 ) );
+		}
+
+		wp_delete_comment( $comment_id, true );
+		return rest_ensure_response( array( 'data' => array( 'deleted' => true ) ) );
+	}
+
+	public function report_post_comment( WP_REST_Request $req ) {
+		$body       = $req->get_json_params() ?: $req->get_params();
+		$comment_id = absint( $body['commentId'] ?? 0 );
+		$user_id    = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+		$reason     = sanitize_text_field( (string) ( $body['reason'] ?? 'Nội dung không phù hợp' ) );
+
+		$c = $comment_id ? get_comment( $comment_id ) : null;
+		if ( ! $c ) {
+			return new WP_Error( 'pgd_comment_not_found', 'Không tìm thấy bình luận.', array( 'status' => 404 ) );
+		}
+
+		$reports = get_comment_meta( $comment_id, 'pgd_comment_reports', true );
+		if ( ! is_array( $reports ) ) {
+			$reports = array();
+		}
+		$reports[] = array(
+			'userId'     => $user_id,
+			'reason'     => $reason,
+			'reportedAt' => current_time( 'mysql' ),
+		);
+		update_comment_meta( $comment_id, 'pgd_comment_reports', $reports );
+
+		return rest_ensure_response( array( 'data' => array( 'reported' => true ) ) );
 	}
 }

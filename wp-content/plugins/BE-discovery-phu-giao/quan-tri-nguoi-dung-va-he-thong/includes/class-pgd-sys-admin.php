@@ -9,6 +9,125 @@ class PGD_Sys_Admin {
 		add_action( 'admin_menu', array( $this, 'hide_default_users_menu' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'login_init', array( $this, 'redirect_wp_login' ) );
+		add_filter( 'manage_edit-comments_columns', array( $this, 'add_comment_reports_column' ) );
+		add_action( 'manage_comments_custom_column', array( $this, 'render_comment_reports_column' ), 10, 2 );
+		add_filter( 'comment_status_links', array( $this, 'add_reported_comment_filter' ) );
+		add_action( 'pre_get_comments', array( $this, 'filter_reported_comments' ) );
+		add_action( 'admin_head-edit-comments.php', array( $this, 'hide_comment_view_post_link' ) );
+		add_filter( 'manage_post_posts_columns', array( $this, 'add_post_comments_column' ), 20 );
+		add_action( 'manage_post_posts_custom_column', array( $this, 'render_post_comments_column' ), 20, 2 );
+		add_filter( 'comment_row_actions', array( $this, 'customize_comment_row_actions' ), 999, 2 );
+		add_action( 'admin_init', array( $this, 'handle_toggle_lock_user' ) );
+	}
+
+	public function customize_comment_row_actions( $actions, $comment ) {
+		$new = array();
+		if ( isset( $actions['delete'] ) ) {
+			$new['delete'] = $actions['delete'];
+		} elseif ( isset( $actions['trash'] ) ) {
+			$new['trash'] = $actions['trash'];
+		}
+		$uid = (int) $comment->user_id;
+		if ( $uid > 0 && $uid !== get_current_user_id() ) {
+			$is_locked = (bool) get_user_meta( $uid, 'pgd_account_locked', true );
+			$url       = wp_nonce_url(
+				add_query_arg( 'pgd_toggle_lock', $uid, admin_url( 'edit-comments.php' ) ),
+				'pgd_toggle_lock_' . $uid
+			);
+			$new['lock_user'] = '<a href="' . esc_url( $url ) . '" style="color:' . ( $is_locked ? '#059669' : '#d97706' ) . ';font-weight:600;">' . ( $is_locked ? 'Mở khóa tài khoản' : 'Khóa tài khoản' ) . '</a>';
+		}
+		return $new;
+	}
+
+	public function handle_toggle_lock_user() {
+		if ( ! is_admin() || empty( $_GET['pgd_toggle_lock'] ) ) {
+			return;
+		}
+		$uid = absint( $_GET['pgd_toggle_lock'] );
+		if ( ! $uid || ! current_user_can( 'moderate_comments' ) || ! check_admin_referer( 'pgd_toggle_lock_' . $uid ) ) {
+			return;
+		}
+		$is_locked = (bool) get_user_meta( $uid, 'pgd_account_locked', true );
+		update_user_meta( $uid, 'pgd_account_locked', $is_locked ? 0 : 1 );
+		wp_safe_redirect( remove_query_arg( array( 'pgd_toggle_lock', '_wpnonce' ) ) );
+		exit;
+	}
+
+	public function add_post_comments_column( $columns ) {
+		$new = array();
+		foreach ( $columns as $key => $label ) {
+			if ( 'date' === $key ) {
+				$new['pgd_comments'] = 'Bình luận';
+			}
+			$new[ $key ] = $label;
+		}
+		if ( ! isset( $new['pgd_comments'] ) ) {
+			$new['pgd_comments'] = 'Bình luận';
+		}
+		return $new;
+	}
+
+	public function render_post_comments_column( $column, $post_id ) {
+		if ( 'pgd_comments' !== $column ) {
+			return;
+		}
+		$count = (int) get_comments_number( $post_id );
+		$url   = admin_url( 'edit-comments.php?p=' . (int) $post_id );
+		echo '<a href="' . esc_url( $url ) . '">' . esc_html( $count ) . '</a>';
+	}
+
+	public function hide_comment_view_post_link() {
+		echo '<style>.wrap .comments-view-item-link, .column-response .comments-view-item-link { display: none !important; }</style>';
+	}
+
+	public function add_comment_reports_column( $columns ) {
+		$columns['pgd_reports'] = 'Báo cáo';
+		return $columns;
+	}
+
+	public function render_comment_reports_column( $column, $comment_id ) {
+		if ( 'pgd_reports' !== $column ) {
+			return;
+		}
+		$reports = get_comment_meta( $comment_id, 'pgd_comment_reports', true );
+		if ( empty( $reports ) || ! is_array( $reports ) ) {
+			echo '<span style="color:#999;">—</span>';
+			return;
+		}
+		$count = count( $reports );
+		echo '<strong style="color:#dc2626;">' . esc_html( $count ) . ' lượt</strong><ul style="margin:4px 0 0 14px;list-style:disc;font-size:12px;">';
+		foreach ( array_slice( $reports, -3 ) as $r ) {
+			$reason = isset( $r['reason'] ) ? $r['reason'] : '';
+			$time   = isset( $r['reportedAt'] ) ? $r['reportedAt'] : '';
+			echo '<li>' . esc_html( $reason ) . ( $time ? ' <span style="color:#666;">(' . esc_html( $time ) . ')</span>' : '' ) . '</li>';
+		}
+		echo '</ul>';
+	}
+
+	public function add_reported_comment_filter( $status_links ) {
+		unset(
+			$status_links['mine'],
+			$status_links['moderated'],
+			$status_links['approved'],
+			$status_links['spam']
+		);
+		$reported = get_comments(
+			array(
+				'meta_key'     => 'pgd_comment_reports',
+				'meta_compare' => 'EXISTS',
+				'count'        => true,
+			)
+		);
+		$current = ( isset( $_GET['comment_status'] ) && 'reported' === $_GET['comment_status'] ) ? ' class="current"' : '';
+		$status_links['reported'] = '<a href="' . esc_url( admin_url( 'edit-comments.php?comment_status=reported' ) ) . '"' . $current . '>Bị báo cáo <span class="count">(' . (int) $reported . ')</span></a>';
+		return $status_links;
+	}
+
+	public function filter_reported_comments( $query ) {
+		if ( is_admin() && isset( $_GET['comment_status'] ) && 'reported' === $_GET['comment_status'] ) {
+			$query->query_vars['meta_key']     = 'pgd_comment_reports';
+			$query->query_vars['meta_compare'] = 'EXISTS';
+		}
 	}
 
 	public function redirect_wp_login() {
@@ -43,7 +162,7 @@ class PGD_Sys_Admin {
 		add_submenu_page( 'pgd-system-users', 'Cấu hình hệ thống', 'Cấu hình hệ thống', 'pgd_cap_system_manage', 'pgd-system-settings', array( $this, 'render_settings_page' ) );
 		add_submenu_page( 'pgd-system-users', 'Nhật ký thao tác', 'Nhật ký thao tác', 'pgd_cap_system_manage', 'pgd-system-audit', array( $this, 'render_audit_page' ) );
 		add_submenu_page( 'pgd-system-users', 'Sao lưu dữ liệu', 'Sao lưu dữ liệu', 'pgd_cap_system_manage', 'pgd-system-backup', array( $this, 'render_backup_page' ) );
-		add_submenu_page( 'pgd-system-users', 'Bảo mật hệ thống', 'Bảo mật', 'pgd_cap_system_manage', 'pgd-system-security', array( $this, 'render_security_page' ) );
+		add_submenu_page( 'pgd-system-users', 'Chính sách mật khẩu', 'Chính sách mật khẩu', 'pgd_cap_system_manage', 'pgd-system-security', array( $this, 'render_security_page' ) );
 	}
 
 	public function enqueue_assets( $hook ) {
@@ -390,22 +509,21 @@ class PGD_Sys_Admin {
 	}
 
 	public function render_security_page() {
-		$this->shell_start( 'pgd-sys-security-root', 'Bảo mật hệ thống & Dữ liệu cá nhân', 'Kiểm soát truy cập, chống dò mật khẩu, chính sách mật khẩu và bảo vệ dữ liệu cá nhân.' );
+		$this->shell_start( 'pgd-sys-security-root', 'Chính sách mật khẩu & Bảo mật', 'Kiểm soát truy cập, chống dò mật khẩu, chính sách mật khẩu và bảo vệ dữ liệu cá nhân.' );
 		?>
 		<div class="pgd-sys-grid-2">
 			<div class="pgd-sys-card">
-				<h2>Chính sách bảo mật &amp; Xác thực</h2>
 				<table class="form-table">
 					<tr><th><label for="sec-max-attempts">Số lần đăng nhập sai tối đa</label></th><td><input type="number" id="sec-max-attempts" min="3" max="20" class="small-text" /> lần</td></tr>
 					<tr><th><label for="sec-lock-mins">Thời gian tạm khóa khi sai quá số lần</label></th><td><input type="number" id="sec-lock-mins" min="1" max="1440" class="small-text" /> phút</td></tr>
 					<tr><th><label for="sec-min-pw">Độ dài mật khẩu tối thiểu</label></th><td><input type="number" id="sec-min-pw" min="6" max="32" class="small-text" /> ký tự</td></tr>
 					<tr><th>Mật khẩu mạnh</th><td><label><input type="checkbox" id="sec-strong-pw" /> Yêu cầu có ít nhất 1 chữ hoa và 1 chữ số</label></td></tr>
+					<tr><th>Ký tự đặc biệt</th><td><label><input type="checkbox" id="sec-special-pw" /> Yêu cầu có ít nhất 1 ký tự đặc biệt (!@#$%^&amp;*...)</label></td></tr>
 					<tr><th>Bảo vệ dữ liệu cá nhân</th><td><label><input type="checkbox" id="sec-mask-pii" /> Bật chế độ che SĐT/Email công dân với tài khoản không có quyền xử lý</label></td></tr>
 					<tr><th>Kiểm soát truy cập</th><td><label><input type="checkbox" id="sec-rest-auth" /> Yêu cầu xác thực tài khoản cho mọi thao tác quản trị</label></td></tr>
 				</table>
 				<p class="pgd-sys-btn-row">
 					<button type="button" id="sec-save-btn" class="button button-primary">Lưu chính sách bảo mật</button>
-					<button type="button" id="sec-destroy-sessions-btn" class="button">Đăng xuất các phiên thiết bị khác</button>
 				</p>
 			</div>
 

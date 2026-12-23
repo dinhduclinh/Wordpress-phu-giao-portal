@@ -842,6 +842,7 @@ class PGD_Sys_Repo {
 			'lockout_minutes'    => max( 1, min( 1440, absint( $data['lockout_minutes'] ?? 15 ) ) ),
 			'min_password_len'   => max( 6, min( 32, absint( $data['min_password_len'] ?? 8 ) ) ),
 			'require_strong_pw'  => ! empty( $data['require_strong_pw'] ) ? 1 : 0,
+			'require_special_pw' => ! empty( $data['require_special_pw'] ) ? 1 : 0,
 			'mask_citizen_pii'   => ! empty( $data['mask_citizen_pii'] ) ? 1 : 0,
 			'force_rest_auth'    => ! empty( $data['force_rest_auth'] ) ? 1 : 0,
 		);
@@ -859,6 +860,11 @@ class PGD_Sys_Repo {
 		if ( ! empty( $sec['require_strong_pw'] ) ) {
 			if ( ! preg_match( '/[A-Z]/', $password ) || ! preg_match( '/[0-9]/', $password ) ) {
 				return new WP_Error( 'pgd_sys_weak_pw', 'Mật khẩu phải chứa ít nhất 1 chữ hoa và 1 chữ số.', array( 'status' => 400 ) );
+			}
+		}
+		if ( ! empty( $sec['require_special_pw'] ) ) {
+			if ( ! preg_match( '/[^A-Za-z0-9]/', $password ) ) {
+				return new WP_Error( 'pgd_sys_weak_pw', 'Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.', array( 'status' => 400 ) );
 			}
 		}
 		return true;

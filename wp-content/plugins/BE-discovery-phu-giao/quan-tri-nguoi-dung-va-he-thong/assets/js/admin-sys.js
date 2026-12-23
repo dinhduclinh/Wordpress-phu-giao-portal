@@ -619,6 +619,7 @@
 				$('#sec-lock-mins').val(p.lockout_minutes || 15);
 				$('#sec-min-pw').val(p.min_password_len || 8);
 				$('#sec-strong-pw').prop('checked', !!p.require_strong_pw);
+				$('#sec-special-pw').prop('checked', !!p.require_special_pw);
 				$('#sec-mask-pii').prop('checked', !!p.mask_citizen_pii);
 				$('#sec-rest-auth').prop('checked', !!p.force_rest_auth);
 
@@ -635,6 +636,7 @@
 				lockout_minutes: parseInt($('#sec-lock-mins').val(), 10) || 15,
 				min_password_len: parseInt($('#sec-min-pw').val(), 10) || 8,
 				require_strong_pw: $('#sec-strong-pw').is(':checked') ? 1 : 0,
+				require_special_pw: $('#sec-special-pw').is(':checked') ? 1 : 0,
 				mask_citizen_pii: $('#sec-mask-pii').is(':checked') ? 1 : 0,
 				force_rest_auth: $('#sec-rest-auth').is(':checked') ? 1 : 0,
 			}).done(function () {
