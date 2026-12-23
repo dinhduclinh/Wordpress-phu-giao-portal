@@ -471,6 +471,7 @@ class PGD_Sys_REST {
 			'address'     => (string) get_user_meta( $user->ID, 'pgd_address', true ),
 			'gender'      => (string) get_user_meta( $user->ID, 'pgd_gender', true ),
 			'avatar'      => (string) get_user_meta( $user->ID, 'pgd_avatar', true ),
+			'hasPassword' => ! get_user_meta( $user->ID, 'pgd_facebook_id', true ) || (bool) get_user_meta( $user->ID, 'pgd_has_password', true ),
 		);
 	}
 
@@ -712,7 +713,8 @@ class PGD_Sys_REST {
 		$current_password = (string) ( $body['currentPassword'] ?? '' );
 		$new_password     = (string) ( $body['newPassword'] ?? '' );
 
-		if ( '' === $current_password || ! wp_check_password( $current_password, $user->user_pass, $user_id ) ) {
+		$needs_current = ! get_user_meta( $user_id, 'pgd_facebook_id', true ) || (bool) get_user_meta( $user_id, 'pgd_has_password', true );
+		if ( $needs_current && ( '' === $current_password || ! wp_check_password( $current_password, $user->user_pass, $user_id ) ) ) {
 			return new WP_Error( 'pgd_wrong_password', 'Mật khẩu hiện tại không đúng.', array( 'status' => 400 ) );
 		}
 		$pw_check = PGD_Sys_Repo::validate_password_policy( $new_password );
@@ -721,6 +723,7 @@ class PGD_Sys_REST {
 		}
 
 		wp_set_password( $new_password, $user_id );
+		update_user_meta( $user_id, 'pgd_has_password', 1 );
 		wp_set_current_user( $user_id );
 		wp_set_auth_cookie( $user_id, true );
 
