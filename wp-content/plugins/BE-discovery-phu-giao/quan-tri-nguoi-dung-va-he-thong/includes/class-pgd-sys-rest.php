@@ -226,6 +226,24 @@ class PGD_Sys_REST {
 				'permission_callback' => '__return_true',
 			)
 		);
+		register_rest_route(
+			$ns,
+			'/auth/profile',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_update_profile' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
+			'/auth/change-password',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_change_password' ),
+				'permission_callback' => '__return_true',
+			)
+		);
 	}
 
 	public function can_manage() {
@@ -466,5 +484,85 @@ class PGD_Sys_REST {
 	public function auth_logout() {
 		wp_logout();
 		return rest_ensure_response( array( 'data' => array( 'loggedOut' => true ) ) );
+	}
+
+	public function auth_update_profile( WP_REST_Request $req ) {
+		$body    = $req->get_json_params() ?: $req->get_params();
+		$user_id = get_current_user_id() ?: (int) ( $body['userId'] ?? 0 );
+		$user    = $user_id ? get_userdata( $user_id ) : false;
+		if ( ! $user ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy tài khoản.', array( 'status' => 404 ) );
+		}
+
+		$display_name = sanitize_text_field( (string) ( $body['displayName'] ?? $user->display_name ) );
+		$email        = sanitize_email( (string) ( $body['email'] ?? $user->user_email ) );
+
+		if ( '' === $display_name ) {
+			return new WP_Error( 'pgd_invalid_name', 'Họ và tên không được để trống.', array( 'status' => 400 ) );
+		}
+		if ( ! is_email( $email ) ) {
+			return new WP_Error( 'pgd_invalid_email', 'Email không hợp lệ.', array( 'status' => 400 ) );
+		}
+		$existing = email_exists( $email );
+		if ( $existing && (int) $existing !== (int) $user_id ) {
+			return new WP_Error( 'pgd_email_exists', 'Email này đã được sử dụng bởi tài khoản khác.', array( 'status' => 409 ) );
+		}
+
+		$updated = wp_update_user(
+			array(
+				'ID'           => $user_id,
+				'display_name' => $display_name,
+				'user_email'   => $email,
+			)
+		);
+		if ( is_wp_error( $updated ) ) {
+			return new WP_Error( 'pgd_update_failed', $updated->get_error_message(), array( 'status' => 400 ) );
+		}
+
+		if ( isset( $body['phone'] ) ) {
+			update_user_meta( $user_id, 'pgd_phone', sanitize_text_field( (string) $body['phone'] ) );
+		}
+		if ( isset( $body['area'] ) ) {
+			update_user_meta( $user_id, 'pgd_hamlet_area', sanitize_text_field( (string) $body['area'] ) );
+		}
+		if ( isset( $body['address'] ) ) {
+			update_user_meta( $user_id, 'pgd_address', sanitize_text_field( (string) $body['address'] ) );
+		}
+		if ( isset( $body['gender'] ) ) {
+			update_user_meta( $user_id, 'pgd_gender', sanitize_text_field( (string) $body['gender'] ) );
+		}
+		if ( isset( $body['avatar'] ) ) {
+			$avatar = (string) $body['avatar'];
+			if ( '' === $avatar || 0 === strpos( $avatar, 'data:image/' ) || 0 === strpos( $avatar, 'http' ) ) {
+				update_user_meta( $user_id, 'pgd_avatar', $avatar );
+			}
+		}
+
+		return rest_ensure_response( array( 'data' => $this->format_public_user( get_userdata( $user_id ) ) ) );
+	}
+
+	public function auth_change_password( WP_REST_Request $req ) {
+		$body    = $req->get_json_params() ?: $req->get_params();
+		$user_id = get_current_user_id() ?: (int) ( $body['userId'] ?? 0 );
+		$user    = $user_id ? get_userdata( $user_id ) : false;
+		if ( ! $user ) {
+			return new WP_Error( 'pgd_not_found', 'Không tìm thấy tài khoản.', array( 'status' => 404 ) );
+		}
+
+		$current_password = (string) ( $body['currentPassword'] ?? '' );
+		$new_password     = (string) ( $body['newPassword'] ?? '' );
+
+		if ( '' === $current_password || ! wp_check_password( $current_password, $user->user_pass, $user_id ) ) {
+			return new WP_Error( 'pgd_wrong_password', 'Mật khẩu hiện tại không đúng.', array( 'status' => 400 ) );
+		}
+		if ( strlen( $new_password ) < 6 ) {
+			return new WP_Error( 'pgd_invalid_password', 'Mật khẩu mới tối thiểu 6 ký tự.', array( 'status' => 400 ) );
+		}
+
+		wp_set_password( $new_password, $user_id );
+		wp_set_current_user( $user_id );
+		wp_set_auth_cookie( $user_id, true );
+
+		return rest_ensure_response( array( 'data' => array( 'updated' => true ) ) );
 	}
 }
