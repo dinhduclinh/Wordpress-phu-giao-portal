@@ -911,7 +911,15 @@ class PGD_Sys_REST {
 		foreach ( $comments as $c ) {
 			$items[] = $this->format_comment_item( $c );
 		}
-		return rest_ensure_response( array( 'data' => $items ) );
+		return rest_ensure_response(
+			array(
+				'data' => array(
+					'items'        => $items,
+					'commentsOpen' => comments_open( $post_id ),
+					'showComments' => '0' !== get_post_meta( $post_id, '_pgd_show_comments', true ),
+				),
+			)
+		);
 	}
 
 	public function create_post_comment( WP_REST_Request $req ) {
@@ -922,6 +930,9 @@ class PGD_Sys_REST {
 
 		if ( ! $post_id || ! get_post( $post_id ) ) {
 			return new WP_Error( 'pgd_invalid_post', 'Không tìm thấy bài viết.', array( 'status' => 404 ) );
+		}
+		if ( ! comments_open( $post_id ) ) {
+			return new WP_Error( 'pgd_comments_closed', 'Bài viết này đã tắt bình luận.', array( 'status' => 403 ) );
 		}
 		if ( '' === $content ) {
 			return new WP_Error( 'pgd_empty_comment', 'Vui lòng nhập nội dung bình luận.', array( 'status' => 400 ) );

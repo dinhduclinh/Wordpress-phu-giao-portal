@@ -5,6 +5,9 @@ defined( 'ABSPATH' ) || exit;
 class PGD_Content_Admin {
 
 	public function init() {
+		add_action( 'admin_init', array( $this, 'disable_autosave' ) );
+		add_filter( 'screen_options_show_screen', '__return_false' );
+		add_action( 'admin_head', array( $this, 'remove_help_tabs' ) );
 		add_filter( 'use_block_editor_for_post_type', array( $this, 'use_classic_editor_for_posts' ), 10, 2 );
 		add_filter( 'get_sample_permalink_html', array( $this, 'hide_post_permalink_box' ), 10, 5 );
 		add_filter( 'post_updated_messages', array( $this, 'strip_wp_preview_links_in_messages' ), 99 );
@@ -314,12 +317,22 @@ class PGD_Content_Admin {
 		wp_add_inline_script( 'jquery', $inline_js );
 	}
 
+	public function disable_autosave() {
+		wp_deregister_script( 'autosave' );
+	}
+
+	public function remove_help_tabs() {
+		$screen = get_current_screen();
+		if ( $screen ) {
+			$screen->remove_help_tabs();
+		}
+	}
+
 	public function register_post_metabox() {
-		foreach ( array( 'formatdiv', 'tagsdiv-post_tag', 'trackbacksdiv', 'commentstatusdiv', 'commentsdiv', 'slugdiv', 'authordiv' ) as $box ) {
+		foreach ( array( 'tagsdiv-post_tag', 'slugdiv', 'authordiv' ) as $box ) {
 			remove_meta_box( $box, 'post', 'side' );
 			remove_meta_box( $box, 'post', 'normal' );
 		}
-		remove_meta_box( 'postcustom', 'post', 'normal' );
 		$is_notice = ( 'notice' === sanitize_key( $_GET['pgd_content_type'] ?? '' ) );
 		if ( ! $is_notice && isset( $_GET['post'] ) ) {
 			$is_notice = ( 'notice' === get_post_meta( absint( $_GET['post'] ), '_pgd_content_type', true ) );
@@ -348,7 +361,8 @@ class PGD_Content_Admin {
 		$ctype         = get_post_meta( $id, '_pgd_content_type', true ) ?: $default_ctype;
 		$priority    = get_post_meta( $id, '_pgd_priority', true ) ?: 'normal';
 		$doc_num     = get_post_meta( $id, '_pgd_doc_number', true );
-		$featured    = '1' === get_post_meta( $id, '_pgd_is_featured', true );
+		$featured      = '1' === get_post_meta( $id, '_pgd_is_featured', true );
+		$show_comments = '0' !== get_post_meta( $id, '_pgd_show_comments', true );
 		$src_name    = get_post_meta( $id, '_pgd_source_name', true );
 		$src_url     = get_post_meta( $id, '_pgd_source_url', true );
 		$ev_start    = get_post_meta( $id, '_pgd_event_start_date', true );
@@ -376,6 +390,12 @@ class PGD_Content_Admin {
 							</select>
 							<label style="margin-left:16px;">
 								<input type="checkbox" name="pgd_is_featured" value="1" <?php checked( $featured ); ?> /> Nổi bật
+							</label>
+							<label style="margin-left:16px;">
+								<input type="checkbox" name="pgd_allow_comments" value="1" <?php checked( 'open', $post->comment_status ); ?> /> Cho phép bình luận
+							</label>
+							<label style="margin-left:16px;">
+								<input type="checkbox" name="pgd_show_comments" value="1" <?php checked( $show_comments ); ?> /> Hiển thị bình luận
 							</label>
 						</td>
 					</tr>
@@ -460,6 +480,16 @@ class PGD_Content_Admin {
 		}
 		update_post_meta( $post_id, '_pgd_content_type', $ctype );
 		update_post_meta( $post_id, '_pgd_is_featured', ! empty( $_POST['pgd_is_featured'] ) ? '1' : '0' );
+		update_post_meta( $post_id, '_pgd_show_comments', ! empty( $_POST['pgd_show_comments'] ) ? '1' : '0' );
+		global $wpdb;
+		$wpdb->update(
+			$wpdb->posts,
+			array( 'comment_status' => ! empty( $_POST['pgd_allow_comments'] ) ? 'open' : 'closed' ),
+			array( 'ID' => $post_id ),
+			array( '%s' ),
+			array( '%d' )
+		);
+		clean_post_cache( $post_id );
 		update_post_meta( $post_id, '_pgd_priority', sanitize_key( $_POST['pgd_priority'] ?? 'normal' ) );
 		update_post_meta( $post_id, '_pgd_doc_number', sanitize_text_field( wp_unslash( $_POST['pgd_doc_number'] ?? '' ) ) );
 		update_post_meta( $post_id, '_pgd_event_start_date', sanitize_text_field( wp_unslash( $_POST['pgd_event_start_date'] ?? '' ) ) );

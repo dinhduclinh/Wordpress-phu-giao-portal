@@ -630,6 +630,15 @@ class PGD_Article_Repo {
 			$args['post_parent'] = absint( $article_id );
 		}
 		$revs = get_posts( $args );
+		$ver_counter = array();
+		$ver_map     = array();
+		foreach ( array_reverse( $revs ) as $r ) {
+			$pid = (int) $r->post_parent;
+			if ( ! isset( $ver_counter[ $pid ] ) ) {
+				$ver_counter[ $pid ] = 0;
+			}
+			$ver_map[ (int) $r->ID ] = ++$ver_counter[ $pid ];
+		}
 		$out  = array();
 		foreach ( $revs as $r ) {
 			$parent = get_post( (int) $r->post_parent );
@@ -640,7 +649,7 @@ class PGD_Article_Repo {
 			$out[] = array(
 				'id'              => (int) $r->ID,
 				'articleId'       => (int) $parent->ID,
-				'versionNumber'   => (int) $r->ID,
+				'versionNumber'   => $ver_map[ (int) $r->ID ] ?? 1,
 				'actionLabel'     => wp_is_post_autosave( $r ) ? 'Tự động lưu' : 'Lưu chỉnh sửa',
 				'editorName'      => $user ? $user->display_name : 'admin',
 				'titleSnapshot'   => $r->post_title,
