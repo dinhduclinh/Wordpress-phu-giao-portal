@@ -228,6 +228,15 @@ class PGD_Sys_REST {
 		);
 		register_rest_route(
 			$ns,
+			'/auth/google',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'auth_google' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+		register_rest_route(
+			$ns,
 			'/auth/logout',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
@@ -575,6 +584,73 @@ class PGD_Sys_REST {
 		}
 		if ( get_user_meta( $user->ID, 'pgd_account_locked', true ) ) {
 			return new WP_Error( 'pgd_account_locked', 'Tài khoản của bạn đã bị khóa.', array( 'status' => 403 ) );
+		}
+
+		wp_set_current_user( $user->ID );
+		wp_set_auth_cookie( $user->ID, true );
+
+		return rest_ensure_response( array( 'data' => $this->format_public_user( $user ) ) );
+	}
+
+	public function auth_google( WP_REST_Request $req ) {
+		$body       = $req->get_json_params() ?: $req->get_params();
+		$credential = trim( (string) ( $body['credential'] ?? '' ) );
+		if ( '' === $credential ) {
+			return new WP_Error( 'pgd_gg_missing_token', 'Thiếu token xác thực từ Google.', array( 'status' => 400 ) );
+		}
+
+		$gg_res = wp_remote_get(
+			add_query_arg( array( 'id_token' => $credential ), 'https://oauth2.googleapis.com/tokeninfo' ),
+			array( 'timeout' => 10 )
+		);
+		if ( is_wp_error( $gg_res ) ) {
+			return new WP_Error( 'pgd_gg_error', 'Không thể kết nối tới Google.', array( 'status' => 502 ) );
+		}
+
+		$gg_data = json_decode( wp_remote_retrieve_body( $gg_res ), true );
+		if ( empty( $gg_data['sub'] ) ) {
+			return new WP_Error( 'pgd_gg_invalid', 'Token Google không hợp lệ hoặc đã hết hạn.', array( 'status' => 401 ) );
+		}
+
+		$gg_id     = sanitize_text_field( (string) $gg_data['sub'] );
+		$gg_name   = sanitize_text_field( (string) ( $gg_data['name'] ?? 'Người dùng Google' ) );
+		$gg_email  = sanitize_email( (string) ( $gg_data['email'] ?? '' ) );
+		$gg_avatar = esc_url_raw( (string) ( $gg_data['picture'] ?? '' ) );
+
+		$users = get_users(
+			array(
+				'meta_key'   => 'pgd_google_id',
+				'meta_value' => $gg_id,
+				'number'     => 1,
+			)
+		);
+		$user = ! empty( $users[0] ) ? $users[0] : null;
+
+		if ( ! $user && $gg_email ) {
+			$user = get_user_by( 'email', $gg_email );
+		}
+
+		if ( ! $user ) {
+			$username = 'gg_' . substr( $gg_id, 0, 16 );
+			$email    = $gg_email ?: ( $username . '@google.local' );
+			$user_id  = wp_insert_user(
+				array(
+					'user_login'   => $username,
+					'user_email'   => $email,
+					'user_pass'    => wp_generate_password( 20, true, true ),
+					'display_name' => $gg_name,
+					'role'         => 'subscriber',
+				)
+			);
+			if ( is_wp_error( $user_id ) ) {
+				return new WP_Error( 'pgd_gg_register_failed', $user_id->get_error_message(), array( 'status' => 400 ) );
+			}
+			$user = get_userdata( $user_id );
+		}
+
+		update_user_meta( $user->ID, 'pgd_google_id', $gg_id );
+		if ( $gg_avatar && '' === (string) get_user_meta( $user->ID, 'pgd_avatar', true ) ) {
+			update_user_meta( $user->ID, 'pgd_avatar', $gg_avatar );
 		}
 
 		wp_set_current_user( $user->ID );
