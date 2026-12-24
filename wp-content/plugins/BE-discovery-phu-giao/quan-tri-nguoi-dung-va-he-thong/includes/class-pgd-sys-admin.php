@@ -14,6 +14,7 @@ class PGD_Sys_Admin {
 		add_filter( 'comment_status_links', array( $this, 'add_reported_comment_filter' ) );
 		add_action( 'pre_get_comments', array( $this, 'filter_reported_comments' ) );
 		add_action( 'admin_head-edit-comments.php', array( $this, 'hide_comment_view_post_link' ) );
+		add_filter( 'get_terms', array( $this, 'exclude_uncategorized_term' ), 10, 2 );
 		add_filter( 'manage_post_posts_columns', array( $this, 'add_post_comments_column' ), 20 );
 		add_action( 'manage_post_posts_custom_column', array( $this, 'render_post_comments_column' ), 20, 2 );
 		add_filter( 'comment_row_actions', array( $this, 'customize_comment_row_actions' ), 999, 2 );
@@ -78,6 +79,20 @@ class PGD_Sys_Admin {
 
 	public function hide_comment_view_post_link() {
 		echo '<style>.wrap .comments-view-item-link, .column-response .comments-view-item-link { display: none !important; }</style>';
+	}
+
+	public function exclude_uncategorized_term( $terms, $taxonomies ) {
+		if ( ! is_admin() || ! in_array( 'category', (array) $taxonomies, true ) || ! is_array( $terms ) ) {
+			return $terms;
+		}
+		return array_values(
+			array_filter(
+				$terms,
+				function ( $term ) {
+					return ! ( is_object( $term ) && isset( $term->slug ) && 'uncategorized' === $term->slug );
+				}
+			)
+		);
 	}
 
 	public function add_comment_reports_column( $columns ) {

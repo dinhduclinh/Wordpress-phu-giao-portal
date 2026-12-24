@@ -449,6 +449,41 @@ class PGD_Sys_REST {
 		return rest_ensure_response( array( 'ok' => true ) );
 	}
 
+	private function generate_auth_token( $user_id ) {
+		$header  = rtrim( strtr( base64_encode( wp_json_encode( array( 'alg' => 'HS256', 'typ' => 'JWT' ) ) ), '+/', '-_' ), '=' );
+		$payload = rtrim( strtr( base64_encode( wp_json_encode( array( 'uid' => (int) $user_id, 'exp' => time() + DAY_IN_SECONDS ) ) ), '+/', '-_' ), '=' );
+		$sig     = rtrim( strtr( base64_encode( hash_hmac( 'sha256', "$header.$payload", wp_salt( 'auth' ), true ) ), '+/', '-_' ), '=' );
+		return "$header.$payload.$sig";
+	}
+
+	private function verify_auth_token( $token ) {
+		$parts = explode( '.', (string) $token );
+		if ( 3 !== count( $parts ) ) {
+			return 0;
+		}
+		list( $header, $payload, $sig ) = $parts;
+		$expected = rtrim( strtr( base64_encode( hash_hmac( 'sha256', "$header.$payload", wp_salt( 'auth' ), true ) ), '+/', '-_' ), '=' );
+		if ( ! hash_equals( $expected, $sig ) ) {
+			return 0;
+		}
+		$data = json_decode( base64_decode( strtr( $payload, '-_', '+/' ) ), true );
+		if ( empty( $data['uid'] ) || empty( $data['exp'] ) || (int) $data['exp'] < time() ) {
+			return 0;
+		}
+		return (int) $data['uid'];
+	}
+
+	private function get_authenticated_user_id( WP_REST_Request $req ) {
+		$auth_header = (string) $req->get_header( 'authorization' );
+		if ( 0 === stripos( $auth_header, 'Bearer ' ) ) {
+			$uid = $this->verify_auth_token( trim( substr( $auth_header, 7 ) ) );
+			if ( $uid > 0 ) {
+				return $uid;
+			}
+		}
+		return (int) get_current_user_id();
+	}
+
 	private function format_public_user( WP_User $user ) {
 		$roles     = array_values( (array) $user->roles );
 		$is_staff  = ! empty( array_diff( $roles, array( 'subscriber' ) ) );
@@ -472,6 +507,7 @@ class PGD_Sys_REST {
 			'gender'      => (string) get_user_meta( $user->ID, 'pgd_gender', true ),
 			'avatar'      => (string) get_user_meta( $user->ID, 'pgd_avatar', true ),
 			'hasPassword' => ! get_user_meta( $user->ID, 'pgd_facebook_id', true ) || (bool) get_user_meta( $user->ID, 'pgd_has_password', true ),
+			'token'       => $this->generate_auth_token( $user->ID ),
 		);
 	}
 
@@ -628,10 +664,10 @@ class PGD_Sys_REST {
 
 	public function auth_update_profile( WP_REST_Request $req ) {
 		$body    = $req->get_json_params() ?: $req->get_params();
-		$user_id = get_current_user_id() ?: (int) ( $body['userId'] ?? 0 );
+		$user_id = $this->get_authenticated_user_id( $req );
 		$user    = $user_id ? get_userdata( $user_id ) : false;
 		if ( ! $user ) {
-			return new WP_Error( 'pgd_not_found', 'Không tìm thấy tài khoản.', array( 'status' => 404 ) );
+			return new WP_Error( 'pgd_unauthorized', 'Phiên đăng nhập hết hạn hoặc không hợp lệ.', array( 'status' => 401 ) );
 		}
 
 		$display_name = sanitize_text_field( (string) ( $body['displayName'] ?? $user->display_name ) );
@@ -704,10 +740,10 @@ class PGD_Sys_REST {
 
 	public function auth_change_password( WP_REST_Request $req ) {
 		$body    = $req->get_json_params() ?: $req->get_params();
-		$user_id = get_current_user_id() ?: (int) ( $body['userId'] ?? 0 );
+		$user_id = $this->get_authenticated_user_id( $req );
 		$user    = $user_id ? get_userdata( $user_id ) : false;
 		if ( ! $user ) {
-			return new WP_Error( 'pgd_not_found', 'Không tìm thấy tài khoản.', array( 'status' => 404 ) );
+			return new WP_Error( 'pgd_unauthorized', 'Phiên đăng nhập hết hạn hoặc không hợp lệ.', array( 'status' => 401 ) );
 		}
 
 		$current_password = (string) ( $body['currentPassword'] ?? '' );
@@ -806,7 +842,7 @@ class PGD_Sys_REST {
 		$body    = $req->get_json_params() ?: $req->get_params();
 		$post_id = $this->resolve_post_id( $body['postId'] ?? 0 );
 		$content = trim( sanitize_textarea_field( (string) ( $body['content'] ?? '' ) ) );
-		$user_id = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+		$user_id = $this->get_authenticated_user_id( $req );
 
 		if ( ! $post_id || ! get_post( $post_id ) ) {
 			return new WP_Error( 'pgd_invalid_post', 'Không tìm thấy bài viết.', array( 'status' => 404 ) );
@@ -841,7 +877,7 @@ class PGD_Sys_REST {
 	public function edit_post_comment( WP_REST_Request $req ) {
 		$body       = $req->get_json_params() ?: $req->get_params();
 		$comment_id = absint( $body['commentId'] ?? 0 );
-		$user_id    = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+		$user_id    = $this->get_authenticated_user_id( $req );
 		$content    = trim( sanitize_textarea_field( (string) ( $body['content'] ?? '' ) ) );
 
 		$c = $comment_id ? get_comment( $comment_id ) : null;
@@ -881,7 +917,7 @@ class PGD_Sys_REST {
 	public function delete_post_comment( WP_REST_Request $req ) {
 		$body       = $req->get_json_params() ?: $req->get_params();
 		$comment_id = absint( $body['commentId'] ?? 0 );
-		$user_id    = get_current_user_id() ?: absint( $body['userId'] ?? 0 );
+		$user_id    = $this->get_authenticated_user_id( $req );
 
 		$c = $comment_id ? get_comment( $comment_id ) : null;
 		if ( ! $c ) {
