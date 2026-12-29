@@ -116,36 +116,6 @@
     "isFeatured": true
   },
   {
-    "slug": "khu-sinh-thai-suoi-ram",
-    "title": "Khu Du Lịch Sinh Thái Suối Răm",
-    "category": "nature",
-    "categoryLabel": "Du lịch sinh thái",
-    "badgeText": "Khu Dã Ngoại Sinh Thái",
-    "address": "Ấp Nước Vàng, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-nuoc-vang",
-    "hamletName": "Ấp Nước Vàng",
-    "lng": 106.8313,
-    "lat": 11.3022,
-    "heroImage": "/images/dest-suoi-ram.jpg",
-    "galleryImages": [
-      "/images/dest-suoi-ram.jpg",
-      "/images/stays/khu-nghi-duong-xanh.jpg",
-      "/images/food/ga-nuong-dong-que.jpg"
-    ],
-    "rating": 4.8,
-    "reviewsCount": 184,
-    "openHours": "08:00 - 18:30 (Hàng ngày)",
-    "phone": "0918 345 678",
-    "description": "Khu du lịch sinh thái nép mình bên dòng suối mát tự nhiên, được bao bọc bởi những vườn cây ăn trái sum suê của Ấp Nước Vàng, là điểm đến dã ngoại lý tưởng cho gia đình vào dịp cuối tuần.",
-    "highlights": [
-      "Tắm suối tự nhiên với làn nước trong vắt và bãi đá cuội hoang sơ",
-      "Các chòi nghỉ mát ven suối mát mẻ phục vụ ăn uống dã ngoại",
-      "Đặc sản gà nướng cơm lam, lẩu cá suối và rau rừng tươi sạch",
-      "Khu vực cắm trại camping qua đêm ngắm sao giữa thiên nhiên"
-    ],
-    "isFeatured": true
-  },
-  {
     "slug": "mien-dong-huong-sen",
     "title": "KDL & Khách Sạn Miền Đông Hương Sen",
     "category": "stay",
@@ -997,33 +967,6 @@
       "Ủy ban Nhân dân Xã Phú Giáo",
       "Tọa độ GPS: [106.795069, 11.294679]",
       "Ấp 2"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "dinh-tinh-truong-tinh-phuoc-thanh",
-    "title": "Dinh tỉnh trưởng tỉnh Phước Thành",
-    "category": "culture",
-    "categoryLabel": "Di tích Lịch sử & Tôn giáo",
-    "badgeText": "Di tích & Tôn giáo",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "ap-5",
-    "hamletName": "Ấp 5",
-    "lng": 106.794756,
-    "lat": 11.296818,
-    "heroImage": "/images/culture/dinh-than-phuoc-vinh.jpg",
-    "galleryImages": [
-      "/images/culture/dinh-than-phuoc-vinh.jpg"
-    ],
-    "rating": 4.7,
-    "reviewsCount": 28,
-    "openHours": "07:30 - 17:30 (Thứ 2 - Thứ 7)",
-    "phone": "1900 8868",
-    "description": "Dinh tỉnh trưởng tỉnh Phước Thành tọa lạc tại Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh. Đây là điểm thực tế được số hóa chính xác từ dữ liệu Google Maps vệ tinh.",
-    "highlights": [
-      "Dinh tỉnh trưởng tỉnh Phước Thành",
-      "Tọa độ GPS: [106.794756, 11.296818]",
-      "Ấp 5"
     ],
     "isFeatured": false
   },
@@ -4410,52 +4353,6 @@
     "isFeatured": false
   },
   {
-    "slug": "di-tich-lich-su-dinh-tinh-truong-phuoc-thanh",
-    "title": "Di Tích Lịch Sử Dinh Tỉnh Trưởng Phước Thành",
-    "category": "culture",
-    "categoryLabel": "Di tích lịch sử cấp tỉnh",
-    "badgeText": "",
-    "address": "Ấp 5, Xã Phú Giáo, Thành phố Hồ Chí Minh",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.794756,
-    "lat": 11.296818,
-    "heroImage": "/images/destinations/dinh-tinh-truong-phuoc-thanh.jpg",
-    "galleryImages": [],
-    "rating": 4.8,
-    "reviewsCount": 295,
-    "openHours": "07:30 - 17:00 (Hàng ngày)",
-    "phone": "",
-    "description": "Khuôn viên di tích cơ quan đầu não Phước Thành xưa",
-    "highlights": [
-      "Khuôn viên di tích cơ quan đầu não Phước Thành xưa"
-    ],
-    "isFeatured": false
-  },
-  {
-    "slug": "di-tich-dinh-tinh-truong-phuoc-thanh-nha-truyen-thong",
-    "title": "Di Tích Dinh Tỉnh Trưởng Phước Thành (Nhà Truyền Thống)",
-    "category": "culture",
-    "categoryLabel": "Bảo tàng & Nhà truyền thống",
-    "badgeText": "",
-    "address": "Đường Độc Lập, TT Phước Vĩnh, Phú Giáo",
-    "hamletId": "",
-    "hamletName": "Xã Phú Giáo",
-    "lng": 106.8055,
-    "lat": 11.2965,
-    "heroImage": "/images/destinations/dinh-tinh-truong-phuoc-thanh.jpg",
-    "galleryImages": [],
-    "rating": 4.7,
-    "reviewsCount": 85,
-    "openHours": "Giờ hành chính • 07:30 - 17:00",
-    "phone": "",
-    "description": "Lưu giữ hơn 500 hiện vật lịch sử tỉnh Phước Thành xưa",
-    "highlights": [
-      "Lưu giữ hơn 500 hiện vật lịch sử tỉnh Phước Thành xưa"
-    ],
-    "isFeatured": false
-  },
-  {
     "slug": "trung-tam-van-hoa-the-thao-xa-phu-giao",
     "title": "Trung Tâm Văn Hóa Thể Thao Xã Phú Giáo",
     "category": "culture",
@@ -6067,7 +5964,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0909309119",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Đỗ Thanh Liêm - SĐT: 0909.309.119.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6088,7 +5985,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0908138071",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Mai Thị Quyên - SĐT: 0908.138.071.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6109,7 +6006,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0908119270",
-    "description": "Dịch vụ y tế (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Dịch vụ y tế (Cơ sở hành nghề Y tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Lại Thị Hồng - SĐT: 0908.119.270.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6130,7 +6027,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "02743688553",
-    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: 103, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: 103, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thế Tuấn - SĐT: 0274.3688553.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6151,7 +6048,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0918342280",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Trần Minh Chánh - SĐT: 0918.342.280.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6172,7 +6069,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Phòng khám đa khoa Trường An Sài Gòn (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám đa khoa Trường An Sài Gòn (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Văn Hồng.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6193,7 +6090,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "02743673157",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 7, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 7, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Phạm Tiến Hóa - SĐT: 0274.367.3157.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6214,7 +6111,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0919860248",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Độc Lập, tổ 3, khu phố 7, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Độc Lập, tổ 3, khu phố 7, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Hà Thụy Xuân Đào - SĐT: 0919.860.248.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6235,7 +6132,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: 35/6, tổ 2 Khu Phố 9, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: 35/6, tổ 2 Khu Phố 9, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Nguyễn Thị Minh Hiếu.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6256,7 +6153,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0966089225",
-    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: 509, đường ĐT 741, tổ 3, Khu Phố 9, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Nội tổng hợp (Cơ sở hành nghề Y tư nhân). Địa chỉ: 509, đường ĐT 741, tổ 3, Khu Phố 9, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Phan Ngọc Diễm - SĐT: 0966.089.225.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6277,7 +6174,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "",
-    "description": "Dịch vụ y tế (Cơ sở hành nghề Y tư nhân). Địa chỉ: 257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Dịch vụ y tế (Cơ sở hành nghề Y tư nhân). Địa chỉ: 257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Nguyễn Thị Nụ.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6298,7 +6195,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Phòng khám chuyên khoa Sản phụ khoa (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa Sản phụ khoa (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Nga.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6319,7 +6216,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0902867828",
-    "description": "Phòng xét nghiệm Vũ Hạ Long (Cơ sở hành nghề Y tư nhân). Địa chỉ: 257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng xét nghiệm Vũ Hạ Long (Cơ sở hành nghề Y tư nhân). Địa chỉ: 257, Đường Độc Lập, tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Vũ Hạ Long - SĐT: 0902.867.828.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6340,7 +6237,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0913818925",
-    "description": "Phòng khám chuyên khoa nhi thuộc Công ty TNHH MTV Nhi đồng Sài Gòn (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Hùng Vương, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa nhi thuộc Công ty TNHH MTV Nhi đồng Sài Gòn (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Hùng Vương, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Đào Thị Hồng Châu - SĐT: 0913.818.925 (Oanh).",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6361,7 +6258,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0979011136",
-    "description": "Phòng khám, tư vấn và điều trị dự phòng Phước Thành (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Hùng Vương, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám, tư vấn và điều trị dự phòng Phước Thành (Cơ sở hành nghề Y tư nhân). Địa chỉ: Đường Hùng Vương, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Phạm Thị Quang - SĐT: 0979.011.136.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6382,7 +6279,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0967792345",
-    "description": "VNVC Phú Giáo thuộc Công ty Cổ phần Vắc xin Việt Nam – Chi nhánh Bình Dương (Cơ sở hành nghề Y tư nhân). Địa chỉ: Số 534, tổ 5, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "VNVC Phú Giáo thuộc Công ty Cổ phần Vắc xin Việt Nam – Chi nhánh Bình Dương (Cơ sở hành nghề Y tư nhân). Địa chỉ: Số 534, tổ 5, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Thạch Văn Thiệu - SĐT: 096.7792.345.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6403,7 +6300,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "",
-    "description": "Phòng khám chuyên khoa răng hàm mặt (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa răng hàm mặt (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Lê Thị Mỹ Quyên.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6424,7 +6321,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0938455184",
-    "description": "Phòng khám chuyên khoa răng hàm mặt Sài Gòn 6 (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa răng hàm mặt Sài Gòn 6 (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Hồng Tú Dung - SĐT: 0938.455.184.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6445,7 +6342,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0979614488",
-    "description": "Phòng khám chuyên khoa răng hàm mặt May Mắn (Cơ sở hành nghề Y tư nhân). Địa chỉ: 125, Đường Độc Lập, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa răng hàm mặt May Mắn (Cơ sở hành nghề Y tư nhân). Địa chỉ: 125, Đường Độc Lập, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Ngọc Hà - SĐT: 0979.614.488.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6466,7 +6363,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0908062959",
-    "description": "Phòng khám chuyên khoa răng hàm mặt thuộc Công ty TNHH phòng khám nha khoa Bến Thành (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Phòng khám chuyên khoa răng hàm mặt thuộc Công ty TNHH phòng khám nha khoa Bến Thành (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Hàn Kim Ngọc - SĐT: 090.8062.959.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Ngoài giờ hành chính"
@@ -6487,7 +6384,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0908624089",
-    "description": "Phòng khám chuyên khoa răng hàm mặt Nha khoa ECO (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng khám chuyên khoa răng hàm mặt Nha khoa ECO (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. SĐT liên hệ: 0908.624.089.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6508,7 +6405,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "02743672465",
-    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Hà Uy Nhơn - SĐT: 0274.367.2465.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6529,7 +6426,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "02743672249",
-    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lê Minh Chí - SĐT: 0274.367.2249.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6550,7 +6447,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0908104488",
-    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Dịch vụ răng giả (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Mai Thị Lan - SĐT: 0908.104.488.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6571,7 +6468,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Là.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6592,7 +6489,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0923234528",
-    "description": "Phòng chẩn trị y học cổ truyền Huê Linh Đường (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng chẩn trị y học cổ truyền Huê Linh Đường (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Quách Văn Phú - SĐT: 0923.234.528.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6613,7 +6510,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0985392697",
-    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Phòng chẩn trị y học cổ truyền (Cơ sở hành nghề Y tư nhân). Địa chỉ: Khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Xuân Đại - SĐT: 0985.392.697.",
     "highlights": [
       "Cơ sở hành nghề Y tư nhân",
       "Trong giờ hành chính"
@@ -6634,7 +6531,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0965599329",
-    "description": "Nhà thuốc Tuấn Thúy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 529 ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Tuấn Thúy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 529 ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Thúy - SĐT: 0965.599.329.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6655,7 +6552,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0378133225",
-    "description": "Nhà thuốc Thi Thơ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 537, đường ĐT 741, tổ 1, ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Thi Thơ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 537, đường ĐT 741, tổ 1, ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Thi - SĐT: 0378.133.225.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6676,7 +6573,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0346181873",
-    "description": "Quầy thuốc Quốc Hùng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Quốc Hùng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Quốc Hùng - SĐT: 0346.181.873.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6697,7 +6594,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0937668136",
-    "description": "Quầy thuốc Ngọc Hiền (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Ngọc Hiền (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Ngưu Thị Ngọc Hiền - SĐT: 0937.668.136.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6718,7 +6615,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0917172785",
-    "description": "Quầy thuốc Kim Oanh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Kim Oanh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Hà Thị Kim Oanh - SĐT: 0917.172.785.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6739,7 +6636,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0926000270",
-    "description": "Quầy thuốc Hồng Nga (Cơ sở hành nghề Dược tư nhân). Địa chỉ: SN 45, Đường ĐH 503, Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Hồng Nga (Cơ sở hành nghề Dược tư nhân). Địa chỉ: SN 45, Đường ĐH 503, Ấp Bình Thắng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Phạm Thị Hồng - SĐT: 0926.000.270.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6760,7 +6657,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Nhà thuốc FPT Long Châu 1903 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 656, ĐT 741, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc FPT Long Châu 1903 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 656, ĐT 741, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Phạm Phương Quỳnh.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6781,7 +6678,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Quầy thuốc Kim Tuyến (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 210, tổ 2, ấp Cây Cam, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Kim Tuyến (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 210, tổ 2, ấp Cây Cam, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Võ Ngọc Hoan.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6802,7 +6699,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0399917635",
-    "description": "Quầy thuốc Lê Nguyễn (Cơ sở hành nghề Dược tư nhân). Địa chỉ: TĐ 457 TBĐ 33 tổ 1, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Lê Nguyễn (Cơ sở hành nghề Dược tư nhân). Địa chỉ: TĐ 457 TBĐ 33 tổ 1, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lê Thị Lẻ - SĐT: 0399.917.635.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6823,7 +6720,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0983145574",
-    "description": "Quầy thuốc 68 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 220 ĐT 741, tổ 3, ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc 68 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 220 ĐT 741, tổ 3, ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lê Thị Mỹ Duyên - SĐT: 0983.145.574.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6844,7 +6741,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Quầy thuốc số 396 - Công ty nhóm Dược sỹ Bác sỹ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 147, tổ 2, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc số 396 - Công ty nhóm Dược sỹ Bác sỹ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 147, tổ 2, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Trương Ngọc Diệu My.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6865,7 +6762,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0908119270",
-    "description": "Quầy thuốc Dũng Hồng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Dũng Hồng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Triệu Quốc Dũng - SĐT: 0908.119.270.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6886,7 +6783,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0968407175",
-    "description": "Quầy thuốc Huy Mai 3 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 01, ĐH 503 Tổ 3, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Huy Mai 3 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 01, ĐH 503 Tổ 3, ấp Bình Tiến, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Cao Thị Chung Hiếu - SĐT: 0968.407.175.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6907,7 +6804,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0358417177",
-    "description": "Quầy thuốc Thuý Kiều (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Tổ 8, ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Thuý Kiều (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Tổ 8, ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Thúy Kiều - SĐT: 0358.417.177.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6928,7 +6825,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0937708608",
-    "description": "Quầy thuốc Thanh Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 897, tổ 1, ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Thanh Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 897, tổ 1, ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Trúc Thanh - SĐT: 0937.708.608.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6949,7 +6846,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0389256333",
-    "description": "Quầy thuốc Phước Ninh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 903 ĐT 741, tổ 3, ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Phước Ninh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 903 ĐT 741, tổ 3, ấp Nước Vàng, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Ninh Tấn Phước - SĐT: 0389.256.333.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6970,7 +6867,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "",
-    "description": "Quầy thuốc An Bình 99 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: ĐT 741 Tổ 2, ấp Bình An, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc An Bình 99 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: ĐT 741 Tổ 2, ấp Bình An, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Hoàng Minh Bằng.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -6991,7 +6888,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0965981136",
-    "description": "Quầy thuốc Mỹ Linh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 986, ĐT 741, tổ 2, Ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Mỹ Linh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 986, ĐT 741, tổ 2, Ấp Tân Thịnh, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Kim Thị Mỹ Linh - SĐT: 0965.981.136.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7012,7 +6909,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0987248299",
-    "description": "Nhà thuốc Huy Mai (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 58 đường Độc Lập, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Nhà thuốc Huy Mai (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 58 đường Độc Lập, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Trương Hùng - SĐT: 0987.248.299.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7033,7 +6930,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0909279879",
-    "description": "Nhà thuốc Trung tâm Y tế huyện Phú Giáo (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Nhà thuốc Trung tâm Y tế huyện Phú Giáo (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Bùi Thuận - SĐT: 0909.279.879.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7054,7 +6951,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0918494436",
-    "description": "Nhà thuốc thuộc Công ty An Thịnh Medic (Phòng khám nhi Nhi đồng Sài Gòn) (Cơ sở hành nghề Dược tư nhân). Địa chỉ: TĐ 295,404, TBĐ 14, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Nhà thuốc thuộc Công ty An Thịnh Medic (Phòng khám nhi Nhi đồng Sài Gòn) (Cơ sở hành nghề Dược tư nhân). Địa chỉ: TĐ 295,404, TBĐ 14, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Bùi Minh Hải - SĐT: 0918.494.436.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7075,7 +6972,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0901733604",
-    "description": "Nhà thuốc thuộc Phòng khám đa khoa Trường An Sài Gòn (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 603 ĐT 741, khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Nhà thuốc thuộc Phòng khám đa khoa Trường An Sài Gòn (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 603 ĐT 741, khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Trần Thị Thu Thủy - SĐT: 0901.733.604.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7096,7 +6993,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0978842689",
-    "description": "Nhà thuốc FPT Long Châu 139 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 55 Độc Lập, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Nhà thuốc FPT Long Châu 139 (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 55 Độc Lập, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Trần Thị Hà - SĐT: 0978.842.689.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7117,7 +7014,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0906539139",
-    "description": "Nhà thuốc Vũ Anh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 40 Hai Bà Trưng, Tổ 2, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Vũ Anh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 40 Hai Bà Trưng, Tổ 2, khu phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Ngọc Bích - SĐT: 0906.539.139 - 0906.842.526.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7138,7 +7035,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0937232335",
-    "description": "Nhà thuốc Ngọc Hân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 24 Đường 19/8, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Ngọc Hân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 24 Đường 19/8, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Phạm Thanh Huấn - SĐT: 0937.232.335.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7159,7 +7056,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0366289547",
-    "description": "Nhà thuốc Mai Hà (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Mai Hà (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Mai Thị Hà - SĐT: 0366.289.547.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7180,7 +7077,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0934909495",
-    "description": "Nhà thuốc Lộc Thành (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 12, đường Độc Lập, Tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Lộc Thành (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 12, đường Độc Lập, Tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lê Thị Thủy Tiên - SĐT: 0934.909.495.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7201,7 +7098,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0911549315",
-    "description": "Nhà thuốc Ngọc Thân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 360, đường ĐT 741, tổ 2, khu phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Ngọc Thân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số nhà 360, đường ĐT 741, tổ 2, khu phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Trần Thị Ngọc Thân - SĐT: 0911.549.315.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7222,7 +7119,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0984561971",
-    "description": "Quầy thuốc Hoàng Huy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 17, Độc Lập, khu Phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Hoàng Huy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 17, Độc Lập, khu Phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Võ Ngọc Huy - SĐT: 0984.561.971.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7243,7 +7140,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0784224224",
-    "description": "Quầy thuốc An Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 6 Tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc An Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 6 Tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lê Hữu Tâm - SĐT: 0784.224.224.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7264,7 +7161,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0984033737",
-    "description": "Quầy thuốc Thanh Xuân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Tổ 8, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Thanh Xuân (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Tổ 8, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Tạ Thị Xuân - SĐT: 0984.033.737.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7285,7 +7182,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0383708545",
-    "description": "Quầy thuốc tây cửa hàng Thành Đô (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 41 đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc tây cửa hàng Thành Đô (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 41 đường 19/5 tổ 3, Khu phố 9, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Mỹ Ka - SĐT: 0383.708.545.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7306,7 +7203,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0988936907",
-    "description": "Quầy thuốc Bùi Thuận (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 5, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Quầy thuốc Bùi Thuận (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 5, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Phạm Thị Vân - SĐT: 0988.936.907.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7327,7 +7224,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0902867828",
-    "description": "Quầy thuốc Long Nụ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 255 Độc Lập, Tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Quầy thuốc Long Nụ (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 255 Độc Lập, Tổ 8, Khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Nguyễn Thị Cúc - SĐT: 0902.867.828.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7348,7 +7245,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0919777221",
-    "description": "Quầy thuốc Kim Hồng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 295 ĐT 741 tổ 2, Khu phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Kim Hồng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 295 ĐT 741 tổ 2, Khu phố 5, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Kim Hồng - SĐT: 0919.777.221.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7369,7 +7266,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0336740041",
-    "description": "Quầy thuốc Minh Vy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 67/12 đường Độc Lập, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Minh Vy (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 67/12 đường Độc Lập, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Cao Thị Thu Ngà - SĐT: 0336.740.041.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7390,7 +7287,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0968890715",
-    "description": "Quầy thuốc Bùi Minh Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 41/4/1 đường Độc Lập, Tổ 3 khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Bùi Minh Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 41/4/1 đường Độc Lập, Tổ 3 khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Bùi Minh Tâm - SĐT: 0968.890.715.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7411,7 +7308,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Ngoài giờ hành chính",
     "phone": "0918231096",
-    "description": "Quầy thuốc Diễm Trinh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 58 đường 18/9 tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính.",
+    "description": "Quầy thuốc Diễm Trinh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 58 đường 18/9 tổ 1, Khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Ngoài giờ hành chính. Người phụ trách: Nguyễn Công Đước - SĐT: 0918.231.096.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Ngoài giờ hành chính"
@@ -7432,7 +7329,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0964005599",
-    "description": "Quầy thuốc Lộc Duyên (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Chợ Phước Vĩnh, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Lộc Duyên (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Chợ Phước Vĩnh, khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Nguyễn Thị Thanh Xuân - SĐT: 0964.005.599 (Xuân).",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7453,7 +7350,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0375618010",
-    "description": "Quầy thuốc Hồng Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5, Tổ 2, khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Hồng Tâm (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5, Tổ 2, khu phố 3, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Bùi Thị Hồng Tâm - SĐT: 0375.618.010.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7474,7 +7371,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0394479649",
-    "description": "Quầy thuốc Phúc Thịnh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5, Tổ 1, khu phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Phúc Thịnh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Đường 19/5, Tổ 1, khu phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Bùi Thị Thanh Trúc - SĐT: 0394.479.649.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7495,7 +7392,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0965312725",
-    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 351 đường Độc Lập, tổ 8 khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Số 351 đường Độc Lập, tổ 8 khu phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Vũ Thị Ngọc Hà - SĐT: 0965.312.725.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7516,7 +7413,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0918688966",
-    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Hạnh Hòa Đường (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 30, SN, đường Độc Lập, tổ 1, khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Hạnh Hòa Đường (Cơ sở hành nghề Dược tư nhân). Địa chỉ: 30, SN, đường Độc Lập, tổ 1, khu Phố 2, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lý Đông Hồ - SĐT: 0918.688.966.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7537,7 +7434,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0983348463",
-    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Vĩnh Hòa Đường (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu Vĩnh Hòa Đường (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu Phố 1, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lý Chí Thắng - SĐT: 0983.348.463.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7558,7 +7455,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0969912245",
-    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Cơ sở bán lẻ thuốc đông y, thuốc từ dược liệu (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Khu phố 8, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Lê Thị Nga - SĐT: 0969.912.245.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7579,7 +7476,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0388419159",
-    "description": "Nhà thuốc Thúy Hoàng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 30, tờ bản đồ số 41, đường ĐH 501, tổ 2, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Nhà thuốc Thúy Hoàng (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 30, tờ bản đồ số 41, đường ĐH 501, tổ 2, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Hoàng Thị Thúy - SĐT: 0388.419.159.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7600,7 +7497,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0967516792",
-    "description": "Quầy thuốc Phương Linh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 447, tờ bản đồ số 41, tổ 2, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Phương Linh (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 447, tờ bản đồ số 41, tổ 2, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Trần Trương Phương Linh - SĐT: 0967.516.792.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
@@ -7621,7 +7518,7 @@
     "heroImage": "http://wplocal.local/wp-content/uploads/2026/12/logo-nganh-y-te1.png",
     "openHours": "Trong giờ hành chính",
     "phone": "0988253607",
-    "description": "Quầy thuốc Thông Kiều (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 563, tờ bản đồ số 8, tổ 1, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính.",
+    "description": "Quầy thuốc Thông Kiều (Cơ sở hành nghề Dược tư nhân). Địa chỉ: Thửa đất số 563, tờ bản đồ số 8, tổ 1, ấp Đồng Tâm, Xã Phú Giáo. Thời gian hoạt động: Trong giờ hành chính. Người phụ trách: Phan Thị Giang - SĐT: 0988.253.607.",
     "highlights": [
       "Cơ sở hành nghề Dược tư nhân",
       "Trong giờ hành chính"
