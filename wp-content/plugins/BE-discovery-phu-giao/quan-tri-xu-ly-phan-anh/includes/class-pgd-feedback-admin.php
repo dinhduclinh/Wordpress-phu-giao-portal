@@ -294,7 +294,10 @@ class PGD_Feedback_Admin {
 		?>
 		<div class="wrap">
 			<h1 class="wp-heading-inline">Thống kê xử lý phản ánh</h1>
-			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action">Xuất thống kê</a>
+			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action pgd-fb-export-btn">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+				<span>Xuất thống kê</span>
+			</a>
 			<hr class="wp-header-end">
 			<div id="pgd-fb-stats-root" class="pgd-fb-stats-root">Đang tải thống kê...</div>
 		</div>

@@ -37,6 +37,20 @@ class PGD_Content_Admin {
 		add_action( 'admin_footer-post.php', array( $this, 'render_post_preview_footer' ) );
 		add_action( 'admin_footer-post-new.php', array( $this, 'render_post_preview_footer' ) );
 		add_action( 'admin_footer-edit.php', array( $this, 'render_post_preview_footer' ) );
+		add_action( 'wp_ajax_pgd_set_posts_per_page', array( $this, 'ajax_set_posts_per_page' ) );
+	}
+
+	public function ajax_set_posts_per_page() {
+		check_ajax_referer( 'pgd_set_per_page', 'nonce' );
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( array( 'message' => 'Unauthorized' ), 403 );
+		}
+		$per_page = isset( $_POST['per_page'] ) ? (int) $_POST['per_page'] : 10;
+		if ( ! in_array( $per_page, array( 10, 20, 50, 100 ), true ) ) {
+			$per_page = 10;
+		}
+		update_user_meta( get_current_user_id(), 'edit_post_per_page', $per_page );
+		wp_send_json_success( array( 'perPage' => $per_page ) );
 	}
 
 	public function use_classic_editor_for_posts( $use_block_editor, $post_type ) {
@@ -513,7 +527,7 @@ class PGD_Content_Admin {
 	public function print_posts_stt_column_css() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $screen && 'post' === $screen->post_type ) {
-			echo '<style>.wp-list-table .column-pgd_stt{width:52px;text-align:center;}#post-search-input{padding-right:34px!important;background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%231e293b\' stroke-width=\'2.2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'8\'/%3E%3Cpath d=\'m21 21-4.3-4.3\'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:16px 16px!important;}</style>';
+			echo '<style>.wp-list-table .column-pgd_stt{width:56px;text-align:center;}.wp-list-table .column-pgd_views,.wp-list-table .column-pgd_comments{width:96px;text-align:center;}.wp-list-table .column-pgd_actions{width:120px;text-align:center;}</style>';
 		}
 	}
 
@@ -555,13 +569,15 @@ class PGD_Content_Admin {
 			if ( 'cb' === $k ) {
 				$new['pgd_stt'] = 'STT';
 			} elseif ( 'title' === $k ) {
-				$new['pgd_type']  = 'Loại tin';
-				$new['pgd_views'] = 'Lượt xem';
+				$new['pgd_type'] = 'Loại tin';
 			}
 		}
 		if ( ! isset( $new['pgd_stt'] ) ) {
 			$new = array( 'pgd_stt' => 'STT' ) + $new;
 		}
+		unset( $new['date'] );
+		$new['pgd_views']   = 'Lượt xem';
+		$new['pgd_actions'] = 'Thao tác';
 		return $new;
 	}
 
@@ -575,38 +591,67 @@ class PGD_Content_Admin {
 				$stt_counter = ( $paged - 1 ) * max( 1, $per_page );
 			}
 			++$stt_counter;
-			echo '<span style="font-weight:600;color:#50575e;">' . esc_html( $stt_counter ) . '</span>';
+			echo '<span class="pgd-cell-stt">' . esc_html( $stt_counter ) . '</span>';
 		} elseif ( 'pgd_type' === $column ) {
 			$ctype = get_post_meta( $post_id, '_pgd_content_type', true ) ?: 'article';
 			if ( 'event' === $ctype ) {
-				echo '<span style="color:#0369a1;font-weight:600;">Sự kiện</span>';
+				echo '<span class="pgd-cell-link-tag is-event">Sự kiện</span>';
 			} elseif ( 'notice' === $ctype ) {
 				$prio = get_post_meta( $post_id, '_pgd_priority', true );
-				echo 'urgent' === $prio ? '<span style="color:#b91c1c;font-weight:600;">Tin khẩn</span>' : '<span style="color:#b45309;font-weight:600;">Thông báo</span>';
+				echo 'urgent' === $prio ? '<span class="pgd-cell-link-tag is-urgent">Tin khẩn</span>' : '<span class="pgd-cell-link-tag is-notice">Thông báo</span>';
 			} else {
-				echo '<span>Tin tức</span>';
+				echo '<span class="pgd-cell-link-tag is-article">Tin tức</span>';
 			}
 			$note = get_post_meta( $post_id, '_pgd_review_note', true );
 			if ( '' !== $note ) {
-				echo '<div style="color:#b32d2e;font-size:12px;">Ghi chú: ' . esc_html( $note ) . '</div>';
+				echo '<div class="pgd-cell-note">Ghi chú: ' . esc_html( $note ) . '</div>';
 			}
 		} elseif ( 'pgd_views' === $column ) {
 			echo esc_html( (int) get_post_meta( $post_id, '_pgd_views', true ) );
 		} elseif ( 'pgd_author' === $column ) {
 			$crawl_source_id = absint( get_post_meta( $post_id, '_pgd_crawl_source_id', true ) );
-			if ( $crawl_source_id > 0 ) {
-				echo esc_html( 'Thu thập tự động' );
-				return;
-			}
+			$post            = get_post( $post_id );
+			$post_author_id  = $post ? (int) $post->post_author : 0;
+			$author          = $post_author_id > 0 ? get_userdata( $post_author_id ) : false;
 
-			$post   = get_post( $post_id );
-			$author = $post ? get_userdata( (int) $post->post_author ) : false;
-			if ( $author ) {
+			if ( $crawl_source_id > 0 || 0 === $post_author_id ) {
+				echo '<span class="pgd-cell-link-tag">Thu thập tự động</span>';
+			} elseif ( $author ) {
 				$author_url = add_query_arg( 'author', $author->ID, admin_url( 'edit.php' ) );
 				echo '<a href="' . esc_url( $author_url ) . '">' . esc_html( $author->display_name ) . '</a>';
 			} else {
 				echo '&mdash;';
 			}
+		} elseif ( 'pgd_actions' === $column ) {
+			$post = get_post( $post_id );
+			if ( ! $post ) {
+				return;
+			}
+			$eye_svg   = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+			$edit_svg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+			$trash_svg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
+			$undo_svg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
+
+			echo '<div class="pgd-row-icon-actions">';
+			if ( 'trash' === $post->post_status ) {
+				$restore_url = wp_nonce_url( admin_url( 'post.php?action=untrash&post=' . (int) $post_id ), 'untrash-post_' . (int) $post_id );
+				$delete_url  = get_delete_post_link( $post_id, '', true );
+				echo '<a href="' . esc_url( $restore_url ) . '" class="pgd-icon-btn is-restore" title="Khôi phục" aria-label="Khôi phục">' . $undo_svg . '</a>';
+				if ( $delete_url && current_user_can( 'delete_post', $post_id ) ) {
+					echo '<a href="' . esc_url( $delete_url ) . '" class="pgd-icon-btn is-delete" data-confirm-mode="permanent" data-title="' . esc_attr( get_the_title( $post_id ) ) . '" title="Xóa vĩnh viễn" aria-label="Xóa vĩnh viễn">' . $trash_svg . '</a>';
+				}
+			} else {
+				echo '<a href="#" class="pgd-icon-btn pgd-list-preview" data-id="' . (int) $post_id . '" title="Xem trước" aria-label="Xem trước">' . $eye_svg . '</a>';
+				$edit_url = get_edit_post_link( $post_id );
+				if ( $edit_url && current_user_can( 'edit_post', $post_id ) ) {
+					echo '<a href="' . esc_url( $edit_url ) . '" class="pgd-icon-btn is-edit" title="Chỉnh sửa" aria-label="Chỉnh sửa">' . $edit_svg . '</a>';
+				}
+				$trash_url = get_delete_post_link( $post_id );
+				if ( $trash_url && current_user_can( 'delete_post', $post_id ) ) {
+					echo '<a href="' . esc_url( $trash_url ) . '" class="pgd-icon-btn is-delete" data-confirm-mode="trash" data-title="' . esc_attr( get_the_title( $post_id ) ) . '" title="Chuyển vào thùng rác" aria-label="Xóa">' . $trash_svg . '</a>';
+				}
+			}
+			echo '</div>';
 		}
 	}
 

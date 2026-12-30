@@ -57,7 +57,7 @@ class PGD_Sys_Admin {
 	public function add_post_comments_column( $columns ) {
 		$new = array();
 		foreach ( $columns as $key => $label ) {
-			if ( 'date' === $key ) {
+			if ( ! isset( $new['pgd_comments'] ) && in_array( $key, array( 'pgd_actions', 'date' ), true ) ) {
 				$new['pgd_comments'] = 'Bình luận';
 			}
 			$new[ $key ] = $label;

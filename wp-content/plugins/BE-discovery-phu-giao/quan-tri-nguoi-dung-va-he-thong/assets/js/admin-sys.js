@@ -497,6 +497,7 @@
 		};
 		const ROLE_LABELS = {
 			administrator: 'Quản trị',
+			subscriber: 'Người dân',
 			pgd_admin: 'Quản trị',
 			pgd_editor: 'Biên tập',
 			pgd_moderator: 'Kiểm duyệt',

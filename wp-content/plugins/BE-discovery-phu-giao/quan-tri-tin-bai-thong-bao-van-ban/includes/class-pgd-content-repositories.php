@@ -705,11 +705,17 @@ class PGD_Article_Repo {
 		update_post_meta( $post_id, '_pgd_content_type', $type );
 		update_post_meta( $post_id, '_pgd_priority', $priority );
 		update_post_meta( $post_id, '_pgd_doc_number', sanitize_text_field( $data['docNumber'] ?? '' ) );
-		update_post_meta( $post_id, '_pgd_source_name', sanitize_text_field( $data['source'] ?? '' ) );
-		$src_url = esc_url_raw( $data['sourceUrl'] ?? '' );
-		update_post_meta( $post_id, '_pgd_source_url', $src_url );
-		update_post_meta( $post_id, '_pgd_source_hash', $src_url ? hash( 'sha256', $src_url ) : sanitize_text_field( $data['sourceHash'] ?? '' ) );
-		update_post_meta( $post_id, '_pgd_crawl_source_id', absint( $data['crawlSourceId'] ?? 0 ) );
+		if ( array_key_exists( 'source', $data ) ) {
+			update_post_meta( $post_id, '_pgd_source_name', sanitize_text_field( $data['source'] ?? '' ) );
+		}
+		if ( array_key_exists( 'sourceUrl', $data ) || array_key_exists( 'sourceHash', $data ) ) {
+			$src_url = array_key_exists( 'sourceUrl', $data ) ? esc_url_raw( $data['sourceUrl'] ?? '' ) : (string) get_post_meta( $post_id, '_pgd_source_url', true );
+			update_post_meta( $post_id, '_pgd_source_url', $src_url );
+			update_post_meta( $post_id, '_pgd_source_hash', $src_url ? hash( 'sha256', $src_url ) : sanitize_text_field( $data['sourceHash'] ?? '' ) );
+		}
+		if ( array_key_exists( 'crawlSourceId', $data ) ) {
+			update_post_meta( $post_id, '_pgd_crawl_source_id', absint( $data['crawlSourceId'] ?? 0 ) );
+		}
 		update_post_meta( $post_id, '_pgd_published_at_label', sanitize_text_field( $data['publishedAtLabel'] ?? '' ) );
 		update_post_meta( $post_id, '_pgd_event_start_date', sanitize_text_field( $data['eventStartDate'] ?? '' ) );
 		update_post_meta( $post_id, '_pgd_event_end_date', sanitize_text_field( $data['eventEndDate'] ?? '' ) );

@@ -1,0 +1,2539 @@
+/* ==========================================================================
+   Phú Giáo Admin — Figma SWANTECH-CORE-SYSTEM Theme
+   Palette:
+     --pgd-navy-800: #073b63 (Sidebar / Topbar)
+     --pgd-navy-700: #00477e (Submenu flyout / Hover)
+     --pgd-blue-500: #0068b5 (Primary Action / Links)
+     --pgd-blue-600: #005596 (Primary Hover)
+   ========================================================================== */
+
+:root {
+	--pgd-navy-800: #073b63;
+	--pgd-navy-700: #00477e;
+	--pgd-navy-600: #005596;
+	--pgd-blue-500: #0068b5;
+	--pgd-blue-600: #005596;
+	--pgd-green-600: #059669;
+	--pgd-green-700: #047857;
+	--pgd-red-600: #d92d20;
+	--pgd-amber-600: #d97706;
+	--pgd-bg: #f4f6f9;
+	--pgd-surface: #ffffff;
+	--pgd-border: #e2e8f0;
+	--pgd-border-strong: #cbd5e1;
+	--pgd-text: #181d27;
+	--pgd-text-sub: #535862;
+	--pgd-text-muted: #717680;
+	--pgd-sidebar-w: 268px;
+	--pgd-sidebar-folded-w: 56px;
+	--pgd-topbar-h: 64px;
+}
+
+/* ── Global Typography (preserve icon fonts) ─────────────────────────────── */
+body.pgd-figma-admin {
+	background: var(--pgd-bg) !important;
+	color: var(--pgd-text);
+	font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+body.pgd-figma-admin .wrap,
+body.pgd-figma-admin #wpbody-content,
+body.pgd-figma-admin #adminmenu,
+body.pgd-figma-admin #wpadminbar,
+body.pgd-figma-admin h1,
+body.pgd-figma-admin h2,
+body.pgd-figma-admin h3,
+body.pgd-figma-admin h4,
+body.pgd-figma-admin p,
+body.pgd-figma-admin label,
+body.pgd-figma-admin table,
+body.pgd-figma-admin input:not([type="checkbox"]):not([type="radio"]),
+body.pgd-figma-admin select,
+body.pgd-figma-admin textarea:not(.wp-editor-area),
+body.pgd-figma-admin button,
+body.pgd-figma-admin .button {
+	font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ── Topbar (#wpadminbar) ────────────────────────────────────────────────── */
+html.wp-toolbar {
+	padding-top: var(--pgd-topbar-h) !important;
+}
+
+body.pgd-figma-admin #wpadminbar {
+	height: var(--pgd-topbar-h) !important;
+	left: var(--pgd-sidebar-w) !important;
+	width: calc(100% - var(--pgd-sidebar-w)) !important;
+	background: var(--pgd-navy-800) !important;
+	border-left: 1px solid rgba(255, 255, 255, 0.16);
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	padding: 0 16px;
+	z-index: 9992 !important;
+	transition: none;
+}
+
+body.pgd-figma-admin.pgd-motion-ready #wpadminbar {
+	transition: left 0.18s ease, width 0.18s ease;
+}
+
+body.pgd-figma-admin.folded #wpadminbar {
+	left: var(--pgd-sidebar-folded-w) !important;
+	width: calc(100% - var(--pgd-sidebar-folded-w)) !important;
+}
+
+body.pgd-figma-admin #wpadminbar .quicklinks {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	height: var(--pgd-topbar-h);
+}
+
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-root-default {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: var(--pgd-topbar-h);
+}
+
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-top-secondary {
+	display: flex;
+	align-items: center;
+	height: var(--pgd-topbar-h);
+	margin-left: auto;
+	float: none;
+}
+
+/* Hide redundant default WP branding items in topbar */
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-wp-logo,
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-site-name,
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-updates,
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-customize,
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-command-palette,
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-search,
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-menu-toggle {
+	display: none !important;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-top-menu > li {
+	height: auto !important;
+	display: flex;
+	align-items: center;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-top-menu > li > .ab-item {
+	height: 36px !important;
+	line-height: 36px !important;
+	padding: 0 12px !important;
+	border-radius: 6px;
+	color: #ffffff !important;
+	font-size: 14px;
+	font-weight: 500;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: transparent !important;
+	transition: background-color 0.15s ease;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-top-menu > li:hover > .ab-item,
+body.pgd-figma-admin #wpadminbar .ab-top-menu > li.hover > .ab-item {
+	background: var(--pgd-navy-700) !important;
+	color: #ffffff !important;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-item .ab-icon {
+	top: 0 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	color: #ffffff !important;
+	line-height: 1 !important;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-item .ab-icon::before {
+	color: #ffffff !important;
+	top: 0 !important;
+	font-size: 18px !important;
+}
+
+/* Search input injected into topbar */
+body.pgd-figma-admin #wpadminbar #pgd-tb-search-item {
+	padding: 0;
+	margin-right: 4px;
+}
+
+body.pgd-figma-admin #wpadminbar .pgd-tb-search-form {
+	position: relative !important;
+	display: flex !important;
+	align-items: center !important;
+	width: 260px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+body.pgd-figma-admin #wpadminbar .pgd-tb-search-form .pgd-tb-search-icon {
+	display: none !important;
+}
+
+body.pgd-figma-admin #wpadminbar .pgd-tb-search-input {
+	width: 100% !important;
+	height: 36px !important;
+	padding: 0 12px 0 36px !important;
+	border: 1px solid var(--pgd-border-strong) !important;
+	border-radius: 8px !important;
+	background-color: #ffffff !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23717680' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: 11px center !important;
+	background-size: 16px 16px !important;
+	color: var(--pgd-text) !important;
+	font-size: 14px !important;
+	line-height: 34px !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05) !important;
+	outline: none !important;
+	box-sizing: border-box !important;
+}
+
+body.pgd-figma-admin #wpadminbar .pgd-tb-search-input::placeholder {
+	color: #a4a7ae !important;
+}
+
+body.pgd-figma-admin #wpadminbar .pgd-tb-search-input:focus {
+	border-color: var(--pgd-blue-500) !important;
+	box-shadow: 0 0 0 3px rgba(0, 104, 181, 0.18) !important;
+}
+
+/* Comments icon with red indicator dot */
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-comments > .ab-item {
+	position: relative;
+	width: 36px;
+	padding: 0 !important;
+	justify-content: center;
+}
+
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-comments .ab-label {
+	display: none !important;
+}
+
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-comments.pgd-has-pending > .ab-item::after {
+	content: "";
+	position: absolute;
+	top: 7px;
+	right: 7px;
+	width: 7px;
+	height: 7px;
+	border-radius: 9999px;
+	background: var(--pgd-red-600);
+	border: 1.5px solid var(--pgd-navy-800);
+}
+
+/* User account avatar pill */
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-my-account > .ab-item {
+	gap: 8px;
+	padding: 0 8px 0 6px !important;
+}
+
+body.pgd-figma-admin #wpadminbar #wp-admin-bar-my-account img.avatar {
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: 9999px !important;
+	border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+	float: none !important;
+	margin: 0 !important;
+	order: -1;
+	object-fit: cover;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-sub-wrapper {
+	background: var(--pgd-navy-700) !important;
+	border-radius: 8px !important;
+	margin-top: 6px !important;
+	box-shadow: 0 12px 28px rgba(7, 59, 99, 0.28) !important;
+	overflow: hidden;
+	min-width: 210px !important;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-submenu .ab-item {
+	color: #f8fafc !important;
+	font-size: 13.5px !important;
+	padding: 6px 14px !important;
+}
+
+body.pgd-figma-admin #wpadminbar .ab-submenu .ab-item:hover {
+	background: rgba(255, 255, 255, 0.1) !important;
+	color: #ffffff !important;
+}
+
+/* ── Sidebar (#adminmenuback, #adminmenuwrap, #adminmenu) ────────────────── */
+body.pgd-figma-admin #adminmenuback,
+body.pgd-figma-admin #adminmenuwrap,
+body.pgd-figma-admin #adminmenu {
+	width: var(--pgd-sidebar-w) !important;
+	background: var(--pgd-navy-800) !important;
+	transition: none;
+}
+
+body.pgd-figma-admin.pgd-motion-ready #adminmenuback,
+body.pgd-figma-admin.pgd-motion-ready #adminmenuwrap,
+body.pgd-figma-admin.pgd-motion-ready #adminmenu {
+	transition: width 0.18s ease;
+}
+
+body.pgd-figma-admin.folded #adminmenuback,
+body.pgd-figma-admin.folded #adminmenuwrap,
+body.pgd-figma-admin.folded #adminmenu {
+	width: var(--pgd-sidebar-folded-w) !important;
+}
+
+body.pgd-figma-admin #adminmenuback {
+	top: 0 !important;
+}
+
+body.pgd-figma-admin #adminmenuwrap {
+	position: fixed !important;
+	top: 0 !important;
+	bottom: 0 !important;
+	padding-top: var(--pgd-topbar-h) !important;
+	box-sizing: border-box !important;
+	display: flex;
+	flex-direction: column;
+	z-index: 9991 !important;
+	box-shadow: 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Sidebar Brand Header */
+.pgd-sidebar-brand {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	height: var(--pgd-topbar-h);
+	padding: 0 14px;
+	box-sizing: border-box;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+	text-decoration: none !important;
+	flex-shrink: 0;
+	background: var(--pgd-navy-800);
+	z-index: 2;
+}
+
+.pgd-sidebar-brand-logo {
+	width: 38px;
+	height: 38px;
+	border-radius: 8px;
+	object-fit: contain;
+	flex-shrink: 0;
+	background: rgba(255, 255, 255, 0.08);
+	padding: 3px;
+	box-sizing: border-box;
+}
+
+.pgd-sidebar-brand-fallback {
+	width: 38px;
+	height: 38px;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.12);
+	color: #ffffff;
+	flex-shrink: 0;
+}
+
+.pgd-sidebar-brand-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.pgd-sidebar-brand-title {
+	font-size: 15px;
+	font-weight: 700;
+	color: #ffffff;
+	line-height: 1.25;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.pgd-sidebar-brand-sub {
+	font-size: 11.5px;
+	font-weight: 400;
+	color: rgba(255, 255, 255, 0.78);
+	line-height: 1.3;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+body.pgd-figma-admin.folded .pgd-sidebar-brand {
+	justify-content: center;
+	padding: 0 6px;
+}
+
+body.pgd-figma-admin.folded .pgd-sidebar-brand-text {
+	display: none;
+}
+
+/* Sidebar Menu List */
+body.pgd-figma-admin #adminmenu {
+	margin: 0 !important;
+	padding: 10px 10px 60px !important;
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+body.pgd-figma-admin.folded #adminmenu {
+	padding: 10px 6px 60px !important;
+	overflow: visible;
+}
+
+body.pgd-figma-admin #adminmenu li.wp-menu-separator {
+	display: none !important;
+}
+
+body.pgd-figma-admin #adminmenu li.menu-top,
+body.pgd-figma-admin #adminmenu li.menu-top:hover,
+body.pgd-figma-admin #adminmenu li.opensub,
+body.pgd-figma-admin #adminmenu li.wp-has-current-submenu,
+body.pgd-figma-admin #adminmenu li.current,
+body.pgd-figma-admin #adminmenu li.pgd-sub-open,
+body.pgd-figma-admin #adminmenu li.wp-not-current-submenu {
+	margin-bottom: 3px;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+/* Remove ALL WP Core flyout triangle arrows on hover/opensub/active */
+body.pgd-figma-admin #adminmenu li.menu-top::after,
+body.pgd-figma-admin #adminmenu li.opensub::after,
+body.pgd-figma-admin #adminmenu li.wp-has-submenu::after,
+body.pgd-figma-admin #adminmenu li.wp-has-current-submenu::after,
+body.pgd-figma-admin #adminmenu li.current::after,
+body.pgd-figma-admin #adminmenu li.menu-top::before,
+body.pgd-figma-admin #adminmenu li.opensub::before,
+body.pgd-figma-admin #adminmenu li.wp-has-submenu > a::before,
+body.pgd-figma-admin #adminmenu li.opensub > a::before,
+body.pgd-figma-admin #adminmenu a.menu-top::before {
+	display: none !important;
+	content: none !important;
+	border: none !important;
+}
+
+body.pgd-figma-admin #adminmenu a.menu-top {
+	display: flex !important;
+	align-items: center;
+	min-height: 40px;
+	padding: 4px 10px !important;
+	border-radius: 6px;
+	color: rgba(255, 255, 255, 0.9) !important;
+	font-size: 14px;
+	font-weight: 500;
+	transition: background-color 0.14s ease, color 0.14s ease;
+	position: relative;
+}
+
+/* Kill all default WP core gray hover/focus bars inside sidebar */
+body.pgd-figma-admin #adminmenu li a:focus,
+body.pgd-figma-admin #adminmenu li a:hover,
+body.pgd-figma-admin #adminmenu .wp-submenu a:focus,
+body.pgd-figma-admin #adminmenu .wp-submenu a:hover {
+	box-shadow: none !important;
+	outline: none !important;
+}
+
+body.pgd-figma-admin #adminmenu li.wp-has-submenu > a.menu-top:hover,
+body.pgd-figma-admin #adminmenu li.wp-has-submenu > a.menu-top:focus,
+body.pgd-figma-admin #adminmenu li.menu-top:hover > a.menu-top,
+body.pgd-figma-admin #adminmenu li.opensub > a.menu-top {
+	background: rgba(255, 255, 255, 0.08) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+
+body.pgd-figma-admin #adminmenu li.current > a.menu-top {
+	background: var(--pgd-blue-500) !important;
+	color: #ffffff !important;
+	font-weight: 600;
+}
+
+body.pgd-figma-admin #adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu,
+body.pgd-figma-admin #adminmenu li.pgd-sub-open > a.menu-top {
+	background: rgba(255, 255, 255, 0.09) !important;
+	color: #ffffff !important;
+	font-weight: 600;
+}
+
+body.pgd-figma-admin #adminmenu div.wp-menu-image {
+	width: 28px !important;
+	height: 28px !important;
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	float: none !important;
+	flex-shrink: 0;
+	margin: 0 !important;
+}
+
+body.pgd-figma-admin #adminmenu div.wp-menu-image::before {
+	padding: 0 !important;
+	color: rgba(255, 255, 255, 0.85) !important;
+	font-size: 18px !important;
+	transition: color 0.14s ease;
+}
+
+body.pgd-figma-admin #adminmenu li.current div.wp-menu-image::before,
+body.pgd-figma-admin #adminmenu li.wp-has-current-submenu div.wp-menu-image::before,
+body.pgd-figma-admin #adminmenu li.pgd-sub-open div.wp-menu-image::before,
+body.pgd-figma-admin #adminmenu li.menu-top:hover div.wp-menu-image::before {
+	color: #ffffff !important;
+}
+
+body.pgd-figma-admin #adminmenu div.wp-menu-name {
+	padding: 6px 26px 6px 10px !important;
+	line-height: 1.35 !important;
+	font-size: 13.5px !important;
+	white-space: normal;
+}
+
+/* Smooth rotating chevron for items with submenus */
+body.pgd-figma-admin ul#adminmenu li.wp-has-submenu > a.menu-top::after,
+body.pgd-figma-admin ul#adminmenu li.wp-has-submenu.opensub > a.menu-top::after,
+body.pgd-figma-admin ul#adminmenu li.wp-has-submenu:hover > a.menu-top::after,
+body.pgd-figma-admin ul#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu::after {
+	content: "\f345" !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	font-family: dashicons !important;
+	font-size: 12px !important;
+	line-height: 1 !important;
+	position: absolute !important;
+	right: 12px !important;
+	top: 50% !important;
+	transform: translateY(-50%) rotate(0deg) !important;
+	color: rgba(255, 255, 255, 0.65) !important;
+	border: none !important;
+	background: transparent !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	width: 14px !important;
+	height: 14px !important;
+	pointer-events: none !important;
+	transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+body.pgd-figma-admin ul#adminmenu li.pgd-sub-open > a.menu-top::after,
+body.pgd-figma-admin ul#adminmenu li.pgd-sub-open.opensub > a.menu-top::after,
+body.pgd-figma-admin ul#adminmenu li.pgd-sub-open:hover > a.menu-top::after,
+body.pgd-figma-admin ul#adminmenu li.pgd-sub-open.wp-has-current-submenu > a.wp-has-current-submenu::after,
+body.pgd-figma-admin:not(.folded) ul#adminmenu li.wp-has-current-submenu:not(:has(> .pgd-sub-collapse)) > a.wp-has-current-submenu::after {
+	content: "\f345" !important;
+	display: inline-flex !important;
+	transform: translateY(-50%) rotate(90deg) !important;
+	color: #ffffff !important;
+}
+
+body.pgd-figma-admin.folded ul#adminmenu li.wp-has-submenu > a.menu-top::after,
+body.pgd-figma-admin.folded ul#adminmenu li.wp-has-current-submenu > a.wp-has-current-submenu::after {
+	display: none !important;
+}
+
+/* Remove default WP triangle arrow on active leaf menu (no submenu) */
+body.pgd-figma-admin #adminmenu li.wp-has-current-submenu::after,
+body.pgd-figma-admin #adminmenu li.current::after,
+body.pgd-figma-admin ul#adminmenu > li.current:not(.wp-has-submenu) > a.current::after {
+	display: none !important;
+	border: none !important;
+}
+
+/* Keep top-level link full width inside padded menu */
+body.pgd-figma-admin #adminmenu a.menu-top {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* Base seamless tree-line submenu styling (applies ALWAYS, even before/without JS wrapper) */
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu ul.wp-submenu,
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-current-submenu.opensub ul.wp-submenu,
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu.opensub ul.wp-submenu {
+	position: static !important;
+	float: none !important;
+	width: auto !important;
+	min-width: 0 !important;
+	left: auto !important;
+	right: auto !important;
+	top: auto !important;
+	margin: 4px 0 8px 24px !important;
+	padding: 2px 0 2px 14px !important;
+	box-sizing: border-box !important;
+	background: transparent !important;
+	border: none !important;
+	border-left: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+/* Pre-JS anti-flash: only current submenu visible before wrapper mounts */
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu > ul.wp-submenu {
+	display: none;
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu.wp-has-current-submenu > ul.wp-submenu {
+	display: block;
+}
+
+/* Smooth GPU CSS Grid accordion (single-open, zero layout snap) */
+body.pgd-figma-admin:not(.folded) #adminmenu .pgd-sub-collapse {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	visibility: hidden;
+	margin: 0 0 0 24px;
+	pointer-events: none;
+	transition:
+		grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+		margin 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0s linear 0.36s;
+	will-change: grid-template-rows, opacity;
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu.pgd-sub-open > .pgd-sub-collapse {
+	grid-template-rows: 1fr;
+	opacity: 1;
+	visibility: visible;
+	margin: 4px 0 8px 24px;
+	pointer-events: auto;
+	transition:
+		grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+		margin 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0s linear 0s;
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu .pgd-sub-collapse-inner {
+	overflow: hidden;
+	min-height: 0;
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu .pgd-sub-collapse-inner > ul.wp-submenu,
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-current-submenu.opensub .pgd-sub-collapse-inner > ul.wp-submenu,
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu.opensub .pgd-sub-collapse-inner > ul.wp-submenu {
+	display: block !important;
+	margin: 0 !important;
+	transform: translateY(-8px);
+	transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu {
+	transform: translateY(0);
+}
+
+/* Subtle staggered cascade for submenu items */
+body.pgd-figma-admin:not(.folded) #adminmenu .pgd-sub-collapse-inner > ul.wp-submenu > li {
+	opacity: 0;
+	transform: translateX(-6px);
+	transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li {
+	opacity: 1;
+	transform: translateX(0);
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li:nth-child(2) { transition-delay: 20ms; }
+body.pgd-figma-admin:not(.folded) #adminmenu li.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li:nth-child(3) { transition-delay: 40ms; }
+body.pgd-figma-admin:not(.folded) #adminmenu li.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li:nth-child(4) { transition-delay: 60ms; }
+body.pgd-figma-admin:not(.folded) #adminmenu li.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li:nth-child(5) { transition-delay: 80ms; }
+body.pgd-figma-admin:not(.folded) #adminmenu li.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li:nth-child(6) { transition-delay: 100ms; }
+body.pgd-figma-admin:not(.folded) #adminmenu li.pgd-sub-open .pgd-sub-collapse-inner > ul.wp-submenu > li:nth-child(n+7) { transition-delay: 120ms; }
+
+body.pgd-figma-admin #adminmenu.pgd-no-anim .pgd-sub-collapse,
+body.pgd-figma-admin #adminmenu.pgd-no-anim .pgd-sub-collapse-inner > ul.wp-submenu,
+body.pgd-figma-admin #adminmenu.pgd-no-anim .pgd-sub-collapse-inner > ul.wp-submenu > li,
+body.pgd-figma-admin #adminmenu.pgd-no-anim li.wp-has-submenu > a.menu-top::after {
+	transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body.pgd-figma-admin #adminmenu .pgd-sub-collapse,
+	body.pgd-figma-admin #adminmenu .pgd-sub-collapse-inner > ul.wp-submenu,
+	body.pgd-figma-admin #adminmenu .pgd-sub-collapse-inner > ul.wp-submenu > li,
+	body.pgd-figma-admin ul#adminmenu li.wp-has-submenu > a.menu-top::after {
+		transition: none !important;
+	}
+}
+
+body.pgd-figma-admin:not(.folded) #adminmenu li.wp-has-submenu .wp-submenu .wp-submenu-head {
+	display: none !important;
+}
+
+/* Folded mode: flatten accordion wrapper so hover flyout works normally */
+body.pgd-figma-admin.folded #adminmenu .pgd-sub-collapse,
+body.pgd-figma-admin.folded #adminmenu .pgd-sub-collapse-inner {
+	display: contents !important;
+}
+
+/* Submenu flyout only when sidebar is folded */
+body.pgd-figma-admin.folded #adminmenu .wp-not-current-submenu .wp-submenu,
+body.pgd-figma-admin.folded #adminmenu .wp-has-current-submenu .wp-submenu {
+	position: absolute !important;
+	left: calc(var(--pgd-sidebar-folded-w) + 8px) !important;
+	width: auto !important;
+	min-width: 236px !important;
+	border-radius: 8px !important;
+	background: var(--pgd-navy-700) !important;
+	box-shadow: 0 12px 30px rgba(3, 28, 48, 0.42) !important;
+	border: 1px solid rgba(255, 255, 255, 0.14) !important;
+	padding: 6px !important;
+	margin: 0 !important;
+}
+
+body.pgd-figma-admin.folded #adminmenu li.wp-has-submenu.opensub .wp-submenu,
+body.pgd-figma-admin.folded #adminmenu li.wp-has-submenu:hover .wp-submenu {
+	display: block !important;
+}
+
+body.pgd-figma-admin #adminmenu .wp-submenu .wp-submenu-head {
+	font-size: 12.5px !important;
+	font-weight: 700 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: #ffffff !important;
+	padding: 8px 12px !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+	margin-bottom: 4px;
+}
+
+body.pgd-figma-admin #adminmenu .wp-submenu li {
+	margin: 2px 0 !important;
+	padding: 0 !important;
+	width: 100%;
+	background: transparent !important;
+	position: relative;
+}
+
+body.pgd-figma-admin #adminmenu .wp-submenu a,
+body.pgd-figma-admin #adminmenu .wp-has-current-submenu .wp-submenu a {
+	display: block !important;
+	width: 100% !important;
+	box-sizing: border-box !important;
+	background: transparent !important;
+	color: rgba(255, 255, 255, 0.78) !important;
+	font-size: 13px !important;
+	font-weight: 400 !important;
+	padding: 7px 10px !important;
+	border-radius: 6px !important;
+	border: none !important;
+	line-height: 1.4 !important;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	position: relative;
+	transition: background-color 0.15s ease, color 0.15s ease;
+	box-shadow: none !important;
+}
+
+body.pgd-figma-admin #adminmenu .wp-submenu a::before {
+	display: none !important;
+	content: none !important;
+}
+
+body.pgd-figma-admin #adminmenu .wp-submenu a:hover,
+body.pgd-figma-admin #adminmenu .wp-submenu a:focus,
+body.pgd-figma-admin #adminmenu .wp-has-current-submenu .wp-submenu a:hover,
+body.pgd-figma-admin #adminmenu .wp-has-current-submenu .wp-submenu a:focus {
+	background: rgba(255, 255, 255, 0.09) !important;
+	color: #ffffff !important;
+	box-shadow: none !important;
+}
+
+body.pgd-figma-admin #adminmenu .wp-submenu li.current a,
+body.pgd-figma-admin #adminmenu .wp-submenu li.current a:hover,
+body.pgd-figma-admin #adminmenu .wp-submenu li.current a:focus {
+	background: rgba(0, 104, 181, 0.65) !important;
+	color: #ffffff !important;
+	font-weight: 500 !important;
+	box-shadow: none !important;
+}
+
+/* Crisp sky-blue active marker overlapping the vertical guide line */
+body.pgd-figma-admin:not(.folded) #adminmenu .wp-submenu li.current::before {
+	content: "";
+	position: absolute;
+	left: -15.5px;
+	top: 6px;
+	bottom: 6px;
+	width: 2px;
+	border-radius: 2px;
+	background: #60b8ff;
+}
+
+/* Folded flyout active state */
+body.pgd-figma-admin.folded #adminmenu .wp-has-current-submenu .wp-submenu {
+	background: var(--pgd-navy-700) !important;
+}
+
+body.pgd-figma-admin.folded #adminmenu .wp-submenu li.current a,
+body.pgd-figma-admin.folded #adminmenu .wp-submenu li.current a:hover {
+	background: var(--pgd-blue-500) !important;
+	color: #ffffff !important;
+}
+
+body.pgd-figma-admin.folded #adminmenu .wp-submenu a,
+body.pgd-figma-admin.folded #adminmenu .wp-has-current-submenu .wp-submenu a {
+	padding: 8px 12px !important;
+}
+
+/* Collapse button pinned at bottom of sidebar */
+body.pgd-figma-admin #collapse-menu {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	width: var(--pgd-sidebar-w);
+	background: var(--pgd-navy-800);
+	border-top: 1px solid rgba(255, 255, 255, 0.16);
+	z-index: 9992 !important;
+	padding: 4px 10px;
+	box-sizing: border-box;
+	transition: none;
+}
+
+body.pgd-figma-admin.pgd-motion-ready #collapse-menu {
+	transition: width 0.18s ease;
+}
+
+body.pgd-figma-admin.folded #collapse-menu {
+	width: var(--pgd-sidebar-folded-w);
+	padding: 4px 6px;
+}
+
+body.pgd-figma-admin #collapse-button {
+	width: 100%;
+	height: 40px;
+	color: rgba(255, 255, 255, 0.88) !important;
+	font-size: 13.5px !important;
+	font-weight: 500;
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border-radius: 6px;
+}
+
+body.pgd-figma-admin #collapse-button:hover {
+	background: var(--pgd-navy-700) !important;
+	color: #ffffff !important;
+}
+
+body.pgd-figma-admin #collapse-button .collapse-button-icon {
+	width: auto !important;
+	height: auto !important;
+}
+
+body.pgd-figma-admin #collapse-button .collapse-button-icon::after {
+	color: rgba(255, 255, 255, 0.88) !important;
+	padding: 0 !important;
+}
+
+/* ── Main Content Layout ─────────────────────────────────────────────────── */
+body.pgd-figma-admin #wpcontent,
+body.pgd-figma-admin #wpfooter {
+	margin-left: var(--pgd-sidebar-w) !important;
+	transition: none;
+}
+
+body.pgd-figma-admin.pgd-motion-ready #wpcontent,
+body.pgd-figma-admin.pgd-motion-ready #wpfooter {
+	transition: margin-left 0.18s ease;
+}
+
+body.pgd-figma-admin.folded #wpcontent,
+body.pgd-figma-admin.folded #wpfooter {
+	margin-left: var(--pgd-sidebar-folded-w) !important;
+}
+
+body.pgd-figma-admin #wpcontent {
+	padding: 0 20px 24px !important;
+}
+
+body.pgd-figma-admin #wpbody-content {
+	padding-bottom: 52px;
+}
+
+body.pgd-figma-admin .wrap {
+	margin: 18px 0 0 !important;
+	max-width: none;
+}
+
+/* Page header row (Heading + Primary CTA on right) */
+.pgd-admin-header-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+	flex-wrap: wrap;
+}
+
+body.pgd-figma-admin .wrap > h1,
+body.pgd-figma-admin .wrap > h1.wp-heading-inline {
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	color: var(--pgd-text) !important;
+	line-height: 1.35 !important;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+.pgd-admin-subtitle {
+	font-size: 13.5px;
+	color: var(--pgd-text-sub);
+	margin: 2px 0 0;
+}
+
+body.pgd-figma-admin .wrap hr.wp-header-end {
+	display: none;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+body.pgd-figma-admin .wrap .page-title-action,
+body.pgd-figma-admin .wp-core-ui .button-primary {
+	background: var(--pgd-blue-500) !important;
+	border: 1px solid var(--pgd-blue-500) !important;
+	color: #ffffff !important;
+	height: 36px !important;
+	line-height: 34px !important;
+	padding: 0 14px !important;
+	border-radius: 6px !important;
+	font-size: 13.5px !important;
+	font-weight: 500 !important;
+	text-shadow: none !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.06) !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	top: 0 !important;
+	margin-left: 8px;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+body.pgd-figma-admin .wrap .page-title-action:hover,
+body.pgd-figma-admin .wp-core-ui .button-primary:hover {
+	background: var(--pgd-blue-600) !important;
+	border-color: var(--pgd-blue-600) !important;
+	color: #ffffff !important;
+}
+
+body.pgd-figma-admin .wp-core-ui .button:not(.button-primary):not(.button-link) {
+	background: #ffffff;
+	border: 1px solid var(--pgd-border-strong);
+	color: var(--pgd-text);
+	min-height: 34px;
+	line-height: 32px;
+	padding: 0 12px;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 500;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+body.pgd-figma-admin .wp-core-ui .button:not(.button-primary):not(.button-link):hover {
+	background: #f8fafc;
+	border-color: #94a3b8;
+	color: var(--pgd-text);
+}
+
+/* ── Status Filter Links (.subsubsub) ────────────────────────────────────── */
+body.pgd-figma-admin ul.subsubsub {
+	margin: 8px 0 12px !important;
+	font-size: 13px !important;
+	color: var(--pgd-border-strong);
+	float: none !important;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 2px;
+}
+
+body.pgd-figma-admin ul.subsubsub li a {
+	color: var(--pgd-text-sub);
+	font-weight: 500;
+	padding: 2px 6px;
+	border-radius: 4px;
+	text-decoration: none;
+}
+
+body.pgd-figma-admin ul.subsubsub li a .count {
+	color: inherit;
+	font-weight: 500;
+}
+
+body.pgd-figma-admin ul.subsubsub li a.current {
+	color: var(--pgd-blue-500) !important;
+	font-weight: 700;
+}
+
+body.pgd-figma-admin ul.subsubsub li.trash a {
+	color: var(--pgd-red-600) !important;
+}
+
+/* ── Inputs, Selects & Search Box ────────────────────────────────────────── */
+body.pgd-figma-admin input[type="text"],
+body.pgd-figma-admin input[type="search"],
+body.pgd-figma-admin input[type="url"],
+body.pgd-figma-admin input[type="email"],
+body.pgd-figma-admin input[type="password"],
+body.pgd-figma-admin input[type="number"],
+body.pgd-figma-admin input[type="date"],
+body.pgd-figma-admin input[type="time"],
+body.pgd-figma-admin select {
+	min-height: 36px;
+	border: 1px solid var(--pgd-border-strong);
+	border-radius: 8px;
+	padding: 0 12px;
+	font-size: 13.5px;
+	color: var(--pgd-text);
+	background-color: #ffffff;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+}
+
+body.pgd-figma-admin select {
+	padding-right: 28px;
+}
+
+body.pgd-figma-admin textarea:not(.wp-editor-area) {
+	border: 1px solid var(--pgd-border-strong);
+	border-radius: 8px;
+	padding: 10px 12px;
+	font-size: 13.5px;
+	color: var(--pgd-text);
+	background-color: #ffffff;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+}
+
+body.pgd-figma-admin input:focus,
+body.pgd-figma-admin select:focus,
+body.pgd-figma-admin textarea:focus {
+	border-color: var(--pgd-blue-500) !important;
+	box-shadow: 0 0 0 3px rgba(0, 104, 181, 0.14) !important;
+	outline: none !important;
+}
+
+/* ── Tables (.wp-list-table.widefat) ─────────────────────────────────────── */
+body.pgd-figma-admin .tablenav {
+	height: auto !important;
+	min-height: 44px;
+	margin: 0 !important;
+	padding: 10px 14px;
+	background: #ffffff;
+	border: 1px solid var(--pgd-border);
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+body.pgd-figma-admin .tablenav.top {
+	border-bottom: none;
+	border-radius: 10px 10px 0 0;
+}
+
+body.pgd-figma-admin .tablenav.bottom {
+	border-top: none;
+	border-radius: 0 0 10px 10px;
+}
+
+body.pgd-figma-admin .tablenav .actions {
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+body.pgd-figma-admin .tablenav .tablenav-pages {
+	margin: 0 0 0 auto !important;
+	float: none !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--pgd-text-muted);
+	font-size: 13px;
+}
+
+body.pgd-figma-admin .tablenav-pages .pagination-links {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+body.pgd-figma-admin .tablenav-pages .button,
+body.pgd-figma-admin .tablenav-pages .tablenav-pages-navspan.button {
+	min-width: 32px !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	line-height: 30px !important;
+	padding: 0 6px !important;
+	border-radius: 6px !important;
+	border: 1px solid var(--pgd-border) !important;
+	background: #ffffff !important;
+	color: var(--pgd-text) !important;
+	text-align: center;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat {
+	border: 1px solid var(--pgd-border) !important;
+	border-radius: 10px;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04) !important;
+	background: #ffffff;
+	overflow: hidden;
+}
+
+body.pgd-figma-admin .tablenav.top + .wp-list-table.widefat,
+body.pgd-figma-admin form > .wp-list-table.widefat {
+	border-radius: 0;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat thead th,
+body.pgd-figma-admin .wp-list-table.widefat tfoot th,
+body.pgd-figma-admin .wp-list-table.widefat thead td {
+	background: #f8fafc !important;
+	border-bottom: 1px solid var(--pgd-border) !important;
+	color: var(--pgd-text-sub) !important;
+	font-size: 11.5px !important;
+	font-weight: 600 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	padding: 11px 12px !important;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat tbody tr {
+	background: #ffffff !important;
+	transition: background-color 0.12s ease;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat.striped > tbody > :nth-child(odd) {
+	background: #ffffff !important;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat tbody tr:hover {
+	background: #f8fafc !important;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat tbody td,
+body.pgd-figma-admin .wp-list-table.widefat tbody th {
+	border-bottom: 1px solid #f1f5f9 !important;
+	padding: 12px !important;
+	font-size: 13.5px;
+	color: var(--pgd-text);
+	vertical-align: middle;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat a {
+	color: var(--pgd-blue-500);
+	text-decoration: none;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat a:hover {
+	text-decoration: underline;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat .row-title {
+	color: var(--pgd-text) !important;
+	font-weight: 600 !important;
+	font-size: 13.5px !important;
+}
+
+body.pgd-figma-admin .wp-list-table.widefat .row-title:hover {
+	color: var(--pgd-blue-500) !important;
+}
+
+/* Search box toolbar alignment on edit.php */
+body.pgd-figma-admin p.search-box {
+	float: none !important;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 10px !important;
+}
+
+/* ── Postboxes / Cards / KPIs ────────────────────────────────────────────── */
+body.pgd-figma-admin .postbox,
+body.pgd-figma-admin .card,
+body.pgd-figma-admin .pgd-rp-kpi,
+body.pgd-figma-admin .pgd-fb-kpi,
+body.pgd-figma-admin .pgd-panel {
+	background: #ffffff !important;
+	border: 1px solid var(--pgd-border) !important;
+	border-radius: 10px !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04) !important;
+}
+
+body.pgd-figma-admin .postbox .postbox-header {
+	border-bottom: 1px solid var(--pgd-border) !important;
+	padding: 4px 12px;
+}
+
+body.pgd-figma-admin .postbox .postbox-header h2 {
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	color: var(--pgd-text) !important;
+}
+
+/* ── Modals (.pgd-modal) ─────────────────────────────────────────────────── */
+body.pgd-figma-admin .pgd-modal-backdrop {
+	background: rgba(15, 23, 42, 0.5) !important;
+	backdrop-filter: blur(2px);
+}
+
+body.pgd-figma-admin .pgd-modal-dialog {
+	border-radius: 12px !important;
+	border: 1px solid var(--pgd-border) !important;
+	box-shadow: 0 24px 56px rgba(15, 23, 42, 0.24) !important;
+	overflow: hidden;
+}
+
+body.pgd-figma-admin .pgd-modal-header {
+	background: #ffffff !important;
+	border-bottom: 1px solid var(--pgd-border) !important;
+	padding: 16px 20px !important;
+}
+
+body.pgd-figma-admin .pgd-modal-header h2 {
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	color: var(--pgd-text) !important;
+}
+
+body.pgd-figma-admin .pgd-modal-footer {
+	background: #ffffff;
+	border-top: 1px solid var(--pgd-border) !important;
+	padding: 14px 20px 16px !important;
+	margin-top: 12px !important;
+}
+
+/* ── Notices ─────────────────────────────────────────────────────────────── */
+body.pgd-figma-admin .notice {
+	border-radius: 8px;
+	border-top: 1px solid var(--pgd-border);
+	border-right: 1px solid var(--pgd-border);
+	border-bottom: 1px solid var(--pgd-border);
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+}
+
+/* ── Figma Exact Post List Screen (edit.php.post-type-post — node 3067:10584) ─ */
+body.pgd-figma-admin.edit-php.post-type-post .pgd-admin-header-bar {
+	margin-bottom: 10px;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wrap > h1.wp-heading-inline {
+	font-size: 20px !important;
+	font-weight: 600 !important;
+	line-height: 30px !important;
+	color: #181d27 !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-admin-subtitle {
+	font-size: 14px;
+	line-height: 20px;
+	color: #535862;
+	margin: 2px 0 0;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-admin-header-right .page-title-action {
+	height: 36px !important;
+	line-height: 36px !important;
+	padding: 0 14px !important;
+	border-radius: 6px !important;
+	background: #0068b5 !important;
+	border-color: #0068b5 !important;
+	font-size: 14px !important;
+	font-weight: 500 !important;
+	margin-left: 0 !important;
+	gap: 6px;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-admin-header-right .page-title-action:hover {
+	background: #005596 !important;
+	border-color: #005596 !important;
+}
+
+/* Status filter row (node 3067:12269) */
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub {
+	margin: 0 0 12px !important;
+	padding: 0 !important;
+	gap: 0 !important;
+	font-size: 0 !important; /* hide WP native pipe text nodes */
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li {
+	display: inline-flex;
+	align-items: center;
+	font-size: 12px;
+	line-height: 16px;
+	position: relative;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li + li::before {
+	content: "";
+	display: inline-block;
+	width: 1px;
+	height: 14px;
+	background: #e2e8f0;
+	margin: 0 6px;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li a {
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	padding: 2px 6px !important;
+	border-radius: 4px;
+	color: #3265e6;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.all a,
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li a.current {
+	color: #535862 !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.mine a,
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.publish a,
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.draft a,
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.pending a {
+	color: #3265e6;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.trash a {
+	color: #d92d20 !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li a:hover {
+	background: #eff6ff;
+	text-decoration: none;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post ul.subsubsub li.trash a:hover {
+	background: #fef2f2;
+}
+
+/* Single unified white card wrapper (node 3067:10589) */
+.pgd-figma-table-card,
+.pgd-generic-list-card {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+	overflow: hidden;
+	margin-top: 8px;
+}
+
+/* Always hide top pagination on all WordPress core list tables (Figma only has bottom footer pagination) */
+body.pgd-figma-admin.edit-php .tablenav.top .tablenav-pages,
+body.pgd-figma-admin.upload-php .tablenav.top .tablenav-pages,
+body.pgd-figma-admin.edit-comments-php .tablenav.top .tablenav-pages,
+body.pgd-figma-admin.edit-tags-php .tablenav.top .tablenav-pages,
+body.pgd-figma-admin.users-php .tablenav.top .tablenav-pages,
+body.pgd-figma-admin.plugins-php .tablenav.top .tablenav-pages,
+.pgd-generic-list-card .tablenav.top .tablenav-pages,
+.pgd-generic-list-card .tablenav.bottom {
+	display: none !important;
+}
+
+.pgd-generic-list-card .tablenav.top {
+	margin: 0 !important;
+	padding: 12px 14px !important;
+	height: auto !important;
+	background: #ffffff;
+	display: flex !important;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.pgd-generic-list-card .tablenav.top .actions {
+	padding: 0 !important;
+	margin: 0 !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.pgd-generic-list-card .tablenav.top select,
+.pgd-generic-list-card .tablenav.top input[type="search"],
+.pgd-generic-list-card .tablenav.top input[type="text"] {
+	height: 36px !important;
+	min-height: 36px !important;
+	border: 1px solid #cbd5e1 !important;
+	border-radius: 8px !important;
+	font-size: 13.5px !important;
+	color: #181d27 !important;
+	background-color: #ffffff !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05) !important;
+	margin: 0 !important;
+}
+
+.pgd-generic-list-card .tablenav.top .button,
+.pgd-generic-list-card .tablenav.top input[type="submit"] {
+	height: 36px !important;
+	line-height: 34px !important;
+	padding: 0 14px !important;
+	border-radius: 8px !important;
+	margin: 0 !important;
+}
+
+.pgd-generic-list-card .tablenav.top .view-switch {
+	margin: 0 0 0 auto !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.pgd-generic-list-card .tablenav.top .view-switch a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+	border: 1px solid #e2e8f0;
+}
+
+.pgd-generic-list-card .pgd-figma-table-scroll {
+	width: 100%;
+	overflow-x: auto;
+	background: #ffffff;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat {
+	border: none !important;
+	border-top: 1px solid #e2e8f0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	margin: 0 !important;
+	width: 100% !important;
+	border-collapse: collapse;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat tfoot {
+	display: none !important;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat thead th,
+.pgd-generic-list-card .wp-list-table.widefat thead td {
+	background: #f8fafc !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+	color: #181d27 !important;
+	font-size: 12px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	padding: 10px 14px !important;
+	vertical-align: middle !important;
+	white-space: nowrap;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat thead th a {
+	color: #181d27 !important;
+	padding: 0 !important;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat tbody tr {
+	background: #ffffff !important;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat tbody tr:hover {
+	background: #f8fafc !important;
+}
+
+.pgd-generic-list-card .wp-list-table.widefat tbody td,
+.pgd-generic-list-card .wp-list-table.widefat tbody th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+	font-size: 13.5px !important;
+	line-height: 1.45 !important;
+	color: #181d27 !important;
+	vertical-align: middle !important;
+}
+
+.pgd-generic-list-card .pgd-figma-pag-perpage select {
+	width: 68px !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 22px 0 10px !important;
+	border-radius: 8px !important;
+	border: 1px solid #cbd5e1 !important;
+	font-size: 13.5px !important;
+	color: #181d27 !important;
+}
+
+/* Move core list-table search box neatly into card toolbar when wrapped */
+.pgd-generic-list-card .pgd-generic-search-slot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 12px 14px 0;
+	flex-wrap: wrap;
+}
+
+.pgd-generic-list-card .pgd-generic-search-slot p.search-box {
+	float: none !important;
+	margin: 0 !important;
+	display: flex !important;
+	align-items: center;
+	gap: 8px;
+}
+
+.pgd-generic-list-card .pgd-generic-search-slot input[type="search"] {
+	width: 240px !important;
+	height: 36px !important;
+	padding: 0 12px 0 36px !important;
+	border: 1px solid #cbd5e1 !important;
+	border-radius: 8px !important;
+	font-size: 14px !important;
+	background-color: #ffffff !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a4a7ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: 11px center !important;
+	background-size: 16px 16px !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05) !important;
+	margin: 0 !important;
+}
+
+.pgd-generic-list-card .pgd-generic-search-slot input[type="submit"] {
+	height: 36px !important;
+	line-height: 34px !important;
+	padding: 0 14px !important;
+	border-radius: 8px !important;
+	margin: 0 !important;
+}
+
+/* Filter toolbar (node 3067:14698) */
+.pgd-figma-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px;
+	background: #ffffff;
+	flex-wrap: wrap;
+}
+
+.pgd-figma-toolbar-left {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.pgd-figma-toolbar-right {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-toolbar p.search-box {
+	margin: 0 !important;
+	padding: 0 !important;
+	display: flex !important;
+	align-items: center;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-toolbar #post-search-input {
+	width: 220px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	padding: 0 12px 0 36px !important;
+	border: 1px solid #cbd5e1 !important;
+	border-radius: 8px !important;
+	font-size: 14px !important;
+	color: #181d27 !important;
+	background-color: #ffffff !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a4a7ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: 11px center !important;
+	background-size: 16px 16px !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05) !important;
+	margin: 0 !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-toolbar #post-search-input::placeholder {
+	color: #a4a7ae;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-toolbar #search-submit {
+	display: none !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-toolbar select {
+	width: 156px !important;
+	height: 36px !important;
+	min-height: 36px !important;
+	padding: 0 28px 0 12px !important;
+	border: 1px solid #cbd5e1 !important;
+	border-radius: 8px !important;
+	font-size: 14px !important;
+	color: #535862 !important;
+	background-color: #ffffff !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05) !important;
+	margin: 0 !important;
+	float: none !important;
+}
+
+/* Square icon action buttons (refresh, history, export) */
+.pgd-toolbar-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 6px;
+	border: 1px solid #cbd5e1;
+	background: #ffffff;
+	color: #535862;
+	cursor: pointer;
+	text-decoration: none;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05);
+	transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+	padding: 0;
+}
+
+.pgd-toolbar-icon-btn:hover {
+	background: #f8fafc;
+	border-color: #94a3b8;
+	color: #181d27;
+}
+
+/* Bulk bar appears only when rows are checked */
+.pgd-figma-bulk-bar {
+	display: none;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 14px;
+	background: #eff6ff;
+	border-top: 1px solid #dbeafe;
+	font-size: 13px;
+	color: #1e3a8a;
+}
+
+.pgd-figma-bulk-bar.is-visible {
+	display: flex;
+}
+
+/* Hide redundant WP native nav chrome on edit.php when wrapped by Figma card */
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-table-card .tablenav.top,
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-table-card .tablenav.bottom {
+	display: none !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-table-scroll {
+	width: 100%;
+	overflow-x: auto;
+	background: #ffffff;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat {
+	border: none !important;
+	border-top: 1px solid #e2e8f0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	margin: 0 !important;
+	width: 100% !important;
+	min-width: 960px;
+	border-collapse: collapse;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tfoot {
+	display: none !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat thead th,
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat thead td {
+	height: 44px;
+	padding: 0 14px !important;
+	background: #f8fafc !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	color: #535862 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	vertical-align: middle;
+	position: relative;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat thead th:not(:last-child):not(.check-column)::after {
+	content: "";
+	position: absolute;
+	right: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 1px;
+	height: 16px;
+	background: #e2e8f0;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat thead th a {
+	color: #535862 !important;
+	padding: 0 !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat thead .check-column {
+	width: 44px !important;
+	padding: 0 0 0 14px !important;
+	vertical-align: middle;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tbody tr {
+	height: 56px;
+	background: #ffffff !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tbody tr:hover,
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tbody tr:hover td.column-pgd_actions {
+	background: #f8fafc !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tbody td,
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tbody th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+	font-size: 13.5px !important;
+	line-height: 1.45 !important;
+	color: #181d27 !important;
+	vertical-align: middle !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table.widefat tbody th.check-column {
+	padding: 0 0 0 14px !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table input[type="checkbox"] {
+	width: 16px !important;
+	height: 16px !important;
+	border-radius: 4px !important;
+	border: 1px solid #cbd5e1 !important;
+	margin: 0 !important;
+	box-shadow: none !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table .row-title {
+	font-size: 13.5px !important;
+	font-weight: 500 !important;
+	color: #181d27 !important;
+	line-height: 1.45 !important;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table .row-title:hover {
+	color: #0068b5 !important;
+}
+
+/* Hide native text row-actions under title — we use Figma icon column THAO TÁC */
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table .row-actions {
+	display: none !important;
+}
+
+.pgd-cell-stt {
+	color: #181d27;
+	font-weight: 400;
+}
+
+.pgd-cell-link-tag {
+	color: #3265e6;
+	font-weight: 500;
+}
+
+.pgd-cell-link-tag.is-urgent {
+	color: #d92d20;
+}
+
+.pgd-cell-link-tag.is-notice {
+	color: #d97706;
+}
+
+.pgd-cell-note {
+	color: #d92d20;
+	font-size: 12px;
+	margin-top: 2px;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table td.column-pgd_author a,
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table td.column-categories a {
+	color: #3265e6 !important;
+	font-weight: 500;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table td.column-pgd_comments a {
+	color: #181d27 !important;
+	font-weight: 400;
+}
+
+/* Sticky right THAO TÁC column (node 3072:10632) */
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table th.column-pgd_actions,
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table td.column-pgd_actions {
+	position: sticky;
+	right: 0;
+	width: 120px !important;
+	min-width: 120px;
+	border-left: 1px solid #e2e8f0 !important;
+	text-align: center !important;
+	z-index: 2;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table th.column-pgd_actions {
+	background: #f8fafc !important;
+	z-index: 3;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .wp-list-table td.column-pgd_actions {
+	background: #ffffff !important;
+}
+
+.pgd-row-icon-actions {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+}
+
+.pgd-icon-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	color: #717680 !important;
+	text-decoration: none !important;
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pgd-icon-btn:hover {
+	background: #f1f5f9;
+	color: #0068b5 !important;
+	text-decoration: none !important;
+}
+
+.pgd-icon-btn.is-delete:hover {
+	background: #fef2f2;
+	color: #d92d20 !important;
+}
+
+.pgd-icon-btn.is-restore:hover {
+	background: #ecfdf5;
+	color: #059669 !important;
+}
+
+/* Footer pagination (node 3072:10766) */
+.pgd-figma-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 24px;
+	border-top: 1px solid #e2e8f0;
+	background: #ffffff;
+	flex-wrap: wrap;
+}
+
+.pgd-figma-pag-info {
+	font-size: 13.5px;
+	font-weight: 500;
+	color: #717680;
+}
+
+.pgd-figma-pag-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pgd-figma-pag-perpage {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13.5px;
+	font-weight: 500;
+	color: #717680;
+}
+
+body.pgd-figma-admin.edit-php.post-type-post .pgd-figma-pag-perpage select {
+	width: 68px !important;
+	height: 32px !important;
+	min-height: 32px !important;
+	padding: 0 22px 0 10px !important;
+	border-radius: 8px !important;
+	border: 1px solid #cbd5e1 !important;
+	font-size: 13.5px !important;
+	color: #181d27 !important;
+}
+
+.pgd-figma-pag-btns {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.pgd-pag-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+	border: 1px solid transparent;
+	background: #ffffff;
+	color: #535862 !important;
+	text-decoration: none !important;
+	transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pgd-pag-btn:hover:not(.is-disabled) {
+	background: #f8fafc;
+	border-color: #e2e8f0;
+	color: #181d27 !important;
+}
+
+.pgd-pag-btn.is-disabled {
+	color: #cbd5e1 !important;
+	pointer-events: none;
+}
+
+/* ── Figma Hover Menu Flyout (folded mode — node 3091:9517) ──────────────── */
+body.pgd-figma-admin.folded #adminmenu .wp-not-current-submenu .wp-submenu,
+body.pgd-figma-admin.folded #adminmenu .wp-has-current-submenu .wp-submenu {
+	border-radius: 6px !important;
+	background: #00477e !important;
+	padding: 0 0 6px !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05), 0 12px 28px rgba(3, 28, 48, 0.36) !important;
+	border: none !important;
+	overflow: hidden;
+}
+
+body.pgd-figma-admin.folded #adminmenu .wp-submenu .wp-submenu-head {
+	font-size: 14px !important;
+	line-height: 20px !important;
+	font-weight: 600 !important;
+	padding: 10px 12px !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+	margin-bottom: 6px !important;
+}
+
+body.pgd-figma-admin.folded #adminmenu .wp-submenu a,
+body.pgd-figma-admin.folded #adminmenu .wp-has-current-submenu .wp-submenu a {
+	font-size: 15px !important;
+	line-height: 22px !important;
+	font-weight: 500 !important;
+	padding: 8px 12px !important;
+	margin: 0 6px !important;
+	width: calc(100% - 12px) !important;
+	border-radius: 6px !important;
+	color: #ffffff !important;
+}
+
+/* ── Figma Media Library Grid & Table (nodes 3074:24432 & 3074:27982) ────── */
+body.pgd-figma-admin.upload-php .pgd-admin-header-bar {
+	margin-bottom: 12px;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+	padding: 12px 14px 18px;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid .media-toolbar {
+	background: #ffffff !important;
+	border: none !important;
+	box-shadow: none !important;
+	padding: 0 0 12px !important;
+	height: auto !important;
+	margin: 0 !important;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid .media-toolbar-secondary,
+body.pgd-figma-admin.upload-php .media-frame.mode-grid .media-toolbar-primary {
+	float: none !important;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	max-width: none !important;
+	height: auto !important;
+	margin: 0 !important;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid .media-toolbar select,
+body.pgd-figma-admin.upload-php .media-frame.mode-grid .media-toolbar input[type="search"] {
+	height: 36px !important;
+	min-height: 36px !important;
+	border: 1px solid #cbd5e1 !important;
+	border-radius: 8px !important;
+	font-size: 13.5px !important;
+	margin: 0 !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05) !important;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid .media-toolbar input[type="search"] {
+	width: 220px !important;
+	padding: 0 12px 0 36px !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a4a7ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: 11px center !important;
+	background-size: 16px 16px !important;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid ul.attachments {
+	display: grid !important;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 14px;
+	padding: 4px 0 0 !important;
+	margin: 0 !important;
+}
+
+@media (max-width: 1280px) {
+	body.pgd-figma-admin.upload-php .media-frame.mode-grid ul.attachments {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+@media (max-width: 960px) {
+	body.pgd-figma-admin.upload-php .media-frame.mode-grid ul.attachments {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid li.attachment {
+	width: auto !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	float: none !important;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid li.attachment .attachment-preview {
+	border-radius: 8px !important;
+	overflow: hidden;
+	border: 1px solid #e2e8f0 !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04) !important;
+	background: #f8fafc !important;
+	transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid li.attachment:hover .attachment-preview {
+	border-color: #94a3b8 !important;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.pgd-figma-admin.upload-php .media-frame.mode-grid li.attachment .thumbnail::after {
+	box-shadow: none !important;
+}
+
+body.pgd-figma-admin.upload-php .pgd-generic-list-card td.column-title .media-icon img {
+	width: 52px !important;
+	height: 40px !important;
+	object-fit: cover;
+	border-radius: 6px;
+	border: 1px solid #e2e8f0;
+}
+
+body.pgd-figma-admin.upload-php .pgd-generic-list-card td.column-title .filename {
+	color: #717680;
+	font-size: 12.5px;
+	margin-top: 2px;
+}
+
+body.pgd-figma-admin.upload-php .pgd-generic-list-card td.column-author a,
+body.pgd-figma-admin.upload-php .pgd-generic-list-card td.column-parent a {
+	color: #3265e6 !important;
+	font-weight: 500;
+}
+
+/* ── Figma Add/Edit Post & Page Screen (nodes 3072:12248 & 3076:35054) ───── */
+.pgd-editor-topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 14px;
+	padding: 4px 0;
+	flex-wrap: wrap;
+}
+
+.pgd-editor-topbar-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pgd-editor-back-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 6px;
+	color: #535862 !important;
+	text-decoration: none !important;
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pgd-editor-back-btn:hover {
+	background: #e2e8f0;
+	color: #181d27 !important;
+}
+
+.pgd-editor-topbar-title {
+	margin: 0 !important;
+	font-size: 20px !important;
+	font-weight: 600 !important;
+	color: #181d27 !important;
+	line-height: 28px !important;
+}
+
+.pgd-editor-topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.pgd-editor-btn-cancel {
+	height: 36px;
+	padding: 0 14px;
+	border-radius: 6px;
+	border: 1px solid #cbd5e1;
+	background: #ffffff;
+	color: #414651 !important;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.pgd-editor-btn-cancel:hover {
+	background: #f8fafc;
+	border-color: #94a3b8;
+	color: #181d27 !important;
+}
+
+.pgd-editor-btn-submit {
+	height: 36px;
+	padding: 0 16px;
+	border-radius: 6px;
+	border: 1px solid #0068b5;
+	background: #0068b5;
+	color: #ffffff;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.pgd-editor-btn-submit:hover {
+	background: #005596;
+	border-color: #005596;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) .wrap > .pgd-admin-header-bar.pgd-editor-replaced {
+	display: none !important;
+}
+
+.pgd-editor-main-card {
+	background: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	padding: 16px;
+	margin-bottom: 16px;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04);
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #titlediv #titlewrap {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #titlediv #titlewrap .pgd-title-label {
+	font-size: 14px !important;
+	font-weight: 500 !important;
+	color: #414651 !important;
+	min-width: 112px;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #titlediv #title {
+	height: 40px !important;
+	line-height: 38px !important;
+	padding: 0 14px !important;
+	border: 1px solid #cbd5e1 !important;
+	border-radius: 8px !important;
+	font-size: 14.5px !important;
+	color: #181d27 !important;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.04) !important;
+	background: #ffffff !important;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #wp-content-editor-container,
+body.pgd-figma-admin:is(.post-php, .post-new-php) .mce-tinymce.mce-container {
+	border: 1px solid #e2e8f0 !important;
+	border-radius: 8px !important;
+	overflow: hidden;
+	box-shadow: none !important;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) div.mce-toolbar-grp {
+	background: #f8fafc !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+}
+
+/* Soft blue Lưu ý callout inside Thông tin bổ sung */
+body.pgd-figma-admin:is(.post-php, .post-new-php) #pgd_post_extra_meta .pgd-featured-hint {
+	background: #eff6ff !important;
+	border: 1px solid #bfdbfe !important;
+	border-radius: 8px !important;
+	padding: 12px 14px !important;
+	color: #1e3a8a !important;
+	font-size: 13px !important;
+	font-style: normal !important;
+	line-height: 1.55 !important;
+	margin: 0 0 14px !important;
+}
+
+/* Right sidebar metabox polish: Featured Image dashed dropzone & Category tabs */
+body.pgd-figma-admin:is(.post-php, .post-new-php) #postimagediv .inside {
+	padding: 14px !important;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #postimagediv .hide-if-no-js:has(> #set-post-thumbnail:not(:has(img))) {
+	margin: 0 !important;
+	border: 1.5px dashed #cbd5e1;
+	border-radius: 10px;
+	background: #f8fafc;
+	padding: 24px 16px;
+	text-align: center;
+	transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #postimagediv .hide-if-no-js:has(> #set-post-thumbnail:not(:has(img))):hover {
+	border-color: #0068b5;
+	background: #eff6ff;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #postimagediv #set-post-thumbnail {
+	color: #0068b5 !important;
+	font-weight: 600 !important;
+	text-decoration: none !important;
+	font-size: 13.5px;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #postimagediv #set-post-thumbnail img {
+	border-radius: 8px;
+	border: 1px solid #e2e8f0;
+	width: 100%;
+	height: auto;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #postimagediv #remove-post-thumbnail {
+	color: #d92d20 !important;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #categorydiv ul.category-tabs {
+	display: flex;
+	gap: 16px;
+	border-bottom: 1px solid #e2e8f0;
+	margin: 0 0 10px !important;
+	padding: 0 !important;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #categorydiv ul.category-tabs li {
+	border: none !important;
+	background: transparent !important;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #categorydiv ul.category-tabs li a {
+	display: inline-block;
+	padding: 8px 2px !important;
+	color: #535862 !important;
+	font-weight: 500;
+	border-bottom: 2px solid transparent;
+	text-decoration: none !important;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #categorydiv ul.category-tabs li.tabs a {
+	color: #0068b5 !important;
+	font-weight: 600;
+	border-bottom-color: #0068b5;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #categorydiv .tabs-panel {
+	border: none !important;
+	background: transparent !important;
+	padding: 0 !important;
+	max-height: 220px;
+}
+
+body.pgd-figma-admin:is(.post-php, .post-new-php) #categorydiv #category-add-toggle {
+	color: #0068b5 !important;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* ── Figma Add/Edit Modal Polish (node 3072:12171) ───────────────────────── */
+body.pgd-figma-admin .pgd-modal-dialog,
+body.pgd-figma-admin .pgd-crawl-modal-dialog {
+	border-radius: 10px !important;
+	border: 1px solid #e2e8f0 !important;
+	box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+}
+
+body.pgd-figma-admin .pgd-modal-header,
+body.pgd-figma-admin .pgd-crawl-modal-head {
+	background: #ffffff !important;
+	border-bottom: 1px solid #e2e8f0 !important;
+	padding: 16px 20px !important;
+}
+
+body.pgd-figma-admin .pgd-modal-header h2,
+body.pgd-figma-admin .pgd-crawl-modal-head h3 {
+	color: #181d27 !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+}
+
+body.pgd-figma-admin .pgd-modal-footer,
+body.pgd-figma-admin .pgd-crawl-modal-foot {
+	border-top: 1px solid #e2e8f0 !important;
+	background: #ffffff !important;
+	padding: 12px 20px !important;
+}
+
+/* ── Figma Delete Confirm Popconfirm (exact node 3076:34436) ─────────────── */
+.pgd-popconfirm-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100150;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(15, 23, 42, 0.45);
+	backdrop-filter: blur(2px);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 0.16s ease, visibility 0.16s ease;
+}
+
+.pgd-popconfirm-overlay.is-open {
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.pgd-popconfirm-box {
+	width: 100%;
+	max-width: 400px;
+	background: #ffffff;
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(10, 13, 18, 0.05), 0 20px 44px rgba(15, 23, 42, 0.22);
+	overflow: hidden;
+	position: relative;
+	transform: scale(0.96) translateY(6px);
+	transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pgd-popconfirm-overlay.is-open .pgd-popconfirm-box {
+	transform: scale(1) translateY(0);
+}
+
+.pgd-popconfirm-body {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 24px 48px 16px 16px;
+}
+
+.pgd-popconfirm-icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 9999px;
+	background: #fef3f2;
+	color: #d92d20;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.pgd-popconfirm-text h3 {
+	margin: 0 0 2px !important;
+	font-size: 16px !important;
+	line-height: 24px !important;
+	font-weight: 600 !important;
+	color: #181d27 !important;
+}
+
+.pgd-popconfirm-text p {
+	margin: 0 !important;
+	font-size: 14px !important;
+	line-height: 20px !important;
+	color: #414651 !important;
+}
+
+.pgd-popconfirm-text p strong {
+	font-weight: 500;
+	color: #181d27;
+}
+
+.pgd-popconfirm-close {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	width: 32px;
+	height: 32px;
+	border-radius: 6px;
+	border: none;
+	background: transparent;
+	color: #717680;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pgd-popconfirm-close:hover {
+	background: #f1f5f9;
+	color: #181d27;
+}
+
+.pgd-popconfirm-divider {
+	height: 1px;
+	background: #e2e8f0;
+}
+
+.pgd-popconfirm-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 12px 16px 16px;
+}
+
+.pgd-popconfirm-cancel {
+	height: 36px;
+	padding: 0 14px;
+	border-radius: 6px;
+	border: 1px solid #cbd5e1;
+	background: #ffffff;
+	color: #414651;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.pgd-popconfirm-cancel:hover {
+	background: #f8fafc;
+	border-color: #94a3b8;
+}
+
+.pgd-popconfirm-confirm {
+	height: 36px;
+	padding: 0 14px;
+	border-radius: 6px;
+	border: 1px solid #d92d20;
+	background: #d92d20;
+	color: #ffffff;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.pgd-popconfirm-confirm:hover {
+	background: #b91c1c;
+	border-color: #b91c1c;
+}
+
+/* ── Responsive Safety ───────────────────────────────────────────────────── */
+@media screen and (max-width: 960px) {
+	body.pgd-figma-admin #adminmenuback,
+	body.pgd-figma-admin #adminmenuwrap,
+	body.pgd-figma-admin #adminmenu,
+	body.pgd-figma-admin #collapse-menu {
+		width: var(--pgd-sidebar-folded-w) !important;
+	}
+	body.pgd-figma-admin #wpadminbar {
+		left: var(--pgd-sidebar-folded-w) !important;
+		width: calc(100% - var(--pgd-sidebar-folded-w)) !important;
+	}
+	body.pgd-figma-admin #wpcontent,
+	body.pgd-figma-admin #wpfooter {
+		margin-left: var(--pgd-sidebar-folded-w) !important;
+	}
+	body.pgd-figma-admin .pgd-sidebar-brand-text {
+		display: none;
+	}
+	.pgd-tb-search-form {
+		width: 180px;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	body.pgd-figma-admin #wpadminbar {
+		left: 0 !important;
+		width: 100% !important;
+		height: 52px !important;
+		padding: 0 10px;
+	}
+	body.pgd-figma-admin #wpadminbar #wp-admin-bar-menu-toggle {
+		display: flex !important;
+	}
+	body.pgd-figma-admin #wpcontent,
+	body.pgd-figma-admin #wpfooter {
+		margin-left: 0 !important;
+	}
+	.pgd-tb-search-form {
+		width: 140px;
+	}
+	.pgd-sidebar-brand,
+	body.pgd-figma-admin #collapse-menu {
+		display: none !important;
+	}
+}

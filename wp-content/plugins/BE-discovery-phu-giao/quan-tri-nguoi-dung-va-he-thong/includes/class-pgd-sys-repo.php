@@ -251,7 +251,7 @@ class PGD_Sys_Repo {
 		$roles  = (array) $u->roles;
 		$role   = $roles[0] ?? 'subscriber';
 
-		$role_label = self::ROLE_DEFINITIONS[ $role ]['label'] ?? ( 'administrator' === $role ? 'Quản trị' : ucfirst( $role ) );
+		$role_label = self::ROLE_DEFINITIONS[ $role ]['label'] ?? ( 'administrator' === $role ? 'Quản trị' : ( 'subscriber' === $role ? 'Người dân' : ucfirst( $role ) ) );
 		$scope      = self::get_user_data_scope( $u->ID );
 
 		return array(

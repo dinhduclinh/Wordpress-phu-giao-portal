@@ -558,41 +558,54 @@
 	}
 
 	if ($('#pgd-fb-stats-root').length) {
+		const KPI_ICONS = {
+			total: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+			pending: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+			progress: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>',
+			rate: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+			overdue: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" x2="12" y1="7" y2="11"/><line x1="12" x2="12.01" y1="14" y2="14"/></svg>',
+			sat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 13.5c.7.7 1.6 1 2.5 1s1.8-.3 2.5-1"/></svg>',
+		};
+
 		function renderDetailTable(title, rows) {
 			const list = Array.isArray(rows) ? rows : [];
 			const body = list.length ? list.map((r, idx) => `
 				<tr>
 					<td style="text-align:center;">${idx + 1}</td>
-					<td><strong>${esc(r.label)}</strong></td>
-					<td style="text-align:center;font-weight:600;">${r.total}</td>
-					<td style="text-align:center;color:#15803d;font-weight:600;">${r.resolved}</td>
-					<td style="text-align:center;color:#0369a1;">${r.inProgress}</td>
-					<td style="text-align:center;color:${r.overdue > 0 ? '#b91c1c;font-weight:700' : '#64748b'};">${r.overdue}</td>
+					<td class="pgd-stats-name-cell">${esc(r.label)}</td>
+					<td style="text-align:center;">${r.total}</td>
+					<td style="text-align:center;">${r.resolved}</td>
+					<td style="text-align:center;">${r.inProgress}</td>
+					<td style="text-align:center;color:${r.overdue > 0 ? '#d92d20;font-weight:600' : '#181d27'};">${r.overdue}</td>
 					<td>
-						<div style="display:flex;align-items:center;gap:6px;">
-							<div class="pgd-fb-bar"><span style="width:${r.completionRate || 0}%;"></span></div>
-							<span style="font-size:11px;font-weight:600;min-width:38px;">${r.completionRate || 0}%</span>
+						<div class="pgd-stats-progress-wrap">
+							<div class="pgd-fb-bar"><span style="width:${Math.min(100, Math.max(0, r.completionRate || 0))}%;"></span></div>
+							<span class="pgd-stats-pct">${r.completionRate || 0}%</span>
 						</div>
 					</td>
 				</tr>
-			`).join('') : '<tr><td colspan="7">Chưa có dữ liệu</td></tr>';
+			`).join('') : '<tr><td colspan="7" style="text-align:center;color:#717680;padding:24px;">Chưa có dữ liệu</td></tr>';
 			return `
-				<div class="pgd-fb-section">
-					<h4>${esc(title)}</h4>
-					<table class="wp-list-table widefat fixed striped">
-						<thead>
-							<tr>
-								<th style="width:46px;text-align:center;">STT</th>
-								<th>Nhóm</th>
-								<th style="width:55px;text-align:center;">Tổng</th>
-								<th style="width:65px;text-align:center;">Đã xong</th>
-								<th style="width:65px;text-align:center;">Đang xử lý</th>
-								<th style="width:65px;text-align:center;">Quá hạn</th>
-								<th style="width:120px;">Hoàn thành</th>
-							</tr>
-						</thead>
-						<tbody>${body}</tbody>
-					</table>
+				<div class="pgd-stats-card">
+					<div class="pgd-stats-card-head">
+						<h4>${esc(title)}</h4>
+					</div>
+					<div class="pgd-stats-table-scroll">
+						<table class="pgd-stats-table">
+							<thead>
+								<tr>
+									<th style="width:56px;text-align:center;">STT</th>
+									<th>Nhóm</th>
+									<th style="width:90px;text-align:center;">Tổng</th>
+									<th style="width:100px;text-align:center;">Đã xong</th>
+									<th style="width:110px;text-align:center;">Đang xử lý</th>
+									<th style="width:95px;text-align:center;">Quá hạn</th>
+									<th style="width:200px;">Hoàn thành</th>
+								</tr>
+							</thead>
+							<tbody>${body}</tbody>
+						</table>
+					</div>
 				</div>`;
 		}
 
@@ -602,32 +615,87 @@
 			const urgentRows = urgent.length ? urgent.map((u, idx) => `
 				<tr>
 					<td style="text-align:center;">${idx + 1}</td>
-					<td><code>${esc(u.ticketCode)}</code></td>
-					<td class="title column-title has-row-actions column-primary">
-						<strong><a href="${esc(listUrl)}&feedback_id=${u.id}" class="row-title">${esc(u.title)}</a></strong>
-						<div class="row-actions"><span class="edit"><a href="${esc(listUrl)}&feedback_id=${u.id}">Xử lý ngay</a></span></div>
-					</td>
+					<td><a href="${esc(listUrl)}&feedback_id=${u.id}" class="pgd-stats-code-link">${esc(u.ticketCode)}</a></td>
+					<td><a href="${esc(listUrl)}&feedback_id=${u.id}" class="pgd-stats-title-link">${esc(u.title)}</a></td>
 					<td>${esc(u.area || '-')}</td>
 					<td>${esc(u.assignedDepartment || 'Chưa xác định')}</td>
-					<td>${u.dueDate ? esc(u.dueDate) : '-'}${u.isOverdue ? ' <span class="pgd-fb-badge pgd-fb-badge-overdue">Quá hạn</span>' : ''}</td>
+					<td class="pgd-stats-due-cell">
+						<span>${u.dueDate ? esc(u.dueDate) : '-'}</span>
+						${u.isOverdue ? '<span class="pgd-stats-overdue-pill">Quá hạn</span>' : ''}
+					</td>
 				</tr>
-			`).join('') : '<tr><td colspan="6">Không có phản ánh quá hạn hay khẩn cấp tồn đọng.</td></tr>';
+			`).join('') : '<tr><td colspan="6" style="text-align:center;color:#717680;padding:24px;">Không có phản ánh quá hạn hay khẩn cấp tồn đọng.</td></tr>';
 
 			$('#pgd-fb-stats-root').html(`
-				<div class="pgd-fb-kpis">
-					<div class="pgd-fb-kpi"><div class="kpi-label">Tổng số phản ánh</div><div class="kpi-val">${s.total || 0}</div><div class="kpi-sub">Hợp lệ: ${s.validTotal || 0} | Spam: ${s.spamCount || 0}</div></div>
-					<div class="pgd-fb-kpi"><div class="kpi-label">Chờ kiểm duyệt</div><div class="kpi-val" style="color:#b45309;">${s.pendingCount || 0}</div><div class="kpi-sub">Đã xác minh: ${s.verifiedCount || 0}</div></div>
-					<div class="pgd-fb-kpi"><div class="kpi-label">Đang xử lý</div><div class="kpi-val" style="color:#0369a1;">${s.inProgressCount || 0}</div><div class="kpi-sub">Đã hoàn thành: ${s.resolvedCount || 0}</div></div>
-					<div class="pgd-fb-kpi"><div class="kpi-label">Tỷ lệ hoàn thành</div><div class="kpi-val" style="color:#15803d;">${s.completionRate || 0}%</div><div class="kpi-bar pgd-fb-bar" style="margin-top:6px;"><span style="width:${s.completionRate || 0}%;"></span></div></div>
-					<div class="pgd-fb-kpi"><div class="kpi-label">Phản ánh quá hạn</div><div class="kpi-val" style="color:#b91c1c;">${s.overdueCount || 0}</div><div class="kpi-sub">Cần đôn đốc xử lý ngay</div></div>
-					<div class="pgd-fb-kpi"><div class="kpi-label">Mức độ hài lòng</div><div class="kpi-val" style="color:#047857;">${s.satisfactionRate || 0}%</div><div class="kpi-sub">TB ${s.avgSatisfaction || 0}/5 ★ (${s.satisfactionCnt || 0} lượt đánh giá)</div></div>
+				<div class="pgd-fb-kpis pgd-stats-kpi-grid">
+					<div class="pgd-fb-kpi pgd-stats-kpi">
+						<div class="pgd-stats-kpi-top">
+							<div class="kpi-label">Tổng số phản ánh</div>
+							<span class="pgd-stats-kpi-icon is-total">${KPI_ICONS.total}</span>
+						</div>
+						<div class="kpi-val">${s.total || 0}</div>
+						<div class="kpi-sub">Hợp lệ: ${s.validTotal || 0} | Spam: ${s.spamCount || 0}</div>
+					</div>
+					<div class="pgd-fb-kpi pgd-stats-kpi">
+						<div class="pgd-stats-kpi-top">
+							<div class="kpi-label">Chờ kiểm duyệt</div>
+							<span class="pgd-stats-kpi-icon is-pending">${KPI_ICONS.pending}</span>
+						</div>
+						<div class="kpi-val is-amber">${s.pendingCount || 0}</div>
+						<div class="kpi-sub">Đã xác minh: ${s.verifiedCount || 0}</div>
+					</div>
+					<div class="pgd-fb-kpi pgd-stats-kpi">
+						<div class="pgd-stats-kpi-top">
+							<div class="kpi-label">Đang xử lý</div>
+							<span class="pgd-stats-kpi-icon is-progress">${KPI_ICONS.progress}</span>
+						</div>
+						<div class="kpi-val is-blue">${s.inProgressCount || 0}</div>
+						<div class="kpi-sub">Đã hoàn thành: ${s.resolvedCount || 0}</div>
+					</div>
+					<div class="pgd-fb-kpi pgd-stats-kpi">
+						<div class="pgd-stats-kpi-top">
+							<div class="kpi-label">Tỉ lệ hoàn thành</div>
+							<span class="pgd-stats-kpi-icon is-rate">${KPI_ICONS.rate}</span>
+						</div>
+						<div class="kpi-val is-green">${s.completionRate || 0}%</div>
+						<div class="pgd-fb-bar pgd-stats-kpi-bar"><span style="width:${Math.min(100, Math.max(0, s.completionRate || 0))}%;"></span></div>
+					</div>
+					<div class="pgd-fb-kpi pgd-stats-kpi">
+						<div class="pgd-stats-kpi-top">
+							<div class="kpi-label">Phản ánh quá hạn</div>
+							<span class="pgd-stats-kpi-icon is-overdue">${KPI_ICONS.overdue}</span>
+						</div>
+						<div class="kpi-val is-red">${s.overdueCount || 0}</div>
+						<div class="kpi-sub">Cần đôn đốc xử lý ngay</div>
+					</div>
+					<div class="pgd-fb-kpi pgd-stats-kpi">
+						<div class="pgd-stats-kpi-top">
+							<div class="kpi-label">Mức độ hài lòng</div>
+							<span class="pgd-stats-kpi-icon is-sat">${KPI_ICONS.sat}</span>
+						</div>
+						<div class="kpi-val is-green">${s.satisfactionRate || 0}%</div>
+						<div class="kpi-sub">TB ${s.avgSatisfaction || 0}/5 ★</div>
+					</div>
 				</div>
-				<div class="pgd-fb-section" style="margin-bottom:16px;">
-					<h4>Phản ánh quá hạn &amp; Ưu tiên cao cần xử lý</h4>
-					<table class="wp-list-table widefat fixed striped">
-						<thead><tr><th style="width:46px;text-align:center;">STT</th><th style="width:140px;">Mã PA</th><th>Tiêu đề</th><th style="width:120px;">Địa bàn</th><th style="width:180px;">Bộ phận phụ trách</th><th style="width:160px;">Hạn xử lý</th></tr></thead>
-						<tbody>${urgentRows}</tbody>
-					</table>
+				<div class="pgd-stats-card">
+					<div class="pgd-stats-card-head">
+						<h4>Phản ánh quá hạn &amp; Ưu tiên cao cần xử lý</h4>
+					</div>
+					<div class="pgd-stats-table-scroll">
+						<table class="pgd-stats-table">
+							<thead>
+								<tr>
+									<th style="width:56px;text-align:center;">STT</th>
+									<th style="width:160px;">Mã PA</th>
+									<th>Tiêu đề</th>
+									<th style="width:120px;">Địa bàn</th>
+									<th style="width:180px;">Bộ phận phụ trách</th>
+									<th style="width:190px;">Hạn xử lý</th>
+								</tr>
+							</thead>
+							<tbody>${urgentRows}</tbody>
+						</table>
+					</div>
 				</div>
 				<div class="pgd-fb-stats-tables">
 					${renderDetailTable('Thống kê theo Lĩnh vực', s.byFieldDetail)}
