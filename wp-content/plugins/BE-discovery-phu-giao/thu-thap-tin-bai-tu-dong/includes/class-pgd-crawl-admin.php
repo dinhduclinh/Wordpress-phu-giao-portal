@@ -179,6 +179,7 @@ class PGD_Crawl_Admin {
 										</select>
 									</span>
 									<span class="pgd-sched-weekly pgd-flex-row" style="display:none;">
+										<span>vào</span>
 										<select id="pgd-cr-sched-wd" style="width:auto;">
 											<option value="1">Thứ 2</option>
 											<option value="2">Thứ 3</option>
@@ -190,10 +191,11 @@ class PGD_Crawl_Admin {
 										</select>
 									</span>
 									<span class="pgd-sched-time pgd-flex-row" style="display:none;">
-										<span>Lúc</span>
+										<span>lúc</span>
 										<input type="time" id="pgd-cr-sched-time" value="08:00" style="width:145px;" />
 									</span>
 								</div>
+								<p class="description" id="pgd-cr-sched-preview" style="margin:6px 0 0;font-size:12px;color:#0f766e;"></p>
 							</div>
 							<div class="pgd-meta-field">
 								<label for="pgd-cr-defimg">Ảnh mẫu mặc định riêng</label>

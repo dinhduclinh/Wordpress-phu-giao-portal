@@ -89,11 +89,51 @@
 		}
 	}
 
+	const WEEKDAY_LABELS = {
+		1: 'Thứ 2',
+		2: 'Thứ 3',
+		3: 'Thứ 4',
+		4: 'Thứ 5',
+		5: 'Thứ 6',
+		6: 'Thứ 7',
+		7: 'Chủ nhật',
+	};
+
+	function updateSchedulePreview() {
+		const m = $('#pgd-cr-sched-mode').val();
+		const val = Math.max(1, Number($('#pgd-cr-sched-val').val()) || 1);
+		const u = $('#pgd-cr-sched-unit').val();
+		const time = $('#pgd-cr-sched-time').val() || '08:00';
+		const wd = Number($('#pgd-cr-sched-wd').val()) || 1;
+		const wdLabel = WEEKDAY_LABELS[wd] || 'Thứ 2';
+		let text = '';
+		if (m === 'manual') {
+			text = 'Chỉ chạy khi bấm "Chạy ngay".';
+		} else if (m === 'daily') {
+			text = `Tự động chạy hằng ngày lúc ${time}.`;
+		} else if (m === 'weekly') {
+			text = `Tự động chạy vào ${wdLabel} hằng tuần lúc ${time}.`;
+		} else if (u === 'days') {
+			text = `Tự động chạy mỗi ${val} ngày lúc ${time}.`;
+		} else if (u === 'weeks') {
+			text = `Tự động chạy mỗi ${val} tuần vào ${wdLabel} lúc ${time}.`;
+		} else if (u === 'minutes') {
+			text = `Tự động chạy lặp lại mỗi ${val} phút.`;
+		} else {
+			text = `Tự động chạy lặp lại mỗi ${val} giờ.`;
+		}
+		$('#pgd-cr-sched-preview').text(text);
+	}
+
 	function toggleScheduleFields() {
 		const m = $('#pgd-cr-sched-mode').val();
+		const u = $('#pgd-cr-sched-unit').val();
 		$('.pgd-sched-every').toggle(m === 'every');
-		$('.pgd-sched-weekly').toggle(m === 'weekly');
-		$('.pgd-sched-time').toggle(m === 'daily' || m === 'weekly');
+		$('.pgd-sched-weekly').toggle(m === 'weekly' || (m === 'every' && u === 'weeks'));
+		$('.pgd-sched-time').toggle(
+			m === 'daily' || m === 'weekly' || (m === 'every' && (u === 'days' || u === 'weeks'))
+		);
+		updateSchedulePreview();
 	}
 
 	let crawlSourcesCache = [];
@@ -200,7 +240,8 @@
 			applyPresetIfSelected();
 			toggleCrawlFields();
 		});
-		$('#pgd-cr-sched-mode').on('change', toggleScheduleFields);
+		$('#pgd-cr-sched-mode, #pgd-cr-sched-unit').on('change', toggleScheduleFields);
+		$('#pgd-cr-sched-val, #pgd-cr-sched-time, #pgd-cr-sched-wd').on('input change', updateSchedulePreview);
 		$('#pgd-crawl-global-upload').on('click', () => {
 			const frame = wp.media({ title: 'Chọn ảnh đại diện mặc định chung', library: { type: 'image' }, multiple: false });
 			frame.on('select', () => $('#pgd-crawl-global-img').val(frame.state().get('selection').first().toJSON().url));

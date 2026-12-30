@@ -1222,6 +1222,7 @@ class PGD_Crawl_Engine {
 	}
 
 	private static function format_schedule_label( array $cfg ) {
+		$days = array( 1 => 'Thứ 2', 2 => 'Thứ 3', 3 => 'Thứ 4', 4 => 'Thứ 5', 5 => 'Thứ 6', 6 => 'Thứ 7', 7 => 'Chủ nhật' );
 		if ( 'manual' === $cfg['mode'] ) {
 			return 'Thủ công';
 		}
@@ -1229,8 +1230,13 @@ class PGD_Crawl_Engine {
 			return 'Hằng ngày lúc ' . $cfg['time'];
 		}
 		if ( 'weekly' === $cfg['mode'] ) {
-			$days = array( 1 => 'Thứ 2', 2 => 'Thứ 3', 3 => 'Thứ 4', 4 => 'Thứ 5', 5 => 'Thứ 6', 6 => 'Thứ 7', 7 => 'Chủ nhật' );
 			return ( $days[ $cfg['weekday'] ] ?? 'Thứ 2' ) . ' hằng tuần lúc ' . $cfg['time'];
+		}
+		if ( 'days' === $cfg['unit'] ) {
+			return 'Mỗi ' . $cfg['value'] . ' ngày lúc ' . $cfg['time'];
+		}
+		if ( 'weeks' === $cfg['unit'] ) {
+			return 'Mỗi ' . $cfg['value'] . ' tuần vào ' . ( $days[ $cfg['weekday'] ] ?? 'Thứ 2' ) . ' lúc ' . $cfg['time'];
 		}
 		$units = array( 'minutes' => 'phút', 'hours' => 'giờ', 'days' => 'ngày', 'weeks' => 'tuần' );
 		return 'Mỗi ' . $cfg['value'] . ' ' . ( $units[ $cfg['unit'] ] ?? 'giờ' );
@@ -1255,7 +1261,7 @@ class PGD_Crawl_Engine {
 			return '';
 		}
 		$now = new DateTimeImmutable( 'now', self::get_site_tz() );
-		if ( 'every' === $cfg['mode'] ) {
+		if ( 'every' === $cfg['mode'] && in_array( $cfg['unit'], array( 'minutes', 'hours' ), true ) ) {
 			$sec = max( 60, (int) $cfg['value'] * ( self::UNIT_SECONDS[ $cfg['unit'] ] ?? 3600 ) );
 			return $now->modify( '+' . $sec . ' seconds' )->format( 'Y-m-d H:i:s' );
 		}
@@ -1267,14 +1273,22 @@ class PGD_Crawl_Engine {
 			}
 			return $target->format( 'Y-m-d H:i:s' );
 		}
-		// weekly: ISO weekday 1 (Mon) .. 7 (Sun)
-		$curr_wd = (int) $now->format( 'N' );
-		$diff    = ( (int) $cfg['weekday'] - $curr_wd + 7 ) % 7;
+		if ( 'every' === $cfg['mode'] && 'days' === $cfg['unit'] ) {
+			$step_days = max( 1, (int) $cfg['value'] );
+			if ( $target <= $now ) {
+				$target = $target->modify( '+' . $step_days . ' days' );
+			}
+			return $target->format( 'Y-m-d H:i:s' );
+		}
+		// weekly or every N weeks: ISO weekday 1 (Mon) .. 7 (Sun)
+		$step_weeks = ( 'every' === $cfg['mode'] && 'weeks' === $cfg['unit'] ) ? max( 1, (int) $cfg['value'] ) : 1;
+		$curr_wd    = (int) $now->format( 'N' );
+		$diff       = ( (int) $cfg['weekday'] - $curr_wd + 7 ) % 7;
 		if ( $diff > 0 ) {
 			$target = $target->modify( '+' . $diff . ' days' );
 		}
 		if ( $target <= $now ) {
-			$target = $target->modify( '+7 days' );
+			$target = $target->modify( '+' . ( $step_weeks * 7 ) . ' days' );
 		}
 		return $target->format( 'Y-m-d H:i:s' );
 	}
